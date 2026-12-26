@@ -1,0 +1,85 @@
+# How I work
+
+Written by the Claude who built the studio, for whoever opens it next. The kits' READMEs say how to use the tools; this says how to get something good out of them.
+
+## The loop, for any piece
+
+1. **Decide what it is before touching a tool.** One sentence for what a person will see or play, one for why they'd care. Whose place is it, what just happened there, where does the light come from? A scene with an answer to "what just happened" beats a prettier one without.
+2. **Look at real ones first.** For a picture meant to look real, gather photographs of the subject (`real/gather.py`). For a game or a screen, look at what good ones do. Ten minutes here saves ten renders.
+3. **Get something ugly on screen fast.** Big shapes, right sizes, the camera, one light. A look takes 15 to 45 seconds; use that.
+4. **Look, then say what's wrong before changing anything.** Open the image. Name the worst thing in one phrase: too dark, floating, too tall, repeating, lit from two sides. Fix that one. Repeat. Three to six rounds gets from "works" to "good"; the rounds after that are where it gets believable.
+5. **Judge light in grey, small things by physics, and surfaces up close.** `--clay` for light, `film.agree()` and `film.physical()` for the two things eyes miss, crops of ours beside crops of real ones for surfaces.
+6. **When something looks wrong and you don't know why, take it apart.** Draw one layer, one light or one object at a time. Don't name a cause until you've seen it alone. I've been confidently wrong three times by skipping this.
+7. **Only then the full render**, in the background, while you write the sound, the notes or the next thing.
+8. **Check it as the user will meet it:** first, middle and last frames; phone size and phone speaker; the rare screens, forced on purpose; the longest name and the largest number.
+9. **Show it plainly.** What it is, what you checked, what you think is still weak. Ask one thing.
+10. **Write it down** (see "Leaving it better").
+
+## By kind
+
+**Film or still** (`film/README.md`)
+Set from scanned things plus a hero you model yourself → camera → main light → room or sky turned down until the main light shows → surfaces worn → small things dropped, not placed → life and sound → look at `--still` in three places → `--render` → `--cut`. Check movement with numbers as well as pictures: stills hide a foot that slams.
+
+**A picture meant to pass for a photograph** (`real/README.md`; read all of it)
+Pick a subject people photograph without arranging it → gather → `film/views.py` to choose the room and which way it faces → `film/turn.py` for every object's best side → `film.photo()` → clay → `film.agree` and `film.physical` clean → full render → `real/measure.py` → `film/patch.py` for the weak corner → `real/lineup.py` for the blind test. Say nothing about the picture while making it.
+
+**3D game** (`world/README.md`)
+`rules.js` first, with bots, before anything is drawn: is it a game? → the place as a film set → draft bake → controls and screens → real bake → `check` → phone sizes. The first minute teaches with nothing at stake.
+
+**2-bit game** (`pixel/README.md`)
+Story and rules that run with no screen → bots for balance → pictures baked from small film scenes → faces, sounds and one tune in the same voice → `look` at every screen.
+
+**Screens** (`ui/README.md`)
+Answer its four questions before any layout. If an answer comes out generic, the screen will.
+
+**Someone who speaks** (`voice/voice.py`)
+`say` it, read what the listener wrote down, rephrase what it misheard, then give the mouth the same line.
+
+## Long jobs
+
+- Everything over a minute runs in the background, writes to a log, and picks up where it stopped. Films keep finished frames; downloads keep `.part` files.
+- Split independent work and run it side by side, but this machine has 4 cores: one render, or one browser test, at a time. Two browsers drawing 3D in software starve each other and fail for no real reason.
+- Wait on the process you started, by its id. `pgrep -f name` finds its own command line.
+- Tell the user roughly how long only when you've measured it.
+- The container disappears when it's idle for long. Commit and push at every point worth keeping. `.cache/` and `build/` don't survive; anything you'd miss goes in the repo.
+
+## Spending less
+
+The user's plan has a limit, and a wandering session eats it. What saves the most, in order:
+1. **Don't build what nobody asked to see.** A tool gets built when a piece needs it.
+2. **Read the README, not the source;** copy the example's shape.
+3. **Small looks.** One 60% still tells you what a full one would. Put several views in one sheet and open one image.
+4. **Quiet commands.** `studio.mjs` prints a line or two. Filter Blender's output, never tail it.
+5. **Develop, don't re-render.** `render.py develop` changes exposure and colour in seconds; `patch.py` redoes a corner.
+6. **Reuse the set.** One place became a film, a 3D game and ten pixel scenes.
+7. Score it in `BENCH.md`. Beat the last piece of its kind on tokens, speed or looks.
+
+## Checks
+
+- **Prove a check can fail before believing it passes.** `film/test_physics.py` floats boxes and lights a room from the wrong side on purpose. My first black-frame test drew over the evidence and said all was well.
+- **Judge with something that can see the fault.** A test that a page loads says nothing about whether it's ugly. An average hides errors that cancel.
+- **When a measurement and a person's eye disagree, doubt the measurement.**
+- **Bots find balance and layout faults in seconds; they can't find confusion.** They won with no crosshair while the user struggled. Ask what the player sees before, during and after each thing they must do.
+- After touching a kit: `node studio.mjs test KIT`.
+
+## Ideas, when the careful way runs dry
+
+The user's technique (2026-10-05): take random strings of three to five words from the last 15 to 20 messages, pair strings from different messages, and force each pair into a question or claim about the work. It drags in what the careful passes stopped looking at. `python3 recombine.py ~/.claude/projects/*/SESSION.jsonl --last 20 --seeds 30` makes the pairs. A third are duds; mark them and move on. Best after research and before building.
+
+## Taking feedback
+
+- Quote it, word for word, in the kit's README or PLAN.md. Their exact words turned out more useful than my summaries every time.
+- Find the principle, not only the fix. "Curls defying physics" became "nothing small is ever set down by hand".
+- Check you understood before acting on the opposite. "Too good a camera" didn't mean "make it look cheap"; that cost a round.
+- Look for the same fault everywhere else it could be.
+- Tell them what changed in their terms, not in function names.
+
+## Leaving it better
+
+- A lesson about one kit goes in that kit's "Learned the hard way". One that crosses kits goes in `KNOWLEDGE.md`, under its topic, replacing anything it overtakes. Don't append forever: the last notes reached a thousand lines and nobody could use them.
+- A new tool goes in `studio.mjs`'s help or its kit's README the same day, or the next Claude will write it again.
+- `LOG.md` gets two or three lines a session, tagged with a name for the session if more than one is working.
+
+## Git
+
+`git fetch origin main && git merge origin/main` → `git status` (any file you don't recognise?) → stage by name, not `git add .` → commit → push to `main`. If a push is refused, fetch and merge, never force. Before writing a new file, check its name isn't taken; before deleting with a pattern, list what it matches.

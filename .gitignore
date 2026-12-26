@@ -1,0 +1,7 @@
+# downloads, Python environments and models: fetched again on a new machine
+.cache
+node_modules
+# work in progress
+build/
+__pycache__/
+.claude/settings.local.json

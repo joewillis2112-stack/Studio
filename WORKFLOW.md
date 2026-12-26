@@ -37,7 +37,7 @@ Answer its four questions before any layout. If an answer comes out generic, the
 
 ## Long jobs
 
-- Everything over a minute runs in the background, writes to a log, and picks up where it stopped. Films keep finished frames; downloads keep `.part` files.
+- Everything over a minute runs in the background, writes to a log, and picks up where it stopped. Films keep finished frames, a stopped fire carries on, and a download gets its real name only when it's whole.
 - Split independent work and run it side by side, but this machine has 4 cores: one render, or one browser test, at a time. Two browsers drawing 3D in software starve each other and fail for no real reason.
 - Wait on the process you started, by its id. `pgrep -f name` finds its own command line.
 - Tell the user roughly how long only when you've measured it.
@@ -82,4 +82,4 @@ The user's technique (2026-10-05): take random strings of three to five words fr
 
 ## Git
 
-`git fetch origin main && git merge origin/main` → `git status` (any file you don't recognise?) → stage by name, not `git add .` → commit → push to `main`. If a push is refused, fetch and merge, never force. Before writing a new file, check its name isn't taken; before deleting with a pattern, list what it matches.
+`git fetch origin main && git merge origin/main` → `git status` (any file you don't recognise?) → stage by name, not `git add .` → commit → push to `main`. If a push is refused, fetch and merge, never force. If the session started you on a `claude/...` branch, finished work still goes to `main`: that's where the user looks. Before writing a new file, check its name isn't taken; before deleting with a pattern, list what it matches.

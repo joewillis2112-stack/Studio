@@ -68,7 +68,7 @@ Measure it three ways: a spectrogram for what is where; loudness with everything
 
 - It takes a complete HTML document. Sent as text the limit is 16 MB; sent as a file from disk it's 32 MB, and that's how *First Watch* (17 MB) goes up. `build` leaves a `.page.html` for this.
 - `confirm()` returns false there. Ask twice inside the page instead.
-- Updating: look up the live version, publish against it, and say "updated".
+- The two games' pages are linked in `README.md`. To update one: look up the live version, publish the `.page.html` from disk against it, and say "updated".
 
 ## Screens
 (The method is `ui/README.md`.)

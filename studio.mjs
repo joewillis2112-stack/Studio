@@ -21,6 +21,7 @@ const HELP = `node studio.mjs ...
 const run = (bin, args, keep) => new Promise(done => {
   const p = spawn(bin, args, { cwd: here, stdio: ['inherit', 'pipe', 'pipe'] }), all = [];
   const read = s => { let rest = ''; const line = l => { all.push(l); if (!keep || keep.test(l)) console.log(l); }; s.setEncoding('utf8').on('data', d => { const L = (rest + d).split('\n'); rest = L.pop(); L.forEach(line); }).on('end', () => rest && line(rest)); };
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => { p.kill(); process.exit(1); });  // stopped: nothing is left running behind
   read(p.stdout); read(p.stderr); p.on('error', e => { console.log(e.message); process.exit(1); });
   p.on('close', code => { if (code) { if (keep) console.log(all.filter(l => !/^\d\d:\d\d|Fra:|CUEW/.test(l)).slice(-12).join('\n')); process.exit(1); } done(); });
 });

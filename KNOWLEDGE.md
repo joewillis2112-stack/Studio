@@ -87,6 +87,7 @@ Measure it three ways: a spectrogram for what is where; loudness with everything
 - Look from the front, side, back, top and below at anything you modelled. Then the next one.
 - When my numbers said fine and the user said wrong, the user was right each time.
 - Two places that work out the same quantity will drift apart. Work it out once.
+- **A machine that has everything downloaded hides faults.** The studio passed all its tests here and failed two in an empty copy: a fire that started over whenever it was interrupted, and a tool that crashed with no photographs yet. After changing how something is fetched or cached, clone the repo somewhere empty and run the test.
 
 ## This machine
 

@@ -14,6 +14,7 @@ from studio import CACHE, ROOT, Film
 
 a = argparse.ArgumentParser(); a.add_argument('name'); a.add_argument('--draft', action='store_true'); a.add_argument('--only', default='set,light,ground,pano,fire,parts'); a = a.parse_args()
 steps, DIR = a.only.split(','), os.path.join(HERE, 'games', a.name); sys.path.insert(0, DIR)
+bad = set(steps) - {'set', 'light', 'ground', 'pano', 'fire', 'parts'}; bad and sys.exit(f'no such step: {", ".join(bad)}. There are set, light, ground, pano, fire, parts')
 OUT = os.path.join(STUDIO, 'build', 'world', a.name); os.makedirs(OUT, exist_ok=True)
 import place
 ATLAS, LIGHT, SAMPLES = (2048, 512, 12) if a.draft else (4096, 2048, 48)

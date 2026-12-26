@@ -3,7 +3,7 @@
 3D games that look like the film kit's renders and run in a browser, phones included. You build a place with the film kit; Blender works out its light with every bounce; the game mixes that light live.
 
 ```
-studio.mjs world NAME bake --draft     # a minute: rough, to check everything
+studio.mjs world NAME bake --draft     # about four minutes: rough, to check everything. In the background; `--only set,light` for a part
 studio.mjs world NAME pack             # build/world/NAME -> world/games/NAME/assets (small webp + geo.bin)
 studio.mjs world NAME look shots.mjs out.png
 studio.mjs world NAME bake             # the real one: 40 to 60 minutes on 4 cores, in the background

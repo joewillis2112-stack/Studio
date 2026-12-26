@@ -22,6 +22,19 @@ python real/lineup.py look | make | answer           the blind test
 3. **"If that wasnt taken on an at least $10,000 camera with studio lighting (which that scene never would be) then the quality and lighting are obvious giveaways."** I first took this to mean "use a bad camera". It doesn't: "the goal is not at all to turn it into something crappy". The light must be one that could be there, near enough to be brighter on one side, and strong enough to throw shadows: `film.window()` at arm's length, the photographed room (`sky`) turned down to about .4. `film.flash()` and `camera='phone' | 'compact' | 'old'` are there for when the picture is meant to be a snapshot.
 4. **"Absolutely 0 grain to it ... every other image contains some."** It had been added at full size and lost in shrinking. Always give `width=`, the size it will be seen at. The grain measurement had called it fine because it counted the wood's texture; it now looks only at the calmest patches.
 
+## Round three's two (2026-12-26): what gave *Three* away
+
+"It looks amazing, and its very close to the balance of reality and quality." Two things tipped it:
+
+1. **"What really gave it away were the numbers and the upside down words on the front of the lens."** They were true to life: the scan copies a real lens, and a real one among our snapshots has its maker's name upside down and an eight-figure number too, but in thin white letters half lost in the ring, where ours were thick and gold. It doesn't matter. People hunting for a fake read the lettering first, and ours was the brightest thing on the darkest object, facing the camera. So: turn lettering away, let it fall out of focus or into shadow, or use words that are the right way up and make sense. Never the clearest thing in the picture.
+2. **"It looks way too good, it looks like it was perfectly set up and is in a studio setting."** This was said beside pictures that were themselves close to adverts. Looking at 60 real pictures of cameras next to ours:
+   - *It was styled.* The best three-quarter view, a strap laid in a perfect curve, one tasteful notebook in the corner, an empty table. Real ones have a cable, somebody's glasses, half a box, a second lens, a sofa.
+   - *It was one colour.* Every hue in it points the same way (1.00 of 1; the middle real one .80), and nothing in it is white: its brightest tone is 215 of 255, below nine in ten real ones. That is what a graded advert looks like.
+
+   So, before placing anything: **who took this, why, and what was already there?** Then leave in one thing that clashes, something white, and something cut off by the frame. Keep the quality; lose the arrangement.
+
+**Under way:** `film/films/found.py` is the same camera as somebody came across it: out of a box of old things, by a cold cup and a charger, photographed standing up. Two small looks so far, and it already reads as a snapshot. Next: check physics and light, look close at the cards and the cable, render it in full, and put it beside *Three*.
+
 ## The big three (user, after seeing it redone): lighting, shadows, surfaces
 
 "A lot of stuff had a plasticy look." Put crops of ours beside crops of real things and it's plain why: a real surface is never one even gradient. It is chips, scuffs, dust in the corners and specks that catch the light.
@@ -75,6 +88,6 @@ Darkest tone about 16 of 255, not 0. Half of all pictures blow nothing out to wh
 |---|---|---|
 | 1 | `breakfast.jpg` | Spoiled: I described it while making it |
 | 2 | `bench.jpg`, first version | Found at once, for the four reasons above. Also, ours was the only arranged scene with a room behind it; the other five were close shots of one thing, so its style gave it away too |
-| 3 | `three.jpg`, 2026-12-26 | Found, but "this is the first time I've actually had to zoom in and take time to find the ai photo". Same framing as the others. What gave it away: not yet told; ask |
+| 3 | `three.jpg`, 2026-12-26 | Found, but "this is the first time I've actually had to zoom in and take time to find the ai photo". Same framing as the others. It was the lettering on the lens, and that it looked "perfectly set up" |
 
 **Running the test:** `python real/lineup.py` (its first lines say how): six pictures, one ours, the same subject, framing, size and JPEG, in an order nobody has seen. Name the makers of the other five in the message. Say nothing about the picture while making it, not in messages and not in the names of steps. Then ask what gave it away.

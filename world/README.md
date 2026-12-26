@@ -11,6 +11,8 @@ studio.mjs world NAME build            # one HTML file, and build/world/NAME.pag
 studio.mjs world NAME check            # half a minute: no black frames, no broken numbers. Every time before it goes out
 ```
 
+Before deciding how a game looks: `LOOKS.md`, and `python world/looks.py "Name" ...` to see others.
+
 A game is a folder in `games/`:
 
 | File | What |
@@ -20,7 +22,7 @@ A game is a folder in `games/`:
 | `bots.mjs` | hundreds of whole games in seconds. A bot must only see what a player could |
 | `game.js` | `export default async ({ canvas, load, tier, test }) => ({ W, frame, ... })` |
 | `game.json` | `title`, `first` (loading screen), `about` |
-| `fonts.css` | `python world/fonts.py fonts.css "Family=file.ttf"` |
+| `fonts.css` | `python world/fonts.py fonts.css "Family=file.ttf"`; `python ui/type.py "Family, Family"` gets the files |
 | `style.css` | this game's own look. `world/style.css` holds only what every game shares. How to design the screens: `../ui/README.md` |
 
 **Light groups are the trick.** Set `film.lights = 'fire'` before adding lamps; each group is baked apart (soft shadows, bounces, glow through canvas) into one plane of one picture. In the game `U.uFire`, `U.uWag` and `U.uSky` turn them up and down for nothing.

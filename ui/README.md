@@ -17,6 +17,8 @@ Write these four lines first. If one is hard to answer, the screen will come out
 
 **Don't reach for paper and ink by habit.** It belongs to *The Long Dusk*. A submarine gets gauges and grease pencil, a noodle bar gets a lit menu and receipts, a spaceship run by accountants gets forms in triplicate. If two games here end up with the same screens, the second one skipped question 1.
 
+**Choosing a typeface:** `node studio.mjs py ui/type.py "Family, Family, Family" "Words from the screen"` gets free ones from Google Fonts and draws your own words in each. Choose by looking, for the person whose hand it is.
+
 ## Checks
 
 - Cover the title. Could this screen be from another game? Then it isn't done.

@@ -6,14 +6,14 @@ description: Make realistic video or stills (rendered with Blender, free, no GPU
 # Claude Studio
 
 You can't generate photos or video directly, but you can build a scene and photograph it. That is what this is for.
-One command, run from the repo root: `node studio.mjs` (prints its usage). First time: `node studio.mjs setup`, then `node studio.mjs test` (a minute; every kit makes something small). How to work here is in `WORKFLOW.md`; what has already gone wrong is in `KNOWLEDGE.md`.
+One command, run from the repo root: `node studio.mjs` (prints its usage). First time: `node studio.mjs setup`, then `node studio.mjs test` (a minute; every kit makes something small). How to work here is in `docs/WORKFLOW.md`; what has already gone wrong is in `docs/KNOWLEDGE.md`.
 
 | Asked for | Use | Read first | Example to copy from |
 |---|---|---|---|
 | Realistic video, a still, a product or place shot | film kit | `film/README.md` | `film/films/long_dusk.py` |
 | A picture or shot meant to pass for a real photograph | film kit with `film.photo()`, checked against real photographs | `real/README.md` | `film/films/three.py`, `film/films/bench.py` |
 | 2-bit game, pixel art, a text or menu game | pixel console | `pixel/README.md` | `pixel/games/long_dusk/` |
-| 3D game, first person, high-end look, on a phone or PC | world kit | `world/README.md` | `world/games/long_dusk/` |
+| 3D game, first person, high-end look, on a phone or PC | world kit | `world/README.md`, and `world/LOOKS.md` for how it should look | `world/games/long_dusk/` |
 | Someone who speaks, in any of these | voice kit: `studio.mjs say "..."`, `voices` | the top of `voice/voice.py` | the shopkeepers in `pixel/games/long_dusk/` |
 | Any screen, menu, HUD or label in the above | your own idea first, then the ink kit if it suits | `ui/README.md` | either game's screens |
 
@@ -33,4 +33,4 @@ One command, run from the repo root: `node studio.mjs` (prints its usage). First
 - `studio.mjs` prints one or two lines a call. Don't tail Blender's own output.
 - A film set becomes a 3D place with one `place.py`: build once, use it as a film, a game and pixel art.
 - Pictures for a game come from small film scenes baked to 2 bits: about 10 lines and 10 s each.
-- Put a row in `BENCH.md` when a piece is finished. Beat the last row of its kind on at least one of tokens, seconds or looks.
+- Put a row in `docs/BENCH.md` when a piece is finished. Beat the last row of its kind on at least one of tokens, seconds or looks.

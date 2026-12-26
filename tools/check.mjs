@@ -1,7 +1,7 @@
 // Is the studio in working order? node studio.mjs test [film pixel world voice real]   Under a minute once everything is downloaded.
 // Each kit makes something small and the result is looked at, not just the exit code. Run it on a new machine, and after touching a kit.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
-const here = path.dirname(new URL(import.meta.url).pathname), py = path.join(here, '.cache/film/venv/bin/python'), out = path.join(here, 'build/test'); fs.mkdirSync(out, { recursive: true });
+const here = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), py = path.join(here, '.cache/film/venv/bin/python'), out = path.join(here, 'build/test'); fs.mkdirSync(out, { recursive: true });
 const run = (bin, args, secs = 170) => new Promise(done => { const p = spawn(bin, args, { cwd: here }); let t = ''; const stop = setTimeout(() => { t += `\nstopped after ${secs} s`; p.kill('SIGKILL'); }, secs * 1000); p.stdout.on('data', d => t += d); p.stderr.on('data', d => t += d); p.on('error', e => t += e.message); p.on('close', code => { clearTimeout(stop); done({ code, t }); }); });
 const CHECKS = {
   pixel: [['a 2-bit game builds', 'node', ['pixel/build.mjs', 'long_dusk'], /KB/], ['bots play it, and a careful one can win', 'node', ['pixel/bots.mjs', 'long_dusk', '100'], /careful\s+wins ([2-9]\d|100)%/], ['it draws in a browser without errors', 'node', ['pixel/look.mjs', 'long_dusk', '-', path.join(out, 'pixel.png')], /no errors/]],

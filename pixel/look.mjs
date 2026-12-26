@@ -1,6 +1,6 @@
 // Looks at a pixel game without a person: node pixel/look.mjs long_dusk script.mjs|- [out.png] [--phone]
 // The script gets { page, go(ms), pick(i), shot(name) }; shots land in one contact sheet. '-' takes the opening screens.
-import { chromium, CHROME } from '../browser.mjs';
+import { chromium, CHROME } from '../tools/browser.mjs';
 import path from 'node:path';
 const [name, script, out = 'build/pixel/look.png'] = process.argv.slice(2).filter(a => !a.startsWith('--')), phone = process.argv.includes('--phone');
 const opt = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3); // --start='{"start":{...}}' starts a game partway

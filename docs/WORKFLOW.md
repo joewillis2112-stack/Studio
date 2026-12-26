@@ -5,7 +5,7 @@ Written by the Claude who built the studio, for whoever opens it next. The kits'
 ## The loop, for any piece
 
 1. **Decide what it is before touching a tool.** One sentence for what a person will see or play, one for why they'd care. Whose place is it, what just happened there, where does the light come from? A scene with an answer to "what just happened" beats a prettier one without.
-2. **Look at real ones first.** For a picture meant to look real, gather photographs of the subject (`real/gather.py`). For a game or a screen, look at what good ones do. Ten minutes here saves ten renders.
+2. **Look at real ones first.** For a picture meant to look real, gather photographs of the subject (`real/gather.py`). For a game or a screen, look at what good ones do (`world/looks.py`, `world/LOOKS.md`). Ten minutes here saves ten renders.
 3. **Get something ugly on screen fast.** Big shapes, right sizes, the camera, one light. A look takes 15 to 45 seconds; use that.
 4. **Look, then say what's wrong before changing anything.** Open the image. Name the worst thing in one phrase: too dark, floating, too tall, repeating, lit from two sides. Fix that one. Repeat. Three to six rounds gets from "works" to "good"; the rounds after that are where it gets believable.
 5. **Judge light in grey, small things by physics, and surfaces up close.** `--clay` for light, `film.agree()` and `film.physical()` for the two things eyes miss, crops of ours beside crops of real ones for surfaces.
@@ -64,11 +64,11 @@ The user's plan has a limit, and a wandering session eats it. What saves the mos
 
 ## Ideas, when the careful way runs dry
 
-The user's technique (2026-10-05): take random strings of three to five words from the last 15 to 20 messages, pair strings from different messages, and force each pair into a question or claim about the work. It drags in what the careful passes stopped looking at. `python3 recombine.py ~/.claude/projects/*/SESSION.jsonl --last 20 --seeds 30` makes the pairs. A third are duds; mark them and move on. Best after research and before building.
+The user's technique (2026-10-05): take random strings of three to five words from the last 15 to 20 messages, pair strings from different messages, and force each pair into a question or claim about the work. It drags in what the careful passes stopped looking at. `python3 tools/recombine.py ~/.claude/projects/*/SESSION.jsonl --last 20 --seeds 30` makes the pairs. A third are duds; mark them and move on. Best after research and before building.
 
 ## Taking feedback
 
-- Quote it, word for word, in the kit's README or PLAN.md. Their exact words turned out more useful than my summaries every time.
+- Quote it, word for word, in the kit's README or the plan. Their exact words turned out more useful than my summaries every time.
 - Find the principle, not only the fix. "Curls defying physics" became "nothing small is ever set down by hand".
 - Check you understood before acting on the opposite. "Too good a camera" didn't mean "make it look cheap"; that cost a round.
 - Look for the same fault everywhere else it could be.
@@ -83,3 +83,10 @@ The user's technique (2026-10-05): take random strings of three to five words fr
 ## Git
 
 `git fetch origin main && git merge origin/main` → `git status` (any file you don't recognise?) → stage by name, not `git add .` → commit → push to `main`. If a push is refused, fetch and merge, never force. If the session started you on a `claude/...` branch, finished work still goes to `main`: that's where the user looks. Before writing a new file, check its name isn't taken; before deleting with a pattern, list what it matches.
+
+So that others can follow it:
+- **One commit, one thing,** with the kit first: `real: number the giveaways from round three`. The first line says what someone gets; the body says why, in a sentence or two.
+- **Notes travel with the work.** The lesson, the score and the log line go in the same push as the thing they're about.
+- **Everything has one home.** A tool lives in its kit; something for every kit lives in `tools/`; writing about the studio lives in `docs/`. The top folder holds only the front page, `CLAUDE.md` and the front door.
+- **Finished films, pictures and built games are committed once, when finished.** Git keeps every copy forever, and the 3D game alone is 17 MB. Drafts stay in `build/`.
+- **`node studio.mjs test` before a push that touches a kit.** After moving files or changing downloads, run it in a fresh clone as well.

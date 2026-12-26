@@ -1,7 +1,7 @@
 // Looks at a place without a person: node world/look.mjs NAME shots.mjs [out.png] [--size 640x360] [--tier high] [--phone]
 // The script gets { page, view(x, y, turn°, tilt°, {set}), shot(label), run(ms) }; shots land in one sheet. Software drawing: seconds a frame.
 import { build } from 'esbuild'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-import { chromium, CHROME, GL_ENV } from '../browser.mjs';
+import { chromium, CHROME, GL_ENV } from '../tools/browser.mjs';
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; }, [name, script, out = 'build/world/look.png'] = args.filter((a, i) => !a.startsWith('--') && !/^--(size|tier|cols)$/.test(args[i - 1] || ''));
 const here = path.dirname(new URL(import.meta.url).pathname), dir = path.join(here, 'games', name), phone = args.includes('--phone'), [w, h] = opt('size', phone ? '390x844' : '640x360').split('x').map(Number);
 const js = (await build({ stdin: { contents: `import { createWorld } from './world.js'; import * as game from './games/${name}/game.js'; window.boot = async (tier, play) => { const load = async n => { const r = await fetch('/assets/' + n); if (!r.ok) throw new Error(n); return r; }; if (play) { window.game = await game.default({ canvas: document.querySelector('canvas'), load, tier, test: true }); window.W = window.game.W; } else window.W = await createWorld({ canvas: document.querySelector('canvas'), load, tier, test: true }); };`, resolveDir: here }, bundle: true, write: false, format: 'iife', logLevel: 'warning', nodePaths: [path.join(here, '../../node_modules')] })).outputFiles[0].text;

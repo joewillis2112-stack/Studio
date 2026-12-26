@@ -28,7 +28,7 @@ const run = (bin, args, keep) => new Promise(done => {
 const needPackages = async () => { if (!fs.existsSync(path.join(here, 'node_modules/three'))) await run('npm', ['install', '--no-audit', '--no-fund'], /added|ready/); };
 const needBlender = async () => { if (!fs.existsSync(py)) await run('bash', ['film/setup.sh'], /ready/); };
 
-if (cmd === 'test') { await needPackages(); process.exit(spawnSync('node', ['check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status); }
+if (cmd === 'test') { await needPackages(); process.exit(spawnSync('node', ['tools/check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status); }
 else if (cmd === 'setup') { await needPackages(); await run('bash', ['film/setup.sh'], /ready/); }
 else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/); }
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }

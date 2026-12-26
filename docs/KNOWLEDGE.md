@@ -13,6 +13,8 @@ Lessons that cross kits, by topic. Each kit's README holds its own ("Learned the
 - **Physics is a surface people read without knowing.** Things that would have fallen over, or that pass into each other, are felt before they're seen.
 - **No real surface is one even gradient.** Crops of ours beside crops of real ones showed in one look what two days of whole pictures hadn't.
 - **A weak close-up lacks detail, not light.** Sixteen times the samples looked the same. Close up you need what's really there: creases, a wet line, fibres, pores, a reflection of the room.
+- **Lettering is read first.** Someone hunting for a fake reads the words before anything else, and anything odd counts against you even when it's true. Number 2's lens had upside-down words and a long serial number because real lenses do; it still gave the picture away.
+- **"Way too good" is about the arrangement, not the sharpness.** "It looks like it was perfectly set up and is in a studio setting." Every thing in the frame was there for the picture. Decide who took it, why, and what was already on the table, before placing anything. (`real/README.md`, "Round three".)
 - **Subjects framed alike.** In a blind test the odd one out is found by its style first.
 - **People already take good renders for photographs.** One of Google's "real" kitchens carries a renderer's watermark. The goal is reachable.
 
@@ -71,7 +73,7 @@ Measure it three ways: a spectrogram for what is where; loudness with everything
 - The two games' pages are linked in `README.md`. To update one: look up the live version, publish the `.page.html` from disk against it, and say "updated".
 
 ## Screens
-(The method is `ui/README.md`.)
+(The method is `ui/README.md`. Fonts: `ui/type.py`.)
 
 - "Every ui is still just lacking in personality." Good type on web-page buttons isn't personality. Decide whose hand made the screen, what object it is, and give them opinions.
 - "It may be a little exaggerated." Personality goes in what it says and does, not in loud lettering. In play, words take a tenth of the screen at most.
@@ -96,7 +98,7 @@ Measure it three ways: a spectrogram for what is where; loudness with everything
 - Blender comes from pip (`bpy` 5.3.1). Its fluid solver crashes in that build; `film/fire.py` replaces it. Running the official Blender download is refused in auto mode, so don't.
 - Persistent render data ignores a sample count changed after the first render. Set it first.
 - The Blender log line with `Error` and `CUEW` in it is about a graphics card we don't have. Harmless.
-- Chromium here needs `GL_ENV` from `browser.mjs`, or part of a 3D picture stays blank.
+- Chromium here needs `GL_ENV` from `tools/browser.mjs`, or part of a 3D picture stays blank.
 - Some sites answer curl and refuse Python; send a browser's user agent.
 - A `//` in the middle of a long line silences the rest of the line. It has happened three times. Use `/* */`.
 - Python heredocs eat backslashes. Write scripts to a file with a quoted `'EOF'`.
@@ -109,11 +111,22 @@ Measure it three ways: a spectrogram for what is where; loudness with everything
 | Models, surfaces, skies | Poly Haven (`studio.mjs find`), ambientCG | CC0 |
 | 800,000 models, some with skeletons and walks | Objaverse, on Hugging Face | check each one's licence; no login |
 | Recorded sounds | freesound previews | take CC0 only |
-| Fonts | Google Fonts | |
+| Fonts | Google Fonts: `ui/type.py` gets them and draws your words in each | |
 | Voices, and a listener | Kokoro, Whisper | fetched by the voice kit |
 | Photographs to study | Unsplash's open catalogue | study only: its pictures and data never go in the repo or to anyone |
 | Snapshots to show | Google's Open Images | CC BY: name the makers |
 | Game art, icons | Kenney, OpenGameArt | |
+| How other games look | `world/looks.py`; what I learned is in `world/LOOKS.md` | study only |
+
+**Open code worth borrowing from** (licences read in each project's own file, October 2026). Look for an open rebuild before writing a system:
+
+| For | Project | Licence |
+|---|---|---|
+| Modelling as Blender does it, cutting shapes from each other, bevels | 3DOO (`renatolinsdigital/3doo`) | MIT |
+| Sculpting, smooth voxel ground | SculptGL (`stephomi/sculptgl`) | MIT |
+| Lighter meshes, levels of detail | meshoptimizer (`zeux/meshoptimizer`) | MIT |
+| Unwrapping a mesh for textures | xatlas (`jpcy/xatlas`), needs compiling for a browser | MIT |
+| Rough 3D shape from one picture, on this machine in 40 s | TripoSR, with its marching cubes swapped for scikit-image's and `transformers` 4.35 | MIT |
 
 Closed doors, not to be forced: YouTube gives titles and thumbnails but refuses transcripts; Wikimedia Commons and Openverse turn this machine away for asking too often.
 

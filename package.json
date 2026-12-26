@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Claude's studio: films, photographs, 3D games, 2-bit games, voices and screens, made by Claude with free tools.",
-  "scripts": { "test": "node check.mjs" },
+  "scripts": { "test": "node tools/check.mjs" },
   "dependencies": { "esbuild": "0.28.2", "playwright-core": "1.63.0", "three": "0.186.1" }
 }

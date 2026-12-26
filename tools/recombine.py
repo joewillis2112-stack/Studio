@@ -8,10 +8,10 @@ Seeds are sampled evenly per message, not per word, so one long message (a
 context summary, a pasted log) doesn't drown out the short ones. Each seed pairs
 fragments from two different messages.
 
-What to do with the seeds: WORKFLOW.md, "Ideas".
+What to do with the seeds: docs/WORKFLOW.md, "Ideas".
 
 Usage:
-  python3 recombine.py <transcript.jsonl | notes.txt> [--last 20] [--seeds 30] [--seed N]
+  python3 tools/recombine.py <transcript.jsonl | notes.txt> [--last 20] [--seeds 30] [--seed N]
 
 A .jsonl file is read as a Claude Code transcript (~/.claude/projects/<dir>/<session>.jsonl);
 only user and assistant text counts, not tool calls or tool output. Any other file

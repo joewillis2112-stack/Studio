@@ -1,6 +1,6 @@
 // Before a world game goes out: node world/check.mjs NAME. Plays the built page and makes it slow, so the picture shrinks step by
 // step; no frame may come out black, and no broken numbers (they'd spread through the glow and black out a phone).
-import path from 'node:path'; import { chromium, CHROME } from '../browser.mjs';
+import path from 'node:path'; import { chromium, CHROME } from '../tools/browser.mjs';
 const name = process.argv[2], here = path.dirname(new URL(import.meta.url).pathname), b = await chromium.launch({ executablePath: CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 200, height: 360 } }), errs = [];
 p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text().slice(0, 300))); await p.goto('file://' + path.join(here, 'games', name, name + '.html') + '#tier=low'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });
 const r = await p.evaluate(async () => {

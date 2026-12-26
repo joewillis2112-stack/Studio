@@ -6,9 +6,9 @@ const run = (bin, args, secs = 170) => new Promise(done => { const p = spawn(bin
 const CHECKS = {
   pixel: [['a 2-bit game builds', 'node', ['pixel/build.mjs', 'long_dusk'], /KB/], ['bots play it, and a careful one can win', 'node', ['pixel/bots.mjs', 'long_dusk', '100'], /careful\s+wins ([2-9]\d|100)%/], ['it draws in a browser without errors', 'node', ['pixel/look.mjs', 'long_dusk', '-', path.join(out, 'pixel.png')], /no errors/]],
   world: [['a 3D game builds', 'node', ['world/build.mjs', 'long_dusk'], /MB/], ['bots play it', 'node', ['studio.mjs', 'world', 'long_dusk', 'bots', '10'], /steady\s+wins (9\d|100)%/], ['no black frames in a browser', 'node', ['world/check.mjs', 'long_dusk'], /^ok/m]],
-  film: [['Blender draws a film frame', py, ['film/render.py', 'film/films/long_dusk.py', '--still', '40', '--size', '25', '--samples', '4', '--out', out], /^still 40/m], ['things fall, settle, and the lights agree', py, ['film/test_physics.py'], /^all well/m]],
+  film: [['Blender draws a film frame', py, ['film/render.py', 'film/test_film.py', '--still', '12', '--size', '50', '--out', out], /^still 12/m], ['things fall, settle, and the lights agree', py, ['film/test_physics.py'], /^all well/m]],
   voice: [['a voice speaks and a listener understands it', 'node', ['studio.mjs', 'say', 'The left mule has opinions.', '--voice', 'bf_emma'], /left mule has opinions/i, 600]],
-  real: [['a picture is measured against real ones', py, ['real/measure.py', 'film/films/bench.jpg'], /real photographs[\s\S]*grain/, 400]],
+  real: [['real photographs can be gathered', py, ['real/gather.py', 'table'], /table/, 400], ['a picture is measured against real ones', py, ['real/measure.py', 'film/films/bench.jpg'], /real photographs[\s\S]*grain/, 400]],
 };
 const want = process.argv.slice(2).filter(k => CHECKS[k]); let bad = 0;
 if (!fs.existsSync(py)) { console.log('installing Blender (once, about 20 s)'); await run('bash', ['film/setup.sh'], 300); }

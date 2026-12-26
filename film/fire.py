@@ -1,7 +1,7 @@
 """A small flame solver: hot gas on a grid (Stam's stable fluids with vorticity confinement), burning fuel as it rises.
 Writes one OpenVDB file a frame with two grids: 'flame' (0..1, how hard it burns there) and 'density' (soot).
 Called by Film.fire(); Blender's own fluid solver doesn't run in the pip build (its LevelsetGrid binding is broken)."""
-import glob, os, sys
+import glob, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from scipy.fft import irfftn, rfftn
@@ -47,7 +47,11 @@ def simulate(folder, size=.25, height=1.2, res=112, frames=48, fps=24, warm=40, 
         near = np.maximum.reduce([np.abs(np.roll(a, 1, i) - a) for i in range(3)] + [np.abs(np.roll(a, -1, i) - a) for i in range(3)])
         return np.clip(r, a - near, a + near).astype(F)
 
-    for step in range((warm + frames) * substeps):
+    # Stopped part-way, it carries on from here, and comes out the same.
+    keep = os.path.join(folder, 'state.npz'); first = 0
+    if os.path.exists(keep):
+        with np.load(keep) as k: first = int(k['step']) + 1; u[:] = k['u']; fuel, heat, soot = k['f']; rng.bit_generator.state = json.loads(str(k['rng']))
+    for step in range(first, (warm + frames) * substeps):
         t = step * dt
         src = np.zeros(shape, F)
         for (c, r, rate, ph) in beds:
@@ -81,6 +85,8 @@ def simulate(folder, size=.25, height=1.2, res=112, frames=48, fps=24, warm=40, 
         if step % substeps == substeps - 1 and frame >= 0:
             f = np.clip(fuel * 1.05 - .03, 0, 1)
             (write or vdb)(os.path.join(folder, f'fire_{frame:04d}.vdb'), dict(flame=f * calm, density=soot), dx, (-n / 2 * dx, -n / 2 * dx, 0))
+        if step % (10 * substeps) == 10 * substeps - 1: np.savez(keep + '.part.npz', step=step, u=np.stack(u), f=np.stack([fuel, heat, soot]), rng=json.dumps(rng.bit_generator.state)); os.replace(keep + '.part.npz', keep)
+    if os.path.exists(keep): os.remove(keep)
 
 
 def vdb(path, grids, dx, origin):

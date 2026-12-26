@@ -1,6 +1,6 @@
 # Film
 
-Realistic stills and video with Blender's Cycles, on a plain CPU, free. A film is `films/NAME.py`: a `FILM` dict and `build(film)`.
+Realistic stills and video with Blender's Cycles, on a plain CPU, free. A film is `films/NAME.py`: a `FILM` dict and `build(film)`. The smallest one is `test_film.py`.
 
 ```python
 FILM = dict(size=(1280, 536), fps=24, seconds=6, samples=10, exposure=.3)
@@ -48,6 +48,8 @@ m = beast.Mule(film, path=[(8, 5), (4, 1)], walk=(0, 5.4), height=ground_height,
 **Its sound (`foley.py`).** The film's `sound()` returns beds and cues. Breath and snorts are real mules and horses (free recordings); hooves, grass, rope and the music box are made here. Give every living thing breath, feet and a voice from the first version (user, 2026-12-24), and tie each to the movement: the snort, the head toss, the nostrils and the breath in the air start on the same frame.
 
 **Speech.** A cue can be words: `dict(at=2, say='You came back.', voice='bm_george', speed=.9)`. `voice.line(...)` and `voice.mouth(line, t)` in `../voice/voice.py` give the mouth for the same words: `open, wide, round, shut, bite, tongue`, each 0 to 1, at any second. Try a line first with `studio.mjs say "..." --voice am_onyx`: it prints what a listener hears.
+
+**Is it still working?** `studio.mjs test film` draws a small frame, then proves the checks: boxes left floating and a room lit from the wrong side must fail, and the mended ones pass (`test_physics.py`).
 
 ## Learned the hard way
 - **Mix for a phone.** A phone plays nothing much under 300 Hz: hooves made of thud and a low tone at 50 Hz measured fine and would not have been heard. Give every low sound an edge or an overtone, and measure the mix with everything under 300 Hz taken away.

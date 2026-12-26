@@ -24,7 +24,7 @@ def numbers(path):
 
 
 def book(subjects=None):
-    p = os.path.join(CACHE, 'numbers.json'); B = json.load(open(p)) if os.path.exists(p) else {}; files = [f for f in glob.glob(os.path.join(CACHE, '*', '*.jpg')) if 'unsplash' not in f]; todo = [f for f in files if os.path.relpath(f, CACHE) not in B]
+    p = os.path.join(CACHE, 'numbers.json'); B = json.load(open(p)) if os.path.exists(p) else {}; files = [f for f in glob.glob(os.path.join(CACHE, '*', '*.jpg')) if os.path.basename(os.path.dirname(f)) not in ('unsplash', 'lineup')]; files or sys.exit('No photographs here yet to measure against. Get them (once a machine): node studio.mjs py real/gather.py table   (one subject) or ALL (every subject)'); todo = [f for f in files if os.path.relpath(f, CACHE) not in B]
     if todo:
         with ProcessPoolExecutor(4) as ex: B.update(zip((os.path.relpath(f, CACHE) for f in todo), ex.map(numbers, todo, chunksize=8)))
         json.dump(B, open(p, 'w'))

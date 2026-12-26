@@ -50,7 +50,7 @@ The user's plan has a limit, and a wandering session eats it. What saves the mos
 2. **Read the README, not the source;** copy the example's shape.
 3. **Small looks.** One 60% still tells you what a full one would. Put several views in one sheet and open one image.
 4. **Quiet commands.** `studio.mjs` prints a line or two. Filter Blender's output, never tail it.
-5. **Develop, don't re-render.** `render.py develop` changes exposure and colour in seconds; `patch.py` redoes a corner.
+5. **Develop, don't re-render.** `render.py develop` changes exposure and colour in seconds; `film/patch.py` redoes a corner.
 6. **Reuse the set.** One place became a film, a 3D game and ten pixel scenes.
 7. Score it in `BENCH.md`. Beat the last piece of its kind on tokens, speed or looks.
 

@@ -553,7 +553,7 @@ class Film:
         folder = os.path.join(ROOT, '.cache', 'film', 'sim', key)
         if not os.path.exists(os.path.join(folder, 'done')):
             os.makedirs(folder, exist_ok=True)
-            print('simulating the fire', flush=True)
+            print('simulating the fire: a few minutes, once. If this is stopped, run it again and it carries on', flush=True)
             fire.simulate(folder, size, height, res, self.frames + 2, self.fps, warm, wind, seed=seed)
             open(os.path.join(folder, 'done'), 'w').close()
         v = bpy.data.volumes.new('fire')

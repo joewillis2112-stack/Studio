@@ -6,8 +6,9 @@ import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname), py = path.join(here, '.cache/film/venv/bin/python'), build = path.join(here, 'build');
 const [cmd, name, ...rest] = process.argv.slice(2), has = k => rest.includes('--' + k), opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
 const HELP = `node studio.mjs ...
-  setup                              Blender (pip, free) into .cache/film; about 20 s, once
-  test [film pixel world voice real]  is everything in working order?
+  setup                              Blender (pip, free) and three small packages; under a minute, once
+  test [film pixel world voice real] is everything in working order?
+  py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
   film NAME --still 40[,80] [--size 60] [--samples 10]     look before you render
   film NAME --render [--frames 1-120]                      in the background; carries on where it stopped
@@ -17,10 +18,12 @@ const HELP = `node studio.mjs ...
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
 const run = (bin, args, keep) => { const r = spawnSync(bin, args, { cwd: here, encoding: 'utf8', maxBuffer: 1e9 }); const all = (r.stdout + r.stderr).split('\n'); const out = keep ? all.filter(l => keep.test(l)) : all; if (r.status) { console.log(all.filter(l => !/^\d\d:\d\d|Fra:|CUEW/.test(l)).slice(-12).join('\n')); process.exit(1); } if (out.length) console.log(out.join('\n').trim()); };
+const needPackages = () => { if (!fs.existsSync(path.join(here, 'node_modules/three'))) run('npm', ['install', '--no-audit', '--no-fund'], /added|ready/); };
 const needBlender = () => { if (!fs.existsSync(py)) run('bash', ['film/setup.sh'], /ready/); };
 
-if (cmd === 'test') process.exit(spawnSync('node', ['check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status);
-else if (cmd === 'setup') run('bash', ['film/setup.sh'], /ready/);
+if (cmd === 'test') { needPackages(); process.exit(spawnSync('node', ['check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status); }
+else if (cmd === 'setup') { needPackages(); run('bash', ['film/setup.sh'], /ready/); }
+else if (cmd === 'py' && name) { needBlender(); run(py, [name, ...rest], /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/); }
 else if (cmd === 'find') { needBlender(); run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { needBlender(); run(py, ['voice/voice.py', 'say', name, ...rest]); }
 else if (cmd === 'voices') { needBlender(); run(py, ['voice/voice.py', 'voices']); }
@@ -39,9 +42,11 @@ else if (cmd === 'film' && name) {
     console.log(`${out}  ${secs.toFixed(1)} s, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB`);
   } else console.log(HELP);
 } else if (cmd === 'pixel' && name) {
+  needPackages();
   const [what, ...more] = rest;
   if (what === 'build') run('node', ['pixel/build.mjs', name]); else if (what === 'bots') run('node', ['pixel/bots.mjs', name, ...more]); else if (what === 'look') run('node', ['pixel/look.mjs', name, ...more]); else console.log(HELP);
 } else if (cmd === 'world' && name) {
+  needPackages();
   const [what, ...more] = rest;
   if (what === 'bake') { needBlender(); run(py, ['world/bake.py', name, ...more], /^\[ *\d+s\]/); } else if (what === 'pack') run(py, ['world/pack.py', name]); else if (what === 'build') run('node', ['world/build.mjs', name]); else if (what === 'bots') run('node', [`world/games/${name}/bots.mjs`, ...more]); else if (what === 'look') run('node', ['world/look.mjs', name, ...more]); else if (what === 'check') run('node', ['world/check.mjs', name]); else console.log(HELP);
 } else console.log(HELP);

@@ -9,7 +9,7 @@ Written by the Claude who built the studio, for whoever opens it next. The kits'
 3. **Get something ugly on screen fast.** Big shapes, right sizes, the camera, one light. A look takes 15 to 45 seconds; use that.
 4. **Look, then say what's wrong before changing anything.** Open the image. Name the worst thing in one phrase: too dark, floating, too tall, repeating, lit from two sides. Fix that one. Repeat. Three to six rounds gets from "works" to "good"; the rounds after that are where it gets believable.
 5. **Judge light in grey, small things by physics, and surfaces up close.** `--clay` for light, `film.agree()` and `film.physical()` for the two things eyes miss, crops of ours beside crops of real ones for surfaces.
-6. **When something looks wrong and you don't know why, take it apart.** Draw one layer, one light or one object at a time. Don't name a cause until you've seen it alone. I've been confidently wrong three times by skipping this.
+6. **When something looks wrong and you don't know why, take it apart.** Draw one layer, one light or one object at a time. Don't name a cause until you've seen it alone. I've been confidently wrong by skipping this.
 7. **Only then the full render**, in the background, while you write the sound, the notes or the next thing.
 8. **Check it as the user will meet it:** first, middle and last frames; phone size and phone speaker; the rare screens, forced on purpose; the longest name and the largest number.
 9. **Show it plainly.** What it is, what you checked, what you think is still weak. Ask one thing.

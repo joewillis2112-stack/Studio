@@ -2,7 +2,7 @@
 
 A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pictures, chip sound, touch and keys. Output is one HTML file (the first game is 151 KB). A game is a folder in `games/`:
 
-(`python` below is `.cache/film/venv/bin/python`, from `studio.mjs setup`.)
+(`python x.py` below means `node studio.mjs py x.py`.)
 
 | File | What |
 |---|---|

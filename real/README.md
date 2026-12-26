@@ -9,8 +9,11 @@ python real/gather.py ALL                            fetch every subject again o
 python real/measure.py picture.jpg --of table,room   where a picture sits among them; ! marks what few real pictures do
 python film/patch.py film/films/x.py 950,555,1290,800     one corner of a finished picture again, in under a minute
 python film/render.py develop raw.exr out.jpg ev=.4 iso=800 warm=.2     the camera step alone, in seconds, without rendering again
+python film/views.py HDRI_ID                         what the camera would see behind the table, for six ways of turning a room
+python film/turn.py MODEL_ID                         a scanned thing from eight sides
+python real/lineup.py look | make | answer           the blind test
 ```
-(Python: `.cache/film/venv/bin/python`.) A photographic still is a film with `film.photo(samples=170, ev=, iso=, warm=, black=, colour=)`; copy `film/films/breakfast.py`. 1500x1000 takes about five minutes; a look at `--size 60 --samples 24` takes 45 s.
+(`python` here means `node studio.mjs py`: `node studio.mjs py real/gather.py mug "mug"`.) A photographic still is a film with `film.photo(samples=170, ev=, iso=, warm=, black=, colour=)`; copy `film/films/breakfast.py`. 1500x1000 takes about five minutes; a look at `--size 60 --samples 24` takes 45 s.
 
 ## The user's four (round two, 2026-12-24): check these before anything else
 
@@ -34,7 +37,7 @@ python film/render.py develop raw.exr out.jpg ev=.4 iso=800 warm=.2     the came
 
 | What the eye believes | How it goes wrong | How to do it here |
 |---|---|---|
-| **Light from a real room.** Every reflection and shadow comes from a place with windows, mess and corners | Lamps placed by hand, a painted sky, black nothing behind | An indoor HDRI (`film.sky('kiara_interior', '8k', turn=)`) lights the scene and stands out of focus behind it. Draw what the camera will see for six `turn`s before choosing: side light and a readable background |
+| **Light from a real room.** Every reflection and shadow comes from a place with windows, mess and corners | Lamps placed by hand, a painted sky, black nothing behind | An indoor HDRI (`film.sky('kiara_interior', '8k', turn=)`) lights the scene and stands out of focus behind it. `python film/views.py ID` draws what the camera will see for six `turn`s: choose by side light and a readable background |
 | **A camera took it.** Soft lens, grain, a little glare, darks that never reach black | Razor-clean, or a film look laid over the top | `develop.py`, in a camera's own order: lens, sensor, tone. Render to EXR and leave Blender's tone curve out |
 | **Things sit on things.** Weight, contact, a dark line underneath | Sunk 20 mm into the board; hovering | `film.under(x, y)` gives the height to set a thing on. Call `film.set_down()` after the big things: scattering two thousand small ones then takes under a second instead of a minute. Anything that could roll or tip goes through `film.drop()` |
 | **Scanned objects, in the middle of use** | One perfect object, centred | Poly Haven at 4k. Cut some off with the frame, turn each its own way |
@@ -61,9 +64,17 @@ Darkest tone about 16 of 255, not 0. Half of all pictures blow nothing out to wh
 
 1. **Still life indoors** (2026-12-24): gallery of 15 subjects, measuring, the camera step, `film/films/breakfast.jpg`. Known weak: the cloth has no weave you can see and one odd knot, the knife is too simple, the table's grain is soft close up.
 2. **A workbench** (same day): `film/films/bench.py`, four looks against the first one's ten, because the rules were written down and the room was chosen by drawing six views of it. Every measurement in range.
-3. Next: surfaces close up (cloth, skin, wet things, glass with water), each against its own photographs. The mule's eye again, as the test.
-4. Outdoors in daylight. 5. The same quality moving: hand-held camera, motion blur, grain that changes every frame. 6. A person.
+3. **The workbench three more times** (2026-12-24): falling, ordinary cameras, then a near window, cracks and wear, then one light that everything obeys. "Looking plasticky no i honestly cant say anything does."
+4. **Three** (same day): `film/films/three.py`, a new subject framed like its five neighbours.
+5. Next: surfaces close up (cloth, skin, wet things, glass with water), each against crops of its own photographs. The mule's eye again, as the test.
+6. Outdoors in daylight. 7. The same quality moving: hand-held camera, motion blur, grain that changes every frame. 8. A person.
 
-**Results.** Round 1 spoiled. Round 2 (the workbench, 2026-12-24): the user picked ours, first try, for the four reasons above. The lineup was partly to blame: ours was the only arranged scene with a room behind it, the other five were close shots of one thing. Next time ours must share their framing, or the odd one out is found by its style, not by its realism.
+**Results** (the user's eye against ours):
 
-**Running the test:** six pictures, one ours, same size, same subject, all put through the same JPEG. Say nothing about the picture while making it, not in messages and not in the names of steps: the first test was spoiled that way. Pick snapshots for the other five, with their makers' names in the message.
+| Round | Picture | What happened |
+|---|---|---|
+| 1 | `breakfast.jpg` | Spoiled: I described it while making it |
+| 2 | `bench.jpg`, first version | Found at once, for the four reasons above. Also, ours was the only arranged scene with a room behind it; the other five were close shots of one thing, so its style gave it away too |
+| 3 | `three.jpg`, 2026-12-26 | Found, but "this is the first time I've actually had to zoom in and take time to find the ai photo". Same framing as the others. What gave it away: not yet told; ask |
+
+**Running the test:** `python real/lineup.py` (its first lines say how): six pictures, one ours, the same subject, framing, size and JPEG, in an order nobody has seen. Name the makers of the other five in the message. Say nothing about the picture while making it, not in messages and not in the names of steps. Then ask what gave it away.

@@ -6,12 +6,12 @@ description: Make realistic video or stills (rendered with Blender, free, no GPU
 # Claude Studio
 
 You can't generate photos or video directly, but you can build a scene and photograph it. That is what this is for.
-One command, run from the repo root: `node studio.mjs` (prints its usage). First time: `... setup`.
+One command, run from the repo root: `node studio.mjs` (prints its usage). First time: `node studio.mjs setup`, then `node studio.mjs test` (a minute; every kit makes something small). How to work here is in `WORKFLOW.md`; what has already gone wrong is in `KNOWLEDGE.md`.
 
 | Asked for | Use | Read first | Example to copy from |
 |---|---|---|---|
 | Realistic video, a still, a product or place shot | film kit | `film/README.md` | `film/films/long_dusk.py` |
-| A picture or shot meant to pass for a real photograph | film kit with `film.photo()`, checked against real photographs | `real/README.md` | `film/films/breakfast.py` |
+| A picture or shot meant to pass for a real photograph | film kit with `film.photo()`, checked against real photographs | `real/README.md` | `film/films/three.py`, `film/films/bench.py` |
 | 2-bit game, pixel art, a text or menu game | pixel console | `pixel/README.md` | `pixel/games/long_dusk/` |
 | 3D game, first person, high-end look, on a phone or PC | world kit | `world/README.md` | `world/games/long_dusk/` |
 | Someone who speaks, in any of these | voice kit: `studio.mjs say "..."`, `voices` | the top of `voice/voice.py` | the shopkeepers in `pixel/games/long_dusk/` |

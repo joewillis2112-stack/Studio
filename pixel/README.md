@@ -1,6 +1,6 @@
 # Pixel
 
-A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pictures, chip sound, touch and keys. Output is one HTML file (the first game is 151 KB). A game is a folder in `games/`:
+A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pictures, chip sound, touch and keys. Output is one HTML file (the first game is 151 KB). A game is a folder in `games/` (the smallest one that runs is in the front page's README; only the first three files are needed):
 
 (`python x.py` below means `node studio.mjs py x.py`.)
 

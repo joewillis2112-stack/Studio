@@ -31,7 +31,7 @@ Three blind rounds so far (`real/README.md`, Results). Round two was found at on
 
 Next, in the order I'd do it:
 
-1. **Quality without the arrangement.** What gave round three away was odd lettering and a picture that looked "perfectly set up" (`real/README.md`, "Round three's two"). `film/films/found.jpg` answers it with the same camera (2026-12-27); waiting for the user's eye. **Next: a fourth blind round, made in silence, with a subject that has not been talked about.** *Found* can't be it: it was described all the way through.
+1. **Quality without the arrangement.** What gave round three away was odd lettering and a picture that looked "perfectly set up" (`real/README.md`, "Round three's two"). `film/films/found.jpg` answers it with the same camera (2026-12-27). Their verdict: "I have to cherry pick to find an issue"; what they found was small lettering closing up when zoomed. **Finish pictures at 4000 wide from now on** (`real/README.md`, the user on *Found*). **Next: a fourth blind round, made in silence, with a subject that has not been talked about.** *Found* can't be it: it was described all the way through.
 2. **Surfaces close up:** cloth with a weave, skin, wet things, glass with water. Each against crops of its own photographs. The mule's eye is the test; it was the weakest thing in *Regret*.
 3. **Outdoors in daylight.** Sun, distance, leaves with light through them. Nothing here has been tried in full day.
 4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).

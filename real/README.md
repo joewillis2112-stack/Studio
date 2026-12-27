@@ -42,6 +42,12 @@ python real/lineup.py look | make | answer           the blind test
 - **Print the right way up.** A postcard's back landed with its heading upside down; `about()` turns the print and leaves the card where it fell.
 - **Not too soft.** Measured, its fine detail was below all 47 real photographs: `camera='phone'` smears and softens on top of the lens blur a close picture already has. `smear=0, soft=.35, sharpen=1.05` put it back in range; sharpening harder draws outlines round everything.
 
+**The user on *Found* (2026-12-27):** "I have to cherry pick to find an issue." The one they found, zoomed far in on the engraving at the camera's top left: "the holes of letters containing openings such as R,p,o,etc. are losing quality and becoming not just your normal graininess from extreme zooming but a genuine strange appearance."
+
+- **Cause: the picture is too small, not the lettering.** The letters are clean in the model's own texture. At 1536 wide they're about six pixels tall, so an R's hole has less than a pixel. A phone's photo is 4000 wide, and people zoom.
+- **Fix: finish at 4000 wide.** The same corner at 3993 wide has every hole open. More pixels need fewer samples: 20 there took 3.4 s, 48 at 1536 took 4.8 s. A whole picture that size hasn't been timed yet.
+- **Sharpen less.** `sharpen=1.05` draws a black outline round white letters; .6 doesn't show it. `soft` and `halo` grow with the picture's width: at 4000, divide both by 2.6. Then measure again, because the grain and detail numbers were taken on pictures 1280 wide.
+
 ## The big three (user, after seeing it redone): lighting, shadows, surfaces
 
 "A lot of stuff had a plasticy look." Put crops of ours beside crops of real things and it's plain why: a real surface is never one even gradient. It is chips, scuffs, dust in the corners and specks that catch the light.

@@ -11,8 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); CACHE = os.path.normpath(os.p
 
 def catalogue():
     if not os.path.exists(os.path.join(DATA, 'photos.tsv000')):
-        os.makedirs(DATA, exist_ok=True); z = os.path.join(DATA, 'lite.zip'); subprocess.run(['curl', '-sfL', '-o', z, 'https://unsplash-datasets.s3.amazonaws.com/lite/latest/unsplash-research-dataset-lite-latest.zip'], check=True)
-        for n in ('photos.tsv000', 'keywords.tsv000'): open(os.path.join(DATA, n), 'wb').write(zipfile.ZipFile(z).read(n))
+        os.makedirs(DATA, exist_ok=True); z = os.path.join(DATA, f'lite.{os.getpid()}.zip'); subprocess.run(['curl', '-sfL', '-o', z, 'https://unsplash-datasets.s3.amazonaws.com/lite/latest/unsplash-research-dataset-lite-latest.zip'], check=True)
+        for n in ('keywords.tsv000', 'photos.tsv000'): open(z + n, 'wb').write(zipfile.ZipFile(z).read(n)); os.replace(z + n, os.path.join(DATA, n))
         os.remove(z)
     idx = os.path.join(DATA, 'index.json')
     if not os.path.exists(idx):
@@ -22,7 +22,7 @@ def catalogue():
             if c >= 30: words.setdefault(r['photo_id'], {})[r['keyword']] = round(c)
         out = {}
         for r in csv.DictReader(open(os.path.join(DATA, 'photos.tsv000')), delimiter='\t'): out[r['photo_id']] = dict(img=r['photo_image_url'], by=f"{r['photographer_first_name']} {r['photographer_last_name']}".strip(), camera=r['exif_camera_model'], iso=r['exif_iso'], f=r['exif_aperture_value'], mm=r['exif_focal_length'], s=r['exif_exposure_time'], what=r['ai_description'] or r['photo_description'][:80], n=int(r['stats_downloads'] or 0), k=words.get(r['photo_id'], {}))
-        json.dump(out, open(idx, 'w'))
+        json.dump(out, open(f'{idx}.{os.getpid()}', 'w')); os.replace(f'{idx}.{os.getpid()}', idx)
     return json.load(open(idx))
 
 

@@ -39,7 +39,7 @@ In practice:
 | `docs/KNOWLEDGE.md` | what has been learned, by topic, with the mistakes and the free sources |
 | `docs/PLAN.md`, `LOG.md`, `BENCH.md` | direction and what's next; what happened when; a score for every piece |
 | `tools/` | the self-test; the browser the checks use; random seeds for ideas |
-| `showcase/` | the pictures on the front page (`README.md`, which is for people) |
+| `showcase/` | the pictures on the front page (`README.md`) |
 
 ## Rules
 

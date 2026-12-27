@@ -33,7 +33,13 @@ python real/lineup.py look | make | answer           the blind test
 
    So, before placing anything: **who took this, why, and what was already there?** Then leave in one thing that clashes, something white, and something cut off by the frame. Keep the quality; lose the arrangement.
 
-**Under way:** `film/films/found.py` is the same camera as somebody came across it: out of a box of old things, by a cold cup and a charger, photographed standing up. Two small looks so far, and it already reads as a snapshot. Next: check physics and light, look close at the cards and the cable, render it in full, and put it beside *Three*.
+**The answer:** `film/films/found.py` (2026-12-27) is the same camera as somebody came across it: out of a box of old things, on top of the postcards and the game pad that came out with it, by a cold cup. What changed it from a layout into a snapshot, in the order it mattered:
+
+- **Overlap, and cut things off.** The first try had the right clutter with clear table round every piece of it, and still looked laid out. Real ones have things on top of each other and four or five things leaving the frame.
+- **Go closer.** The camera went from 19% of the picture's width to 27%, and with its strap it now crosses most of the frame.
+- **Turn the lens away.** No ring lettering at all, and the engraving on top is the right way up only from behind, which is where a person holding it would be.
+- **Disturb the scan's own arrangement.** A scanned strap is one perfect curve. A card fell across it.
+- **Print the right way up.** A postcard's back landed with its heading upside down; `about()` turns the print and leaves the card where it fell.
 
 ## The big three (user, after seeing it redone): lighting, shadows, surfaces
 
@@ -52,7 +58,7 @@ python real/lineup.py look | make | answer           the blind test
 |---|---|---|
 | **Light from a real room.** Every reflection and shadow comes from a place with windows, mess and corners | Lamps placed by hand, a painted sky, black nothing behind | An indoor HDRI (`film.sky('kiara_interior', '8k', turn=)`) lights the scene and stands out of focus behind it. `python film/views.py ID` draws what the camera will see for six `turn`s: choose by side light and a readable background |
 | **A camera took it.** Soft lens, grain, a little glare, darks that never reach black | Razor-clean, or a film look laid over the top | `develop.py`, in a camera's own order: lens, sensor, tone. Render to EXR and leave Blender's tone curve out |
-| **Things sit on things.** Weight, contact, a dark line underneath | Sunk 20 mm into the board; hovering | `film.under(x, y)` gives the height to set a thing on. Call `film.set_down()` after the big things: scattering two thousand small ones then takes under a second instead of a minute. Anything that could roll or tip goes through `film.drop()` |
+| **Things sit on things.** Weight, contact, a dark line underneath | Sunk 20 mm into the board; hovering | `film.under(x, y)` gives the height to set a thing on. Call `film.set_down()` after the big things: scattering two thousand small ones then takes under a second instead of a minute. Anything that could roll or tip goes through `film.drop()`. A pile of flat things falls one at a time, each onto the last (`found.py`): all at once, the weight on top pushes the first ones through whatever is thin. Never give `drop` a finely modelled thing to land on (with the mug, two minutes weren't enough); leave it out and check it with `physical` |
 | **Scanned objects, in the middle of use** | One perfect object, centred | Poly Haven at 4k. Cut some off with the frame, turn each its own way |
 | **Someone was here.** Crumbs in every size (few big, very many tiny) where the eating was, a cup's ring, wipe marks in the shine, scratches | An even sprinkle; clean surfaces | `crumbs()` and `used()` in `breakfast.py`: wear goes in the shine more than in the colour |
 | **Thin things let light through.** Shavings, leaves, paper, ears glow where the light is behind them | Solid all the way: a wood shaving that looks like pasta | Mix half `Translucent` into the surface, real thickness under .1 mm, and the grain strong enough to see (`pine()` in `films/bench.py`) |
@@ -79,8 +85,9 @@ Darkest tone about 16 of 255, not 0. Half of all pictures blow nothing out to wh
 2. **A workbench** (same day): `film/films/bench.py`, four looks against the first one's ten, because the rules were written down and the room was chosen by drawing six views of it. Every measurement in range.
 3. **The workbench three more times** (2026-12-24): falling, ordinary cameras, then a near window, cracks and wear, then one light that everything obeys. "Looking plasticky no i honestly cant say anything does."
 4. **Three** (same day): `film/films/three.py`, a new subject framed like its five neighbours.
-5. Next: surfaces close up (cloth, skin, wet things, glass with water), each against crops of its own photographs. The mule's eye again, as the test.
-6. Outdoors in daylight. 7. The same quality moving: hand-held camera, motion blur, grain that changes every frame. 8. A person.
+5. **Found** (2026-12-27): `film/films/found.py`, round three's camera without the arrangement.
+6. Next: surfaces close up (cloth, skin, wet things, glass with water), each against crops of its own photographs. The mule's eye again, as the test.
+7. Outdoors in daylight. 8. The same quality moving: hand-held camera, motion blur, grain that changes every frame. 9. A person.
 
 **Results** (the user's eye against ours):
 

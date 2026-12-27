@@ -66,12 +66,12 @@ def smear(film, x, y, long, wide, turn, thick):
     a = math.radians(turn); n = 170; V, F, at = [], [], {}; m = bpy.data.materials['icing']
     for i in range(n + 1):
         for j in range(n + 1):
-            u, v = 2 * i / n - 1, 2 * j / n - 1; p = Vector((u * long * 90, v * wide * 90, 3.7)); r = math.hypot(u, v) + .30 * noise.noise(p * .8) + .15 * noise.noise(p * 2.4) + .05 * noise.noise(p * 6); body = .55 + .50 * noise.noise(Vector((u * 1.3, v * 6, 1.3))) + .40 * noise.noise(p * 1.1) + .10 * noise.noise(p * 4); h = thick * math.tanh((1 - r) * 3) * (max(.12, body) if r < 1 else 1)
+            u, v = 2 * i / n - 1, 2 * j / n - 1; p = Vector((u * long * 90, v * wide * 90, 3.7)); r = math.hypot(u, v) + .30 * noise.noise(p * .7) + .06 * noise.noise(p * 2.4); body = .62 + .34 * noise.noise(Vector((u * 1.3, v * 3.6, 1.3))) + .42 * noise.noise(p * .9) + .12 * noise.noise(p * 2.6); h = thick * math.tanh((1 - r) * 2.2) * (max(.12, body) if r < 1 else 1)
             if h < -.0006: continue  # (it thins out into what it lies on; cut off at the edge it looked like paper)
             q = (x + u * long * math.cos(a) - v * wide * math.sin(a), y + u * long * math.sin(a) + v * wide * math.cos(a)); z = film.under(*q)
             if z < TOP + .003: continue
             at[i, j] = len(V); V.append((*q, z + h))
-    F = [(at[i, j], at[i + 1, j], at[i + 1, j + 1], at[i, j + 1]) for i, j in at if (i + 1, j) in at and (i, j + 1) in at and (i + 1, j + 1) in at]; F = [f for f in F if max(V[k][2] for k in f) - min(V[k][2] for k in f) < .0015]; return film.mesh('smear', V, F, m, smooth=True)  # (never over an edge)
+    F = [(at[i, j], at[i + 1, j], at[i + 1, j + 1], at[i, j + 1]) for i, j in at if (i + 1, j) in at and (i, j + 1) in at and (i + 1, j + 1) in at]; F = [f for f in F if max(V[k][2] for k in f) - min(V[k][2] for k in f) < .004]; return film.mesh('smear', V, F, m, smooth=True)  # (never over an edge)
 
 
 def crumbs(film, mid, n, spread, seed, most=.0042, size=.0005):
@@ -87,7 +87,7 @@ def crumbs(film, mid, n, spread, seed, most=.0042, size=.0005):
 
 
 def build(film):
-    film.photo(samples=18, ev=-.75, camera='phone', width=1000, iso=640, warm=.10, colour=.95, contrast=1.0, halo=1.0, sharpen=.7, smear=.1, soft=.4)
+    film.photo(samples=18, ev=-.75, camera='phone', width=1000, iso=800, warm=.10, colour=.95, contrast=1.0, halo=1.0, sharpen=.8, smear=.05, soft=.32)
     film.sky('lythwood_room', '8k', strength=.4, turn=163, seen=1, cap=4); film.window((-1.05, -.30, TOP + .62), (0, .02, TOP + .04), (.70, .90), power=60, color=(.95, .97, 1)); film.lamp((.55, -.75, TOP + 1.35), 9, (1, .78, .54), .06); film.agree((0, 0, TOP + .05))
     top, feel = film.slab('laminate_floor', (2.2, .80), at=(0, BACK - .40, TOP), thick=.03, tile=1.1, deep=.0002, step=.002, bump=.15); film.weather([top], dust=.06, specks=.10, scuffs=.7, chips=0, soft=.4); tiles(film); socket(film, .17, TOP + .245); film.set_down()
     dish = plate(film, (0, 0, TOP + .0002)); film.set_down(); cake = film.model('carrot_cake', (.006, .004, TOP + .0055), turn=200, res='8k'); bpy.context.view_layer.update(); C = [q for q in cake.children_recursive if q.type == 'MESH']; t = C[0].data.materials[0].node_tree.nodes; t['Hue Saturation Value.001'].inputs['Hue'].default_value, t['Hue Saturation Value.001'].inputs['Saturation'].default_value, t['Hue Saturation Value.002'].inputs['Hue'].default_value = .5, .72, .535  # (the scan's own settings push its icing towards green)
@@ -98,6 +98,6 @@ def build(film):
     film.physical([*loose, dish, *C], [flat]); print('at', [(q.name, film._points(q).min(0).round(3), film._points(q).max(0).round(3)) for q in loose], flush=True); bpy.data.objects.remove(flat)
     film.set_down(); dabs(film, ((.101, -.099, .0056, 1.7, 35), (-.131, -.047, .0030, 1.3, 80)))
     P = film._points(loose[0]); head = P[P[:, 0] < P[:, 0].min() + .055].mean(0);
-    film.set_down(); smear(film, head[0] + .012, head[1] + .002, .043, .027, 214, .0032)
+    film.set_down(); smear(film, head[0] + .016, head[1] + .003, .031, .0185, 214, .0075)
     film.set_down(); crumbs(film, (.03, -.128), 190, np.array([.055, .016]), 4); crumbs(film, (.09, -.18), 90, np.array([.11, .035]), 6, 3.4e-3, 4e-4); crumbs(film, (-.16, .06), 40, np.array([.03, .06]), 9, 3e-3, 4e-4)
     film.camera([(0, (.034, -.375, TOP + .268), (.024, -.004, TOP + .043))], lens=35, fstop=5.6, focus=(.0, -.09, TOP + .07), roll=-2.3)

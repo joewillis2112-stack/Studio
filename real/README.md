@@ -33,13 +33,14 @@ python real/lineup.py look | make | answer           the blind test
 
    So, before placing anything: **who took this, why, and what was already there?** Then leave in one thing that clashes, something white, and something cut off by the frame. Keep the quality; lose the arrangement.
 
-**The answer:** `film/films/found.py` (2026-12-27) is the same camera as somebody came across it: out of a box of old things, on top of the postcards and the game pad that came out with it, by a cold cup. What changed it from a layout into a snapshot, in the order it mattered:
+**The answer:** `film/films/found.py` (2026-12-27) is the same camera as somebody came across it: out of a box of old things, among the postcards and the game pad's cord that came out with it, by a cold cup. What changed it from a layout into a snapshot, in the order it mattered:
 
 - **Overlap, and cut things off.** The first try had the right clutter with clear table round every piece of it, and still looked laid out. Real ones have things on top of each other and four or five things leaving the frame.
 - **Go closer.** The camera went from 19% of the picture's width to 27%, and with its strap it now crosses most of the frame.
 - **Turn the lens away.** No ring lettering at all, and the engraving on top is the right way up only from behind, which is where a person holding it would be.
 - **Disturb the scan's own arrangement.** A scanned strap is one perfect curve. A card fell across it.
 - **Print the right way up.** A postcard's back landed with its heading upside down; `about()` turns the print and leaves the card where it fell.
+- **Not too soft.** Measured, its fine detail was below all 47 real photographs: `camera='phone'` smears and softens on top of the lens blur a close picture already has. `smear=0, soft=.35, sharpen=1.05` put it back in range; sharpening harder draws outlines round everything.
 
 ## The big three (user, after seeing it redone): lighting, shadows, surfaces
 

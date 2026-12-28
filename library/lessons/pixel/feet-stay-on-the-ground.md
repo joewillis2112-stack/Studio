@@ -4,4 +4,4 @@ known: noticed dusk by studio
 asks: walk cycle, sprite animation, sliding
 since: 2026-12-22 studio
 ---
-and slide back with it. Legs that only swing look like scissors.
+They slide back with the ground. Legs that only swing look like scissors.

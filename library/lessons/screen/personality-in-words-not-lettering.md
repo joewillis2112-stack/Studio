@@ -4,4 +4,4 @@ known: eye watch-2
 asks: fancy font, handwriting, hard to read, too loud
 since: 2026-12-22 studio
 ---
-In play, words take a tenth of the screen at most.
+Give the screen a maker with opinions and let the words carry them. Loud handwriting was "exaggerated".

@@ -4,4 +4,4 @@ known: noticed watch by studio
 asks: taps ignored, missed input
 since: 2026-12-22 studio
 ---
-or fast taps vanish.
+Otherwise fast taps vanish between two steps.

@@ -1,5 +1,5 @@
 ---
-claim: Check it with numbers, then pictures
+claim: Check movement with numbers, then pictures
 known: measured *Regret* against a real walk
 asks: animation, jerky, walk looks off
 since: 2026-12-22 studio

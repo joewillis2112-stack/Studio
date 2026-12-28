@@ -1,6 +1,7 @@
 ---
 claim: A weak close-up lacks detail, not light
 known: eye regret-1
+known: measured sixteen times the samples against the same frame: no difference
 asks: eye, face, macro, more samples
 since: 2026-12-22 studio
 ---

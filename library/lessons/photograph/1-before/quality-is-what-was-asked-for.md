@@ -1,6 +1,6 @@
 ---
 claim: Quality is what was asked for
-known: eye bench-5
+known: user bench-5
 asks: bad camera, low quality, too good, downgrade
 since: 2026-12-24 camera
 ---

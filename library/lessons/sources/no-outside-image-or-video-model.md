@@ -1,6 +1,6 @@
 ---
 claim: No outside image or video model
-known: eye real-1
+known: user real-1
 known: user 2026-12-24
 asks: ai image generator, stable diffusion, sora, generate a photo, texture generator
 since: 2026-12-24 studio

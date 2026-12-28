@@ -1,6 +1,7 @@
 ---
 claim: Nothing small is set down by hand
 known: eye bench-2
+known: held bench-5
 uses: film.drop@382ed7, film.physical@d2b6a9
 asks: floating, hovering, intersecting, standing on edge, passing through, gravity, scatter, pile
 since: 2026-12-24 studio

@@ -1,5 +1,6 @@
 ---
 claim: Let the camera be wrong about colour
+when: a phone or a home camera is meant; a studio photographer corrects the colour
 known: measured 60 snapshots
 uses: develop.develop@5402f6
 asks: white balance, yellow, blue, tint, colour cast, orange picture

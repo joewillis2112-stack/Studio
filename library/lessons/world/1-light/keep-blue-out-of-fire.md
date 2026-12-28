@@ -1,7 +1,7 @@
 ---
-claim: Orange fire goes pink
+claim: Keep blue near zero in fire
 known: noticed watch by studio
 asks: pink flame, orange, magenta
 since: 2026-12-22 studio
 ---
-under Blender's film curve if green and blue climb with brightness. Keep blue near zero.
+Under Blender's film curve, fire goes pink if green and blue climb with brightness.

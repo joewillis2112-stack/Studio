@@ -5,4 +5,4 @@ uses: film.fire@b93f26
 asks: smoke, flames, fire simulation, water
 since: 2026-12-22 studio
 ---
-in the pip build. `fire.py` makes flames instead.
+In the pip build. `fire.py` makes flames instead.

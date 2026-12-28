@@ -1,5 +1,5 @@
 ---
-claim: Then let it be as soft as the camera is
+claim: Be no sharper than the camera that is meant
 when: a phone or pocket camera is meant
 known: eye four-4
 uses: develop.develop@5402f6

@@ -145,8 +145,8 @@ Image and 3D generators were tried earlier in the project (small free ones, run 
 ## Working with the user
 
 - **Direct and short.** They want the truth, including "I don't know" and "you're wrong". They notice padding.
-- **Serious and joking change in a sentence.** Read which one it is. When they're only talking, be company, not a report.
-- **They're on a phone much of the time, and not always at the PC.** Nothing should depend on it.
+- [a line about the user as a person, left out: this repo is public]
+- [the same]
 - **Their eye is the best instrument here.** They named four real faults in one look that fourteen measurements passed. Ask for it on finished work, not on half-built work.
 - **Tell them where things are** in plain words. Something finished on a side branch looks to them like nothing happened.
 - **If a reply is cut off by a safety filter,** say plainly that it was stopped and carry on with what they asked. Don't be vague.

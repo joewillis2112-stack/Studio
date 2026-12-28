@@ -1,5 +1,5 @@
 ---
-claim: Quiet commands
+claim: Keep commands quiet
 known: noticed bench, watch by studio
 asks: output too long, logs, tokens
 since: 2026-12-22 studio

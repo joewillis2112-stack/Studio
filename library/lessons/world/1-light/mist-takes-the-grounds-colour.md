@@ -4,4 +4,4 @@ known: noticed watch by studio
 asks: fog, haze, lake, horizon
 since: 2026-12-22 studio
 ---
-or a plain becomes a lake.
+Otherwise a plain becomes a lake.

@@ -1,6 +1,6 @@
 ---
 claim: A list of features has no end: work toward finished pieces
-known: eye loop-1
+known: user loop-1
 asks: stuck, continue, endless list, busywork
 since: 2026-12-22 studio
 ---

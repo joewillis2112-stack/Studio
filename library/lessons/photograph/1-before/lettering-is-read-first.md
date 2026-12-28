@@ -1,8 +1,9 @@
 ---
-claim: Lettering is read first
+claim: People read the lettering first
+when: the lettering is not the subject; a label in a product shot is, and has to be perfect
 known: eye three-1
 uses: found.about@fb084a
 asks: text, writing, words, numbers, logo, label, print, garbled letters, signs
 since: 2026-12-24 studio
 ---
-and anything odd counts against you even when it's true. Turn it away, or make it the right way up and big enough to read, or too soft to try (`about()` in `found.py` turns a card that landed upside down). Never the clearest thing in the picture.
+Anything odd in it counts against the picture, even when it's true to life. Turn it away, or make it the right way up and big enough to read, or too soft to try (`about()` in `found.py` turns a card that landed upside down). It should not be the clearest thing in the picture.

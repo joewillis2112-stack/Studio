@@ -4,4 +4,4 @@ known: noticed watch, dusk by studio
 asks: screen size, iphone, responsive, viewport, layout
 since: 2026-12-22 studio
 ---
-with the real fonts: fallback fonts are narrower. The user plays on an iPhone.
+With the real fonts: fallback fonts are narrower. An iPhone is the phone these games are played on.

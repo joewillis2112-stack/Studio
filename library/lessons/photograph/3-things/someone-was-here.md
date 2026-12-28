@@ -1,5 +1,6 @@
 ---
-claim: Someone was here
+claim: Leave traces of whoever was here
+when: the place is used, and nobody asked for it clean
 known: noticed breakfast by studio
 uses: breakfast.crumbs@54cd16, breakfast.used@cf88b0
 asks: crumbs, stains, used, lived in, cup ring, mess

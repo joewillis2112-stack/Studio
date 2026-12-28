@@ -1,5 +1,5 @@
 ---
-claim: Small looks
+claim: Look at small pictures
 known: noticed bench, watch by studio
 asks: cheap preview, contact sheet
 since: 2026-12-22 studio

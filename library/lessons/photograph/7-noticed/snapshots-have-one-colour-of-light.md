@@ -1,5 +1,5 @@
 ---
-claim: Snapshots have one colour of light, and nobody corrected it
+claim: Home snapshots have one colour of light, and nobody corrected it
 known: measured the gallery, by looking
 asks: what snapshots look like, windows blown out
 since: 2026-12-24 studio

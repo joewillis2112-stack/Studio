@@ -1,0 +1,4 @@
+#!/bin/sh
+# The memory is checked before it reaches the others: one wrong or lost lesson is copied by every instance after. About a second.
+command -v python3 >/dev/null || exit 0
+out=$(python3 "$(git rev-parse --show-toplevel)/tools/library.py" --check 2>&1) || { echo "$out" | head -20; echo "Not pushed: mend these first (library/README.md)."; exit 1; }

@@ -1,6 +1,6 @@
 ---
 claim: The words of the request set the light, the camera and the state of the thing
-known: eye range-1
+known: user range-1
 uses: film.softbox@eb3370, film.photo@4261cb, develop.CAMERAS@c9ffd8
 asks: prompt, request, style, quality level, realistic, studio quality, nintendo ds, range, preference
 since: 2026-12-28 camera

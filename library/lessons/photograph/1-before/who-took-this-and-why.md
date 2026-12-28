@@ -2,6 +2,7 @@
 claim: Who took this, why, and what was already there?
 when: nobody asked for a studio or an advert
 known: eye three-2
+known: held found-1
 asks: staged, posed, too perfect, too clean, arranged, advert, clutter, composition
 since: 2026-12-24 studio
 ---

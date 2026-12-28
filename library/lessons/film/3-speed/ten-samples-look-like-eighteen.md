@@ -5,4 +5,4 @@ known: measured one frame, both ways
 asks: faster render, noise, denoiser, how many samples
 since: 2026-12-22 studio
 ---
-in a dusk scene, in 19 s instead of 30.
+In a dusk scene, in 19 s a frame instead of 30.

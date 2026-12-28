@@ -1,6 +1,7 @@
 ---
 claim: Show what the player is being asked to do, and that it's working
 known: eye watch-1
+known: held watch-2
 asks: crosshair, instructions, goal, player confused, feedback, target
 since: 2026-12-22 studio
 ---

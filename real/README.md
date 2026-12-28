@@ -6,7 +6,7 @@ How to make a picture people take for a photograph. The user's order (2026-12-24
 python real/gather.py SUBJECT "words" ...            good photographs (25,000, with camera settings)      --phone: taken on phones
 python real/gather.py SUBJECT "mug,table" --snap     ordinary snapshots (149,500), the better guide to "real"; LABELS prints what can be asked for
 python real/gather.py ALL                            fetch every subject again on a new machine (subjects.json); then look at .cache/real/SUBJECT.jpg
-python real/measure.py picture.jpg --of table,room   where a picture sits among them; ! marks what few real pictures do
+python real/measure.py picture.jpg --of table,room   where a picture sits among them; ! marks what few real pictures do.  --of lineup: among ordinary snapshots, the right crowd for anything meant to be one
 python film/patch.py film/films/x.py 950,555,1290,800     one corner of a finished picture again, in under a minute
 python film/render.py develop raw.exr out.jpg ev=.4 iso=800 warm=.2     the camera step alone, in seconds, without rendering again
 python film/views.py HDRI_ID                         what the camera would see behind the table, for six ways of turning a room
@@ -40,13 +40,26 @@ python real/lineup.py look | make | answer           the blind test
 - **Turn the lens away.** No ring lettering at all, and the engraving on top is the right way up only from behind, which is where a person holding it would be.
 - **Disturb the scan's own arrangement.** A scanned strap is one perfect curve. A card fell across it.
 - **Print the right way up.** A postcard's back landed with its heading upside down; `about()` turns the print and leaves the card where it fell.
-- **Not too soft.** Measured, its fine detail was below all 47 real photographs: `camera='phone'` smears and softens on top of the lens blur a close picture already has. `smear=0, soft=.35, sharpen=1.05` put it back in range; sharpening harder draws outlines round everything.
+- **Softness: judge it against snapshots.** Professional photographs said this one was too soft, so it was sharpened. Against 60 ordinary snapshots it had been normal, and the sharpened one has harder edges than 97 in 100. See round four.
 
 **The user on *Found* (2026-12-27):** "I have to cherry pick to find an issue." The one they found, zoomed far in on the engraving at the camera's top left: "the holes of letters containing openings such as R,p,o,etc. are losing quality and becoming not just your normal graininess from extreme zooming but a genuine strange appearance."
 
 - **Cause: the picture is too small, not the lettering.** The letters are clean in the model's own texture. At 1536 wide they're about six pixels tall, so an R's hole has less than a pixel. A phone's photo is 4000 wide, and people zoom.
-- **Fix: finish at 4000 wide.** The same corner at 3993 wide has every hole open. More pixels need fewer samples: 20 there took 3.4 s, 48 at 1536 took 4.8 s. A whole picture that size hasn't been timed yet.
+- **Fix: finish at 4000 wide.** The same corner at 3993 wide has every hole open. More pixels need fewer samples: 20 there took 3.4 s, 48 at 1536 took 4.8 s. A whole picture that size took 11 minutes at 18 samples.
 - **Sharpen less.** `sharpen=1.05` draws a black outline round white letters; .6 doesn't show it. `soft` and `halo` grow with the picture's width: at 4000, divide both by 2.6. Then measure again, because the grain and detail numbers were taken on pictures 1280 wide.
+
+## Round four (2026-12-28): the first one they couldn't settle
+
+A cake on a kitchen counter among five real cakes (`film/films/four.py`). "It is 5 or 6, took about a minute. I can not choose beyond the two but if i had too i would say 5." Ours was 5; 6 is a real photograph. What they saw:
+
+1. **"The most focused parts looked like a $3000 camera but at the same time it was surrounded by a background that looked like much more like an iPhone image it had a weird mix."** The best note so far, and exactly what had been done: a phone's grain and sharpening over a big lens's blur (35 mm, f/5.6). A phone's lens is about 26 mm and f/10 in the same terms: it sees wider, stands closer and blurs far less. **One picture, one camera.** After `photo(camera='phone')`, leave `lens` and `fstop` out of `film.camera()` and it uses the phone's own; ask for more blur than it has and it says so.
+2. **"The bit of frosting on the spoon looks just strange, kinda looks like its floating slightly off."** It was: cut off by the edge of its own grid while still thick there. I had seen a dark gap in a close-up, changed a number and not looked again. `smear()` now counts the points of its edge that hang in the air. A soft thing thins out into what it lies on.
+3. **"Glossy bananas."** The scan's one even shine. Skin is waxy: rougher by .17, less reflective, then `weather`.
+4. **"Virtually no loss of detail upon zooming in."** Said of both, and the reason a real photograph was suspected. Render at 4000 so small things don't close up, then let the camera's own softness work on it (the `phone` settings as they are) and check with `--of lineup`: near the middle is right, crisper is a warning.
+
+**Compare with the right crowd.** Unsplash's photographs are good ones. Beside the 60 snapshots `lineup.py look` fetches, every one of our four pictures had too little false colour in its grain (lower than 83 to 97 in 100), and three had edges sharper than nine in ten. No comparison with good photographs could show that; they are clean too. `develop(speckle=)` adds it, and `measure.py --of lineup` compares with the snapshots.
+
+**The four they never suspected** were lit by flash or yellow bulbs, or had a purple or green cast nobody corrected. The two they did suspect were the two in clean daylight. Ordinary light, left as it was, is worth trying next: believable, not bad.
 
 ## The big three (user, after seeing it redone): lighting, shadows, surfaces
 
@@ -93,8 +106,9 @@ Darkest tone about 16 of 255, not 0. Half of all pictures blow nothing out to wh
 3. **The workbench three more times** (2026-12-24): falling, ordinary cameras, then a near window, cracks and wear, then one light that everything obeys. "Looking plasticky no i honestly cant say anything does."
 4. **Three** (same day): `film/films/three.py`, a new subject framed like its five neighbours.
 5. **Found** (2026-12-27): `film/films/found.py`, round three's camera without the arrangement.
-6. Next: surfaces close up (cloth, skin, wet things, glass with water), each against crops of its own photographs. The mule's eye again, as the test.
-7. Outdoors in daylight. 8. The same quality moving: hand-held camera, motion blur, grain that changes every frame. 9. A person.
+6. **Four** (2026-12-28): `film/films/four.py`, a cake somebody just iced, made in silence; then again as one camera would have taken it.
+7. Next: surfaces close up (cloth, skin, wet things, glass with water), each against crops of its own photographs. The mule's eye again, as the test.
+8. Outdoors in daylight. 9. The same quality moving: hand-held camera, motion blur, grain that changes every frame. 10. A person.
 
 **Results** (the user's eye against ours):
 
@@ -103,5 +117,6 @@ Darkest tone about 16 of 255, not 0. Half of all pictures blow nothing out to wh
 | 1 | `breakfast.jpg` | Spoiled: I described it while making it |
 | 2 | `bench.jpg`, first version | Found at once, for the four reasons above. Also, ours was the only arranged scene with a room behind it; the other five were close shots of one thing, so its style gave it away too |
 | 3 | `three.jpg`, 2026-12-26 | Found, but "this is the first time I've actually had to zoom in and take time to find the ai photo". Same framing as the others. It was the lettering on the lens, and that it looked "perfectly set up" |
+| 4 | `four.jpg` as it was shown (in git at c61245d), 2026-12-28 | **Not settled.** "5 or 6 ... I can not choose beyond the two", leaning to ours, after about a minute. The other was a real photograph. A mix of two cameras, frosting that floated, glossy bananas |
 
 **Running the test:** `python real/lineup.py` (its first lines say how): six pictures, one ours, the same subject, framing, size and JPEG, in an order nobody has seen. Name the makers of the other five in the message. Say nothing about the picture while making it, not in messages and not in the names of steps. Then ask what gave it away.

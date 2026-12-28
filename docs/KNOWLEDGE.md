@@ -15,6 +15,9 @@ Lessons that cross kits, by topic. Each kit's README holds its own ("Learned the
 - **A weak close-up lacks detail, not light.** Sixteen times the samples looked the same. Close up you need what's really there: creases, a wet line, fibres, pores, a reflection of the room.
 - **Lettering is read first.** Someone hunting for a fake reads the words before anything else, and anything odd counts against you even when it's true. Number 2's lens had upside-down words and a long serial number because real lenses do; it still gave the picture away.
 - **"Way too good" is about the arrangement, not the sharpness.** "It looks like it was perfectly set up and is in a studio setting." Every thing in the frame was there for the picture. Decide who took it, why, and what was already on the table, before placing anything. (`real/README.md`, "Round three".)
+- **One picture, one camera.** Lens, blur, grain and sharpening come as a set. A phone's grain over a big lens's blur was "a weird mix" to someone who isn't a photographer.
+- **Measure against the crowd you want to hide in.** Good photographs said a picture was too soft; ordinary snapshots said it was fine, and showed a fault in all four of ours that the good ones couldn't.
+- **A fault seen in a close-up isn't fixed until the same close-up is looked at again.** The frosting that gave round four away had been seen, adjusted and never rechecked.
 - **Subjects framed alike.** In a blind test the odd one out is found by its style first.
 - **People already take good renders for photographs.** One of Google's "real" kitchens carries a renderer's watermark. The goal is reachable.
 

@@ -27,11 +27,11 @@ The studio is "done" when all six exist, finished and seen by the user.
 
 ## Now: pictures people take for photographs
 
-Three blind rounds so far (`real/README.md`, Results). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
+Four blind rounds so far (`real/README.md`, Results). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
 
 Next, in the order I'd do it:
 
-1. **Quality without the arrangement.** What gave round three away was odd lettering and a picture that looked "perfectly set up" (`real/README.md`, "Round three's two"). `film/films/found.jpg` answers it with the same camera (2026-12-27). Their verdict: "I have to cherry pick to find an issue"; what they found was small lettering closing up when zoomed. **Finish pictures at 4000 wide from now on** (`real/README.md`, the user on *Found*). **Next: a fourth blind round, made in silence, with a subject that has not been talked about.** *Found* can't be it: it was described all the way through.
+1. **Round five: ordinary light.** Round four is the first they couldn't settle: "5 or 6 ... I can not choose beyond the two", and 6 was real (`real/README.md`, "Round four"). What leaned them to ours was two cameras in one picture, frosting that floated and glossy fruit; all three are fixed at the root. Next blind round: a new subject, one camera all through, measured against snapshots (`--of lineup`), lit the way a room is on an ordinary evening. In silence.
 2. **Surfaces close up:** cloth with a weave, skin, wet things, glass with water. Each against crops of its own photographs. The mule's eye is the test; it was the weakest thing in *Regret*.
 3. **Outdoors in daylight.** Sun, distance, leaves with light through them. Nothing here has been tried in full day.
 4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).

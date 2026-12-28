@@ -66,11 +66,12 @@ def smear(film, x, y, long, wide, turn, thick):
     a = math.radians(turn); n = 170; V, F, at = [], [], {}; m = bpy.data.materials['icing']
     for i in range(n + 1):
         for j in range(n + 1):
-            u, v = 2 * i / n - 1, 2 * j / n - 1; p = Vector((u * long * 90, v * wide * 90, 3.7)); r = math.hypot(u, v) + .30 * noise.noise(p * .7) + .06 * noise.noise(p * 2.4); body = .62 + .34 * noise.noise(Vector((u * 1.3, v * 3.6, 1.3))) + .42 * noise.noise(p * .9) + .12 * noise.noise(p * 2.6); h = thick * math.tanh((1 - r) * 2.2) * (max(.12, body) if r < 1 else 1)
+            u, v = 3.2 * i / n - 1.6, 3.2 * j / n - 1.6; p = Vector((u * long * 90, v * wide * 90, 3.7)); r = math.hypot(u, v) + .30 * noise.noise(p * .7) + .06 * noise.noise(p * 2.4); body = .62 + .34 * noise.noise(Vector((u * 1.3, v * 3.6, 1.3))) + .42 * noise.noise(p * .9) + .12 * noise.noise(p * 2.6); h = thick * math.tanh((1 - r) * 2.2) * (max(.12, body) if r < 1 else 1)
             if h < -.0006: continue  # (it thins out into what it lies on; cut off at the edge it looked like paper)
             q = (x + u * long * math.cos(a) - v * wide * math.sin(a), y + u * long * math.sin(a) + v * wide * math.cos(a)); z = film.under(*q)
             if z < TOP + .003: continue
             at[i, j] = len(V); V.append((*q, z + h))
+    rim = [V[k][2] - film.under(*V[k][:2]) for (i, j), k in at.items() if any((i + a_, j + b_) not in at for a_, b_ in ((1, 0), (-1, 0), (0, 1), (0, -1)))]; print(f'smear: {sum(h > .0003 for h in rim)} of {len(rim)} edge points in the air', flush=True)  # (its edge has to end in what it lies on. The first one was cut off by its own grid while still thick, and the user saw it float)
     F = [(at[i, j], at[i + 1, j], at[i + 1, j + 1], at[i, j + 1]) for i, j in at if (i + 1, j) in at and (i, j + 1) in at and (i + 1, j + 1) in at]; F = [f for f in F if max(V[k][2] for k in f) - min(V[k][2] for k in f) < .004]; return film.mesh('smear', V, F, m, smooth=True)  # (never over an edge)
 
 
@@ -87,7 +88,7 @@ def crumbs(film, mid, n, spread, seed, most=.0042, size=.0005):
 
 
 def build(film):
-    film.photo(samples=18, ev=-.75, camera='phone', width=1000, iso=800, warm=.10, colour=.95, contrast=1.0, halo=1.0, sharpen=.8, smear=.05, soft=.32)
+    film.photo(samples=18, ev=-.75, camera='phone', width=1000, iso=800, warm=.10, colour=.95, contrast=1.0)
     film.sky('lythwood_room', '8k', strength=.4, turn=163, seen=1, cap=4); film.window((-1.05, -.30, TOP + .62), (0, .02, TOP + .04), (.70, .90), power=60, color=(.95, .97, 1)); film.lamp((.55, -.75, TOP + 1.35), 9, (1, .78, .54), .06); film.agree((0, 0, TOP + .05))
     top, feel = film.slab('laminate_floor', (2.2, .80), at=(0, BACK - .40, TOP), thick=.03, tile=1.1, deep=.0002, step=.002, bump=.15); film.weather([top], dust=.06, specks=.10, scuffs=.7, chips=0, soft=.4); tiles(film); socket(film, .17, TOP + .245); film.set_down()
     dish = plate(film, (0, 0, TOP + .0002)); film.set_down(); cake = film.model('carrot_cake', (.006, .004, TOP + .0055), turn=200, res='8k'); bpy.context.view_layer.update(); C = [q for q in cake.children_recursive if q.type == 'MESH']; t = C[0].data.materials[0].node_tree.nodes; t['Hue Saturation Value.001'].inputs['Hue'].default_value, t['Hue Saturation Value.001'].inputs['Saturation'].default_value, t['Hue Saturation Value.002'].inputs['Hue'].default_value = .5, .72, .535  # (the scan's own settings push its icing towards green)
@@ -95,9 +96,12 @@ def build(film):
     bowl(film, (-.262, .150, TOP + .0002)); loose = []
     for id, only, x, y, turn, lift, tilt in (('wooden_spoon', None, .262, -.128, 236, .02, (4, 3)), ('bananas', 'bananas_bunch', .140, .322, 200, .02, (0, 0))):
         o = film.model(id, (x, y, TOP + lift), turn=turn, tilt=tilt, res='4k', only=only); bpy.context.view_layer.update(); q = [q for q in o.children_recursive if q.type == 'MESH']; film.drop(q, [flat], seconds=2.5); loose += q
+    for m in loose[1].data.materials:  # skin is waxy, not varnished
+        t, b, n, l = B.nodes(m); rough = b.inputs['Roughness']; k = n('ShaderNodeMath'); k.operation = 'ADD'; k.inputs[1].default_value = .17; k.inputs[0].default_value = rough.default_value; [l(x.from_socket, k.inputs[0]) for x in rough.links]; l(k.outputs[0], rough); b.inputs['Specular IOR Level'].default_value = .32
+    film.weather(loose[1:], dust=.10, specks=.15, scuffs=.35, chips=0, soft=.6)
     film.physical([*loose, dish, *C], [flat]); print('at', [(q.name, film._points(q).min(0).round(3), film._points(q).max(0).round(3)) for q in loose], flush=True); bpy.data.objects.remove(flat)
     film.set_down(); dabs(film, ((.101, -.099, .0056, 1.7, 35), (-.131, -.047, .0030, 1.3, 80)))
     P = film._points(loose[0]); head = P[P[:, 0] < P[:, 0].min() + .055].mean(0);
-    film.set_down(); smear(film, head[0] + .016, head[1] + .003, .031, .0185, 214, .0075)
+    film.set_down(); smear(film, head[0] + .014, head[1] + .002, .027, .0165, 214, .0060)
     film.set_down(); crumbs(film, (.03, -.128), 190, np.array([.055, .016]), 4); crumbs(film, (.09, -.18), 90, np.array([.11, .035]), 6, 3.4e-3, 4e-4); crumbs(film, (-.16, .06), 40, np.array([.03, .06]), 9, 3e-3, 4e-4)
-    film.camera([(0, (.034, -.375, TOP + .268), (.024, -.004, TOP + .043))], lens=35, fstop=5.6, focus=(.0, -.09, TOP + .07), roll=-2.3)
+    film.camera([(0, (.0314, -.2800, TOP + .2102), (.024, -.004, TOP + .043))], focus=(.0, -.09, TOP + .07), roll=-2.3)

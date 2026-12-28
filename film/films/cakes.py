@@ -2,7 +2,8 @@
   --take sun      "a cake within a home with sunshine and yellow dim lights and medium quality"
   --take studio   "a cake within a home with near studio lighting and quality"
   --take ds       "an absolutely grotesque cake with terrible lighting and nintendo ds camera level quality"
-  --take phone    "a completely normal, not mediocre but not fantastic, cell phone image of the cake" """
+  --take phone    "a completely normal, not mediocre but not fantastic, cell phone image of the cake"
+  --take upload   the grotesque one again, in light that makes people believe it: "even with the eyes, some people might genuinely believe that is real" """
 import math
 import bpy, bmesh
 import numpy as np
@@ -10,7 +11,7 @@ from mathutils import Vector, noise
 import breakfast as B, four as F
 
 FILM = dict(size=(2400, 1600), fps=24, seconds=1 / 24)
-TAKES = dict(sun={}, studio=dict(size=(3000, 2000)), ds=dict(size=(1280, 960)), phone=dict(size=(2268, 3024)))
+TAKES = dict(sun={}, studio=dict(size=(3000, 2000)), ds=dict(size=(1280, 960)), phone=dict(size=(2268, 3024)), upload=dict(size=(1280, 960)))
 TOP, BACK = B.TOP, F.BACK
 
 
@@ -56,6 +57,18 @@ def swipe(film, o, a0=-88, a1=-34, r=.0695, wide=.0076, deep=.0068):
     def mix(f, under, over): m = n('ShaderNodeMix'); m.data_type = 'RGBA'; l(f, m.inputs[0]); l(under, m.inputs[6]); (l(over, m.inputs[7]) if hasattr(over, 'links') else setattr(m.inputs[7], 'default_value', (*over, 1))); return m.outputs[2]
     col = mix(sm.outputs['Fac'], old, (.74, .665, .52)); col = mix(at.outputs['Fac'], col, rp.outputs[0]); l(col, b.inputs['Base Color'])
     for node, name, full in ((t_.nodes.get('Displacement'), 'Scale', None), (t_.nodes.get('Normal Map'), 'Strength', None)): full = node.inputs[name].default_value; r_ = n('ShaderNodeMapRange'); l(sm.outputs['Fac'], r_.inputs[0]); r_.inputs[3].default_value, r_.inputs[4].default_value = full, full * .12; l(r_.outputs[0], node.inputs[name])
+
+
+def somebody(film, at, tall=1.70):
+    """Whoever is holding the camera: never in the picture, but their shadow is. Head, neck, shoulders, and both arms out in front."""
+    m = film.paint((.06, .06, .08), .9, name='somebody'); x, y = at; top = tall
+    for size, p in (((.077, .097, .118), (0, .02, top - .118)), ((.052, .055, .09), (0, 0, top - .27)), ((.205, .105, .13), (0, -.01, top - .40)), ((.165, .11, .36), (0, -.02, top - .70))): bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(x + p[0], y + p[1], p[2]), segments=40, ring_count=24); o = bpy.context.object; o.scale = size; o.name = 'somebody'; o.data.materials.append(m); o.visible_camera = False
+    for s in (-1, 1): o = film.tube(B.curve([(x + s * .19, y, top - .36), (x + s * .235, y + .03, top - .60), (x + s * .13, y + .17, top - .665), (x + s * .055, y + .235, top - .66)], 8), .042, m, sides=16, name='somebody'); o.visible_camera = False
+
+
+def cupboards(film, low=.52, deep=.33):
+    """On the wall above the counter, as in most kitchens: out of the picture, and the reason the tiles go dark towards the top."""
+    film.box((2.4, deep, .70), (0, BACK - deep / 2, TOP + low + .35), (0, 0, 0), film.paint((.52, .47, .38), .5, name='cupboard'), bevel=.003)
 
 
 def surface(o): from mathutils.bvhtree import BVHTree; return BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons])
@@ -110,13 +123,16 @@ def build(film):
         film.softbox((-.95, .10, TOP + .85), at, (.8, 1.1)); film.softbox((1.15, -1.0, TOP + .75), at, (1.3, 1.3), dim=.20); film.softbox((.62, .24, TOP + .80), at, (.25, .7), dim=.22)
         F.counter(film); dish, C = F.cake(film); jug = film.model('jug_01', (.235, .225, TOP + .0002), turn=205, res='4k'); film.set_down(); F.crumbs(film, (.05, -.122), 14, np.array([.05, .008]), 4)
         film.physical([dish, *C]); film.camera([(0, (.095, -.90, TOP + .335), (.034, .0, TOP + .062))], fstop=5, focus=(.0, -.085, TOP + .062), roll=0)
-    if take == 'ds':  # three in the morning, one old tube, and whoever found it standing in its light
-        film.photo(samples=48, camera='ds', ev=-.55, balance=.35); film.sky('lythwood_room', '4k', lux=1.5, turn=163, cap=4); film.lamp((.25, -1.15, TOP + 1.05), color='tube', dim=.12, radius=.035); film.box((.34, .16, 1.1), (.325, -.70, TOP + .38), (0, 0, 12), film.paint((.05, .05, .06), .9), bevel=.05, name='whoever')
+    if take in ('ds', 'upload'):
+        if take == 'ds':  # three in the morning, one old tube, and whoever found it standing in its light
+            film.photo(samples=48, camera='ds', ev=-.55, balance=.35); film.sky('lythwood_room', '4k', lux=1.5, turn=163, cap=4); film.lamp((.25, -1.15, TOP + 1.05), color='tube', dim=.12, radius=.035); film.box((.34, .16, 1.1), (.325, -.70, TOP + .38), (0, 0, 12), film.paint((.05, .05, .06), .9), bevel=.05, name='whoever')
+        else:  # the same cake at eleven at night under an ordinary ceiling bulb, with a real person's shadow: what it takes to be believed
+            film.photo(samples=48, camera='ds', ev=-.55, balance=.35); film.sky('lythwood_room', '4k', lux=9, turn=163, cap=4); film.lamp((.16, -.98, TOP + 1.58), color='bulb', radius=.055); somebody(film, (.13, -.565)); cupboards(film)
         F.counter(film); dish, C = F.cake(film); film.weather([dish], dust=.6, specks=.8, scuffs=.8, chips=.2, dirt=(.16, .14, .07)); o = C[0]; rot(film, o)
         slime = film.paint((.055, .075, .018), .07, name='slime'); t, b, n, l = B.nodes(slime); b.inputs['Subsurface Weight'].default_value, b.inputs['Subsurface Scale'].default_value = .5, .006; b.inputs['Subsurface Radius'].default_value = (.8, 1, .25)
         ooze(film, o, slime); fuzz(film, o)
         film.set_down(); F.smear(film, .040, -.122, .062, .017, 8, .0060, slime, TOP - 1, .012); F.smear(film, -.128, -.045, .040, .015, 110, .005, slime, TOP - 1, .012); F.smear(film, .085, -.205, .050, .022, 165, .0045, slime, TOP - 1, .012)
-        for a in (-1.35, -1.22, -.98): film.tube([(math.cos(a) * r, math.sin(a) * r, TOP + z) for r, z in ((.128, .0145), (.143, .0195), (.1515, .0215), (.1545, .0195), (.1550, .013), (.1552, .0045), (.160, .0022), (.170, .0018), (.186 + .02 * math.sin(a * 40), .0012))], .0026, slime, sides=16, name='drip')
+        for a in (-1.35, -1.22, -.98): film.tube([(math.cos(a) * r, math.sin(a) * r, TOP + z) for r, z in ((.128, .0145), (.143, .0195), (.1515, .0215), (.1545, .0195), (.1550, .013), (.1552, .0045), (.160, .0022), *(((.170, .0018), (.186 + .02 * math.sin(a * 40), .0012)) if take == 'ds' else ((.1625, .0012),)))], .0026, slime, sides=16, name='drip')
         eye(film, o, -1.90, .056, .0170, (.3, -.6)); eye(film, o, -1.12, .040, .0215, (-.5, -.8)); film.set_down(); F.crumbs(film, (.0, -.16), 160, np.array([.13, .04]), 4, 9e-3, 1.1e-3); film.set_down(); flies(film, ((-.03, -.03, .4), (.06, .03, 2.1), (.13, -.06, 1.2), (-.10, -.15, 3.6), (.19, -.13, 5)))
         film.camera([(0, (.055, -.375, TOP + .205), (.020, .0, TOP + .038))], focus=(0, -.1, TOP + .05), roll=-5.5)
     if take == 'phone':  # an ordinary afternoon. It isn't finished being cleaned up after, and it has already been tasted

@@ -10,7 +10,7 @@ There is no index to keep: the map is worked out from the files each time it is 
   know --check         is the memory sound?
 
 Run as `node studio.mjs know ...`. What it is and why it is built this way: library/README.md. Standard library only."""
-import ast, datetime, hashlib, math, os, re, subprocess, sys
+import ast, datetime, difflib, hashlib, math, os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 LESSONS, RECORDS, PIECES, WITHDRAWN = ('library/' + d for d in ('lessons', 'records', 'pieces', 'withdrawn'))
@@ -210,6 +210,7 @@ def find(q, top=5):
     Q, S = list(dict.fromkeys(words(q))), shelf(); N = len(S); df = {}
     for _, a, b, c in S:
         for w in set(a) | set(b) | set(c): df[w] = df.get(w, 0) + 1
+    Q = list(dict.fromkeys(w if w in df else next(iter(difflib.get_close_matches(w, df, 1, .8)), w) for w in Q))  # a word nobody here has used is probably misspelt
     mean = [max(1, sum(len(x[k]) for x in S) / N) for k in (1, 2, 3)]; out = []
     for x in S:
         s = hit = 0
@@ -300,13 +301,13 @@ def git(*a):
     r = subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True); return r.stdout if r.returncode == 0 else ''
 
 
-def base():
-    """What the others already have: the shared branch this work started from."""
-    if os.environ.get('LIBRARY_BASE'): return os.environ['LIBRARY_BASE'] if git('cat-file', '-t', os.environ['LIBRARY_BASE']) else ''
-    for b in ('origin/' + (os.environ.get('GITHUB_BASE_REF') or 'main'), 'origin/main', 'main'):
+def bases():
+    """What others already have: where this work left the shared branch, the same branch on the server, and whatever is being pushed to (the hook says)."""
+    out = []
+    for b in ('origin/main', '@{u}', 'origin/' + git('branch', '--show-current').strip(), *os.environ.get('LIBRARY_BASE', '').split()):
         m = git('merge-base', 'HEAD', b).strip()
-        if m: return m
-    return ''
+        if m and m not in out: out.append(m)
+    return out
 
 
 SELF = re.compile(r"\b(I|I'm|I'd|I've|I'll|my|My|me|mine|myself)\b"); PRIVATE = re.compile(r'[\w.+-]+@(?!noreply|users\.noreply|anthropic)[\w-]+\.(?:com|net|org|edu|io)\b|\b(?:hf|ghp|gho|sk|xox[bp])[_-][A-Za-z0-9]{16,}')
@@ -323,7 +324,7 @@ def alike(claim, body, skip=()):
     return sorted(out, key=lambda x: -x[0])
 
 
-def check(full_check=True):
+def check():
     bad = []; say = lambda p, why: bad.append(f'{p}  {why}'); L, R = lessons(), {r.id: r for r in records()}; ids = {}; P = {p.id for p in pieces()}; tests = read('tools/check.mjs') if os.path.exists(at('tools/check.mjs')) else ''
     for n in L:
         if n.id in ids: say(n.path, f'has the same name as {ids[n.id]}: two lessons, two names')
@@ -370,15 +371,15 @@ def check(full_check=True):
                 p = os.path.relpath(os.path.join(d, f), ROOT); m = PRIVATE.search(read(p)) if f.endswith('.md') else None
                 if m: say(p, 'holds something private: an address or a key')
     # What happened is never rewritten, and what is known is changed a piece at a time. Rewriting a memory wholesale is how it goes bad.
-    b = base() if full_check else ''
-    if b:
+    for b in bases():
         gone = 0
         for l in git('diff', '--numstat', '--no-renames', b, '--', 'library').split('\n'):
             f = l.split('\t')
             if len(f) == 3 and f[1].isdigit() and int(f[1]):
                 if f[2].startswith(RECORDS): say(f[2], 'is a record, and some of it was changed or taken away. Records only grow: add below what is there')
-                if f[2].startswith(LESSONS) and not re.search(r'^-(?!--)', '\n'.join(x for x in git('diff', '--no-renames', '-U0', b, '--', f[2]).split('\n') if not re.match(r'^-(uses|confirmed|asks):', x)), re.M) is None: gone += 1
+                if f[2].startswith(LESSONS) and re.search(r'^-(?!--|uses:|confirmed:|asks:)', git('diff', '--no-renames', '-U0', b, '--', f[2]), re.M): gone += 1
         if gone > 8 and not any(r.get('kind') == 'permission' and git('diff', '--name-only', '--diff-filter=A', b, '--', r.path) for r in records()): say(LESSONS, f'{gone} lessons rewritten or removed at once. Change a few at a time, or record the user\'s permission (kind: permission)')
+    bad = list(dict.fromkeys(bad))
     return bad
 
 

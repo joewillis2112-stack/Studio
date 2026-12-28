@@ -9,4 +9,4 @@ Realistic is not a look. Read the request for three separate things and put each
 
 - **Light,** what's switched on: from three `film.softbox()` flashes or `film.sun()` through a window wall, to one tube at `dim=.12` with somebody standing in it.
 - **Camera,** `film.photo(camera=)`: `studio`, then `phone`, `compact`, `old`, down to `ds` (640 x 480, noise, a shaking hand).
-- **The thing itself:** from clean and set down with care, to sunk, mouldy and running (`rot()`, `fuzz()`, `ooze()` in `film/films/cakes.py`, which is one set at four settings: `--take sun | studio | ds | phone`).
+- **The thing itself:** from clean and set down with care, to sunk, mouldy and running (`rot()`, `fuzz()`, `ooze()` in `film/films/cakes.py`, which is one set at five settings: `--take sun | studio | phone | ds | upload`).

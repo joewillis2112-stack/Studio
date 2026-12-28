@@ -1,4 +1,5 @@
 #!/bin/sh
-# The memory is checked before it reaches the others: one wrong or lost lesson is copied by every instance after. About a second.
+# The library is checked before it reaches the others: one wrong or lost lesson is copied by every instance after. About two seconds.
 command -v python3 >/dev/null || exit 0
+LIBRARY_BASE=$(while read -r _ _ _ there; do case $there in *[!0]*) echo "$there";; esac; done); export LIBRARY_BASE
 out=$(python3 "$(git rev-parse --show-toplevel)/tools/library.py" --check 2>&1) || { echo "$out" | head -20; echo "Not pushed: mend these first (library/README.md)."; exit 1; }

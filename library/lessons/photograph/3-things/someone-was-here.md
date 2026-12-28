@@ -1,0 +1,8 @@
+---
+claim: Someone was here
+known: noticed breakfast by studio
+uses: breakfast.crumbs@54cd16, breakfast.used@cf88b0
+asks: crumbs, stains, used, lived in, cup ring, mess
+since: 2026-12-24 studio
+---
+Crumbs in every size, few big and very many tiny, where the eating was; a cup's ring; wipe marks, in the shine more than the colour.

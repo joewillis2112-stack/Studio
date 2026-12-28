@@ -1,0 +1,8 @@
+---
+claim: Scans arrive clean and frozen
+known: noticed bench, found by studio, camera
+uses: film.settle@2b51f9, bench.webbing@71453c
+asks: strap, cord, cable, rope, cloth, fabric, napkin, stiff, crumpled
+since: 2026-12-24 studio
+---
+Straps and cords hang in mid-air: lay your own, or let something fall across them. A strap is a loop resting on its edge (`webbing()` in `bench.py`). Cloth is bent, never squeezed: a sheet that is only curved, dropped by `film.settle(mesh, on=[...])`, bending stiffness about 4.

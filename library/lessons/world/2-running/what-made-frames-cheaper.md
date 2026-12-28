@@ -1,0 +1,7 @@
+---
+claim: What made frames a fifth cheaper
+known: measured First Watch, each alone
+asks: fps, optimise, overdraw, performance, slow game
+since: 2026-12-22 studio
+---
+grass drawn before the ground, mist and slope worked out per corner instead of per pixel, no shine on the ground, only the sky in use, no grass outside the view. Switch one thing off at a time to find the next.

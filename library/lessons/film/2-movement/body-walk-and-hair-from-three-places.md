@@ -1,0 +1,7 @@
+---
+claim: A free animal is a body, a walk and hair, each from somewhere else
+known: noticed regret by studio
+asks: new animal, creature, rig, fur
+since: 2026-12-22 studio
+---
+The walk is the hard part to invent and the easy part to measure.

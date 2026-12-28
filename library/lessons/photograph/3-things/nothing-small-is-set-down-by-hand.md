@@ -1,0 +1,8 @@
+---
+claim: Nothing small is set down by hand
+known: eye bench-2
+uses: film.drop@382ed7, film.physical@d2b6a9
+asks: floating, hovering, intersecting, standing on edge, passing through, gravity, scatter, pile
+since: 2026-12-24 studio
+---
+`film.drop(things, onto)` lets it fall; `film.physical(things, onto)` must print `0 wrong`. A pile of flat things falls one at a time. Don't drop onto a finely modelled thing: leave it out and check it after.

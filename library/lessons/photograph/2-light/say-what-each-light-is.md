@@ -1,0 +1,8 @@
+---
+claim: Say what each light is
+known: eye light-1
+uses: film.lamp@cdf7ae, film.window@175c57, film.sun@215b97, film.sky@2527a6, studio.LIGHTS@1fc325
+asks: bulb colour, warm light, kelvin, brightness, how strong, daylight
+since: 2026-12-24 camera
+---
+and it comes at its true colour and strength: `film.lamp(at, color='bulb')`, `film.window(at, facing, color='shade')`, `film.sun(38, -62, color='sun')`, `film.sky(id, lux=120)`. `dim=.1` is a dimmer; `globe=.045` a bulb you can see. Things then colour each other by themselves.

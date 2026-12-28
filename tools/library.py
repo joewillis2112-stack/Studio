@@ -1,17 +1,160 @@
-"""The studio's memory: look things up in it, trace them, and prove it is in order.
-  node studio.mjs know WORDS ...      the few lessons that answer, instead of reading every guide
-  node studio.mjs know three-1        one verdict in full, and every place that relies on it
-  node studio.mjs know --check        is the memory sound? (part of the self-test)
-How a lesson is written, and what its mark means: docs/WORKFLOW.md, "Learning safely"."""
-import ast, glob, math, os, re, sys
-ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); at = lambda *p: os.path.join(ROOT, *p); read = lambda p: open(at(p), encoding='utf-8').read()
-# Every guide has a ceiling, in tokens (characters / 4). Full means something in it has to go or be said shorter: a guide nobody can afford to read teaches nobody.
-SIZE = {'CLAUDE.md': 1400, 'README.md': 2500, '.claude/skills/claude-studio/SKILL.md': 1100, 'docs/WORKFLOW.md': 2700, 'docs/KNOWLEDGE.md': 4300, 'docs/PLAN.md': 1500, 'docs/LOG.md': 1800, 'docs/BENCH.md': 2600, 'docs/VERDICTS.md': 6000,
-        'real/README.md': 3000, 'film/README.md': 2300, 'world/README.md': 1900, 'world/LOOKS.md': 1000, 'pixel/README.md': 1200, 'ui/README.md': 1800}
-VERDICTS, KINDS = 'docs/VERDICTS.md', ('eye', 'test', 'measured', 'seen', 'fact', 'once'); MARK = re.compile(r'\[(eye|test|measured|seen|fact|once)(?::? ([^\[\]]+))?\]')
-# In these guides every bullet and numbered point must say how it is known, wherever it stands, except under these headings (how to call a tool, not what was learned).
-PLAIN = {'docs/KNOWLEDGE.md': r'Free sources|Working with|Mistakes', 'real/README.md': r'^$', 'film/README.md': r'^(Film|Something alive)', 'world/README.md': r'^World$', 'world/LOOKS.md': r'^$', 'pixel/README.md': r'^Pixel$', 'ui/README.md': r'^(Start here|`ink|Personality in)'}
-STOP = set('a an the and or of to in on at is it its be was were are as for with by from that this these those not no but so if then than one two what when which who how you your we our us i my me they them their he she do does did done has have had can cannot could will would should may into out up down over under just only very more most much any some all each every there here like look looks looking looked thing things make makes made anything absolutely perfectly get gets got really kinda genuinely actually bit little'.split())
+"""The studio's shared memory. Every lesson and every record is a small file of its own, so any number of instances can write at once.
+There is no index to keep: the map is worked out from the files each time it is asked for, so it cannot go stale.
+
+  know WORDS           the few things that answer, best first
+  know NAME            one lesson, verdict, piece, tool or asset: what it says, what leans on it, where it is used
+  map [SUBJECT]        what there is: the subjects, or one subject's lessons by name
+  guide SUBJECT        every current lesson of a subject, in working order
+  learn                write something down (prints how)
+  start NAME "doing"   who else is at work, what is next, what just happened; tells the others you are here
+  know --check         is the memory sound?
+
+Run as `node studio.mjs know ...`. What it is and why it is built this way: library/README.md. Standard library only."""
+import ast, datetime, hashlib, math, os, re, subprocess, sys
+
+ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+LESSONS, RECORDS, PIECES, WITHDRAWN, WORK = ('library/' + d for d in ('lessons', 'records', 'pieces', 'withdrawn', 'at-work'))
+KITS = ('film', 'real', 'world', 'pixel', 'voice', 'ui', 'tools')
+GUIDES = ('README.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'docs/PLAN.md')
+# What is read without being asked for has to be short. In tokens (characters / 4).
+CEILING = {'CLAUDE.md': 750, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1500, 'real/README.md': 900, 'film/README.md': 1700, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
+at = lambda *p: os.path.join(ROOT, *p)
+read = lambda p: open(at(p), encoding='utf-8', errors='replace').read()
+today = lambda: datetime.date.today().isoformat()
+
+
+# ---------------------------------------------------------------- the files
+
+class Note:
+    """A file with `key: value` lines between two `---`, then text. A key may come more than once (`known:`)."""
+    def __init__(self, path):
+        self.path, s = path, read(path); self.id = os.path.basename(path)[:-3]; self.meta, self.body = {}, s
+        m = re.match(r'---\n(.*?)\n---\n?(.*)', s, re.S)
+        if m:
+            self.body = m[2].strip()
+            for l in m[1].split('\n'):
+                k, _, v = l.partition(':')
+                if k.strip(): self.meta.setdefault(k.strip(), []).append(v.strip())
+    def get(self, k, d=''): return self.meta.get(k, [d])[0]
+    def many(self, k): return [x.strip() for v in self.meta.get(k, []) for x in v.split(',') if x.strip()]
+    @property
+    def name(self): return self.path[len(LESSONS) + 1:-3] if self.path.startswith(LESSONS + '/') else self.id
+    @property
+    def claim(self): return self.get('claim') or self.get('about') or self.id.replace('-', ' ')
+
+
+def notes(folder):
+    out = []
+    for d, dirs, files in os.walk(at(folder)):
+        dirs.sort(); out += [Note(os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/')) for f in sorted(files) if f.endswith('.md') and f != 'README.md']
+    return out
+
+
+_memo = {}
+def once(f):
+    """Worked out once a run."""
+    def g(*a):
+        if (f, a) not in _memo: _memo[f, a] = f(*a)
+        return _memo[f, a]
+    return g
+
+
+lessons = once(lambda: notes(LESSONS)); records = once(lambda: notes(RECORDS)); pieces = once(lambda: notes(PIECES)); withdrawn = once(lambda: notes(WITHDRAWN)); working = once(lambda: notes(WORK))
+
+
+# ---------------------------------------------------------------- how far a lesson can be trusted
+# Worked out from what it stands on, never from what its author says about it. Repeating a claim adds nothing: instances of one model tend to be wrong together.
+
+def known(n):
+    """[(kind, detail)]: eye RECORD | user WHEN | test FILE | measured WHAT | source WHERE | noticed PIECES by SESSIONS"""
+    return [(v.split(' ', 1) + [''])[:2] for v in n.meta.get('known', [])]
+
+
+def standing(n):
+    K = known(n); kinds = {k for k, _ in K}
+    for k, say in (('eye', 'the user saw it'), ('user', 'the user said so'), ('test', 'tested'), ('measured', 'measured'), ('source', 'documented')):
+        if k in kinds: return say
+    where, who = set(), set()
+    for k, d in K:
+        if k == 'noticed': a, _, b = d.partition(' by '); where |= {x.strip() for x in a.split(',') if x.strip()}; who |= {x.strip() for x in b.split(',') if x.strip()}
+    return 'a hunch' if len(where) < 2 else 'held for two instances' if len(who) > 1 else 'held twice, for one instance'
+
+
+def flags(n):
+    out = []
+    if n.meta.get('disputes'): out.append('DISPUTED by ' + ', '.join(n.many('disputes')))
+    out += ['DISPUTED by ' + o.name for o in lessons() if n.id in [x.split('/')[-1] for x in o.many('disputes')]]
+    out += [f'{u} HAS CHANGED since this was last confirmed' for u in stale(n)]
+    return out
+
+
+# ---------------------------------------------------------------- the tools themselves
+
+@once
+def code():
+    """{qualified name: dict(at, sig, doc, print, args)} for every function in the kits. film.X is a method of the film kit; anything else is file.X."""
+    out = {}
+    for kit in KITS:
+        for d, dirs, files in os.walk(at(kit)):
+            dirs[:] = [x for x in dirs if x not in ('__pycache__', 'node_modules', 'assets')]
+            for f in sorted(files):
+                p = os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/')
+                if f.endswith('.py'):
+                    try: T = ast.parse(read(p))
+                    except SyntaxError: continue
+                    def take(body, pre):
+                        for c in body:
+                            if isinstance(c, ast.ClassDef): take(c.body, 'film.' if c.name == 'Film' else c.name.lower() + '.')
+                            elif isinstance(c, ast.FunctionDef) and not c.name.startswith('__'):
+                                doc = ast.get_docstring(c) or ''; a = c.args; bare = [s for s in c.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))]
+                                names = [x.arg for x in a.posonlyargs + a.args + a.kwonlyargs if x.arg != 'self']; dv = [None] * (len(a.args) - len(a.defaults)) + a.defaults; dflt = {x.arg: v for x, v in zip(a.args, dv) if v is not None}; dflt.update({x.arg: v for x, v in zip(a.kwonlyargs, a.kw_defaults) if v is not None})
+                                sig = ', '.join(x + (f'={ast.unparse(dflt[x])}' if x in dflt else '') for x in names) + (', **' + a.kwarg.arg if a.kwarg else '')
+                                q = pre + c.name; q = q if q not in out else f[:-3] + '.' + c.name; out[q] = dict(at=f'{p}:{c.lineno}', sig=sig, doc=re.sub(r'\s+', ' ', doc), args=None if a.kwarg else set(names), print=hashlib.sha1(('|'.join(names) + ''.join(ast.dump(s) for s in bare)).encode()).hexdigest()[:6])
+                            elif isinstance(c, ast.Assign) and isinstance(c.targets[0], ast.Name) and c.targets[0].id.isupper() and len(c.targets[0].id) > 4 and c.targets[0].id not in ('CACHE', 'FILES'): q = pre + c.targets[0].id; out.setdefault(q, dict(at=f'{p}:{c.lineno}', sig='', doc='', args=None, print=hashlib.sha1(ast.dump(c.value).encode()).hexdigest()[:6]))
+                    take(T.body, f[:-3] + '.')
+                elif f.endswith(('.js', '.mjs')) and os.path.getsize(at(p)) < 3e5:
+                    L = read(p).split('\n')
+                    for i, l in enumerate(L):
+                        m = re.match(r'\s*export (?:default )?(?:async )?(?:function\*?|const|let|class) (\w+)\s*(\([^)]*\))?', l) or re.match(r'\s*(?:P|W)\.(\w+) = (?:async )?(\([^)]*\)|\w+) =>', l)
+                        if m: why = re.search(r'//\s*(.+)$|/\*+\s*(.+?)\*/', L[i - 1] if i and L[i - 1].strip().startswith(('//', '/*')) else l); q = ('P.' if re.match(r'\s*P\.', l) else 'W.' if re.match(r'\s*W\.', l) else f.rsplit('.', 1)[0] + '.') + m[1]; out.setdefault(q, dict(at=f'{p}:{i + 1}', sig=(m[2] or '').strip('()'), doc=(why[1] or why[2] or '') if why else '', args=None, print=''))
+    # film.photo() hands its arguments to the camera step
+    if 'film.photo' in out and 'develop.develop' in out: out['film.photo']['args'] = (out['film.photo']['args'] or set()) | {'samples', 'camera'} | (out['develop.develop']['args'] or set())
+    return out
+
+
+def lookup(name):
+    """A tool by its full name, or by its last part when only one has it."""
+    C = code(); name = name.rstrip('()')
+    if name in C: return [name]
+    return [q for q in C if q.split('.')[-1] == name.split('.')[-1] and ('.' not in name or q.endswith(name))]
+
+
+def stale(n):
+    out = []
+    for u in n.many('uses'):
+        q, _, mark = u.partition('@'); C = code().get(q)
+        if mark and C and C['print'] and C['print'] != mark: out.append(q)
+    return out
+
+
+@once
+def uses():
+    """{asset or helper name: [places]}: where each model, surface, sky and helper appears in the pieces."""
+    out = {}
+    for d in ('film/films', 'world/games', 'pixel/games'):
+        for r, _, files in os.walk(at(d)):
+            for f in files:
+                if f.endswith('.py'):
+                    p = os.path.relpath(os.path.join(r, f), ROOT).replace(os.sep, '/')
+                    for i, l in enumerate(read(p).split('\n'), 1):
+                        for a in set(re.findall(r"""(?:model|load|put|material|slab|sky|scan)\(\s*(?:film,\s*)?['"]([\w-]{4,})['"]""", l)): out.setdefault(a, []).append(f'{p}:{i}')
+                        for a in set(re.findall(r'(?:film|\bB|\bL)\.(\w+)\(', l)): out.setdefault('()' + a, []).append(f'{p}:{i}')
+    return out
+
+
+# ---------------------------------------------------------------- finding
+
+STOP = set('a an the and or of to in on at is it its be was were are as for with by from that this these those not no but so if then than one two what when which who how you your we our us i my me they them their he she do does did done has have had can cannot could will would should may into out up down over under just only very more most much any some all each every there here like look looks looking looked thing things make making makes made anything something absolutely really kinda genuinely actually bit little get gets got want wants need needs use using'.split())
 
 
 def stem(w):
@@ -20,137 +163,319 @@ def stem(w):
     return w
 
 
-words = lambda s: [stem(w) for w in re.findall(r"[a-z0-9]+", s.lower().replace('’', "'").replace("'s", '')) if w not in STOP and (len(w) > 1 or w.isdigit())]
-# People and guides name the same thing differently. Kept short on purpose: add a pair only when a real question missed.
-SAME = [set(map(stem, g.split())) for g in ('light lighting lit lamp bulb sun', 'shadow shadows dark', 'grain gain noise grainy', 'letter lettering text word words writing numbers', 'plastic plasticky plasticy surface', 'phone iphone mobile', 'physics floating floats hovering falling merging fall', 'screen screens ui ui\'s menu hud', 'sound audio hear heard volume', 'blur blurry focus focused background', 'sharp sharpen sharpening crisp', 'colour color cast warm', 'photo photograph picture image', 'staged arranged arrangement setup', 'glossy shiny shine', 'slow speed fps frame frames', 'speak speaks voice speech')]
+def words(s):
+    s = re.sub(r"[’']s\b", '', s); s = re.sub(r'([a-z])([A-Z])', r'\1 \2', s).lower()
+    return [stem(w) for w in re.findall(r'[a-z0-9]+', s) if w not in STOP and (len(w) > 1 or w.isdigit())]
 
 
-def parts():
-    """Everything worth finding: (file, line, heading, text). A guide's bullet, numbered point or table row is one; a verdict is one."""
-    for f in SIZE:
-        if f == 'docs/LOG.md' or not os.path.exists(at(f)): continue
-        head, code, block = '', False, None
-        for n, l in enumerate(read(f).split('\n'), 1):
-            if l.startswith('```'): code = not code
-            if l.startswith('#'):
-                if block: yield block; block = None
-                head = l.lstrip('# ').strip()
-                if f == VERDICTS and re.match(r'### [\w-]+', l): block = [f, n, head, l[4:]]
-            elif block: block[3] += '\n' + l
-            elif re.match(r'\s*(- |\d+\. |\| )', l) and not re.match(r'\|[\s|:-]+$', l): yield [f, n, head, l.strip()]
-            elif len(l) > 60: yield [f, n, head, l.strip()]
-        if block: yield block
+@once
+def shelf():
+    """Everything that can be found: (sort, name, title, place, words people use, text)."""
+    out = [('lesson', n.name, n.claim, n.path, ' '.join(n.meta.get('asks', [])) + ' ' + n.name.replace('/', ' ').replace('-', ' '), n.body + ' ' + n.get('when')) for n in lessons()]
+    out += [('record', n.id, n.claim, n.path, n.get('piece') + ' ' + ' '.join(n.meta.get('asks', [])), n.body) for n in records()]
+    out += [('piece', n.id, n.claim, n.path, '', n.body + ' ' + ' '.join(v for k in ('weak', 'raised', 'files') for v in n.meta.get(k, []))) for n in pieces()]
+    out += [('withdrawn', n.id, 'WITHDRAWN: ' + n.claim, n.path, '', n.body) for n in withdrawn()]
+    out += [('tool', q, f"{q}({c['sig']})", c['at'], q.split('.')[-1].replace('_', ' '), c['doc']) for q, c in code().items()]
+    for g in GUIDES:
+        if not os.path.exists(at(g)): continue
+        head, fence = '', False
+        for i, l in enumerate(read(g).split('\n'), 1):
+            if l.startswith('```'): fence = not fence; continue
+            if l.startswith('#') and not fence: head = l.lstrip('# ').strip()
+            elif len(l) > 40 and not re.match(r'\|[\s|:-]+$', l): out.append(('guide', f'{g}:{i}', head, f'{g}:{i}', '', l.strip()))
+    if os.path.exists(at('studio.mjs')): out += [('command', l.strip().split('  ')[0], l.strip(), 'studio.mjs', '', l) for l in re.findall(r'^  \w.*$', read('studio.mjs').split('HELP = `')[-1].split('`;')[0], re.M)]
+    return [(e, words(e[2]), words(e[4]), words(e[5])) for e in out]
 
 
-def find(q, top=6):
-    P = [(p, words(p[3]), words(p[2])) for p in parts()]; N = len(P); df = {}; Q = words(q)
-    for _, w, h in P:
-        for x in set(w + h): df[x] = df.get(x, 0) + 1
-    out = []; mean = sum(len(w) for _, w, _ in P) / N
-    for p, w, h in P:
-        s = 0
-        for x in dict.fromkeys(Q):
-            alike = next((g for g in SAME if x in g), {x})
-            for y in alike | {x}:
-                tf = w.count(y) + 2 * h.count(y)
-                if tf: s += (1 if y == x else .45) * math.log(1 + N / df[y]) * tf * 2.2 / (tf + 1.2 * (.4 + .6 * len(w) / mean))
-        if p[0] not in PLAIN and p[0] != VERDICTS: s *= .5  # (plans, scores and front pages mention everything; the guides answer)
-        if s: out.append((s, p))
-    out = sorted(out, key=lambda r: -r[0]); first = out[:top]; came = {}
-    # What somebody said leads to the rules that came of it: a verdict brings along the lessons marked with its name, right behind it.
-    for s, p in first:
-        if p[0] == VERDICTS and re.match(r'[\w]+(-\w+)* ·', p[3]):
-            id = p[3].split(' ')[0]
-            for q, _, _ in P:
-                if any(k == 'eye' and id in [x.strip() for x in v.split(',')] for k, v in MARK.findall(q[3])): came.setdefault((q[0], q[1]), (s * .99, q))
-    first = [r for r in first if (r[1][0], r[1][1]) not in came] + list(came.values())
-    return sorted(first, key=lambda r: -r[0])
+WEIGHT = dict(lesson=1.35, record=.9, tool=1, guide=.7, piece=.6, command=.9, withdrawn=.7)
 
 
-def verdicts(): return {re.match(r'[\w-]+', p[3]).group(0): p for p in parts() if p[0] == VERDICTS and re.match(r'[\w]+(-\w+)* ·', p[3])}
+def find(q, top=5):
+    """Best first. What somebody said brings along the lessons that came of it."""
+    Q, S = list(dict.fromkeys(words(q))), shelf(); N = len(S); df = {}
+    for _, a, b, c in S:
+        for w in set(a) | set(b) | set(c): df[w] = df.get(w, 0) + 1
+    mean = [max(1, sum(len(x[k]) for x in S) / N) for k in (1, 2, 3)]; out = []
+    for x in S:
+        s = hit = 0
+        for w in Q:
+            tf = sum(f * x[k + 1].count(w) / (.45 + .55 * len(x[k + 1]) / mean[k]) if len(x[k + 1]) else 0 for k, f in enumerate((2.6, 2.2, 1)))
+            if tf: s += math.log(1 + (N - df[w] + .5) / (df[w] + .5)) * tf * 2.2 / (tf + 1.2); hit += 1
+        if s: out.append((s * WEIGHT[x[0][0]] * (.55 + .45 * hit / len(Q)), x[0]))
+    out.sort(key=lambda r: -r[0]); best, seen = [], set()
+    for s, e in out[:top * 3]:
+        if e[0] == 'record':  # the lessons that stand on it answer the question; the record says why
+            for n in lessons():
+                if any(k == 'eye' and d == e[1] for k, d in known(n)) and n.name not in seen: seen.add(n.name); best.append((s, next(y[0] for y in S if y[0][:2] == ('lesson', n.name))))
+        if e[1] not in seen: seen.add(e[1]); best.append((s * (.6 if e[0] == 'record' else 1), e))
+    best.sort(key=lambda r: -r[0]); return best[:top]
 
 
-def relies(id):
-    out = []
-    for root, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in ('node_modules', '.cache', '.git', 'build', '__pycache__')]
-        for f in files:
-            if f.endswith(('.md', '.py', '.mjs', '.js')) and os.path.getsize(os.path.join(root, f)) < 4e5:
-                p = os.path.relpath(os.path.join(root, f), ROOT)
-                for n, l in enumerate(open(os.path.join(root, f), encoding='utf-8', errors='ignore'), 1):
-                    if re.search(r'(?<![\w-])' + re.escape(id) + r'(?![\w-])', l) and not l.startswith(f'### {id} '): out.append((p, n, l.strip()))
+# ---------------------------------------------------------------- showing
+
+def clip(s, n): s = re.sub(r'\s+', ' ', s).strip(); return s if len(s) <= n else s[:n].rsplit(' ', 1)[0] + ' ...'
+
+
+def line(e):
+    sort, name, title, place, _, text = e
+    if sort == 'lesson': n = next(x for x in lessons() if x.name == name); return f'{name}  {n.claim} [{"; ".join([standing(n)] + flags(n))}]'
+    if sort == 'tool': return f'{place}  {clip(title, 110)}' + (f'  {clip(text, 110)}' if text else '')
+    if sort == 'guide': return f'{place}  {clip(text, 170)}'
+    if sort == 'command': return 'node studio.mjs ' + clip(title, 150)
+    return f'{place}  {clip(title, 110)}'
+
+
+def full(n, short=False):
+    when = f'\nWhen: {n.get("when")}' if n.get('when') else ''; o = f'{n.name}  {n.claim} [{"; ".join([standing(n)] + flags(n))}]{when}\n{n.body}'
+    if short: return o
+    rel = [f'{k} {v}' for k in ('replaces', 'narrows', 'beside', 'disputes') for v in n.many(k)] + [f'{o_.name} {k} this' for o_ in lessons() for k in ('narrows', 'beside', 'disputes') if n.id in [x.split('/')[-1] for x in o_.many(k)]]
+    return o + '\nKnown from: ' + '; '.join(n.meta.get('known', [])) + ('\nLeans on: ' + ', '.join(u.split('@')[0] + f" ({code()[u.split('@')[0]]['at']})" if u.split('@')[0] in code() else u for u in n.many('uses')) if n.meta.get('uses') else '') + ('\n' + '; '.join(rel) if rel else '') + f'\n{n.path}, since {n.get("since")}'
+
+
+def entity(name):
+    """Everything about one name, or nothing if there is no such name."""
+    out = []; k = name.strip().rstrip('()').strip('`')
+    for n in lessons():
+        if k in (n.id, n.name): out.append(full(n))
+    for n in records():
+        if n.id == k:
+            on = [x for x in lessons() if any(d == k for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{n.body}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
+    for n in pieces():
+        if n.id == k: rec = [r.id for r in records() if r.get('piece') == k]; out.append(f'{n.id}  {n.claim}\n' + '\n'.join(f'{a}: {v}' for a, vs in n.meta.items() if a not in ('about',) for v in vs) + ('\n' + n.body if n.body else '') + (f'\nWhat the user said: {", ".join(rec)}' if rec else ''))
+    for n in withdrawn():
+        if n.id == k: out.append(f'WITHDRAWN: {n.claim}\n{n.body}\n{n.path}')
+    if not out or '.' in k:
+        for q in lookup(k)[:4]:
+            c = code()[q]; on = [x for x in lessons() if q in [u.split('@')[0] for u in x.many('uses')]]; used = uses().get('()' + q.split('.')[-1], []); out.append(f"{c['at']}  {q}({c['sig']})\n{c['doc']}".strip() + (f'\nUsed in: {", ".join(used[:6])}{" ..." if len(used) > 6 else ""}' if used else '') + ('\nLessons:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else ''))
+    if k in uses() and not k.startswith('()'): out.append(f'{k}, a model, surface or sky. Used in: ' + ', '.join(uses()[k][:8]) + ''.join(f'\n  {line(("lesson", x.name, "", "", "", ""))}' for x in lessons() if k in x.body))
+    return '\n\n'.join(out)
+
+
+def subjects():
+    out = {}
+    for n in lessons():
+        p = n.name.split('/'); out.setdefault(p[0], {}).setdefault(re.sub(r'^\d+-', '', p[1]) if len(p) > 2 else '', []).append(n)
     return out
 
 
-def signatures():
-    """What the film kit and the camera step really accept: {name: set of argument names, or None when anything goes}."""
-    S = {}
-    for f, methods in (('film/studio.py', True), ('real/develop.py', False)):
-        if not os.path.exists(at(f)): continue
-        T = ast.parse(read(f))
-        for c in ast.walk(T):
-            if isinstance(c, ast.FunctionDef): a = c.args; S[c.name if methods or c.name == 'develop' else 'develop.' + c.name] = None if a.kwarg and c.name not in ('photo', 'camera', 'slab') else {x.arg for x in a.args + a.kwonlyargs}
-    if 'develop' in S:
-        S['photo'] = (S.get('photo') or set()) | S['develop'] | {'camera'}
-    return S
+def map_(subject=None):
+    S = subjects()
+    if subject:
+        if subject not in S: return f'no subject called {subject}. There are: ' + ', '.join(S)
+        return '\n'.join((f'{g}: ' if g else '') + ', '.join(n.id + ('?' if standing(n) == 'a hunch' else '') + ('!' if flags(n) else '') for n in L) for g, L in S[subject].items()) + '\n(? a hunch, ! disputed or its tool has changed)'
+    kinds = {}
+    for r in records(): kinds[r.get('kind')] = kinds.get(r.get('kind'), 0) + 1
+    own = {}
+    for q, c in code().items(): own[c['at'].split('/')[0]] = own.get(c['at'].split('/')[0], 0) + 1
+    out = ['LESSONS  ' + ' | '.join(f'{s} {sum(map(len, g.values()))}' + (': ' + ' '.join(x for x in g if x) if any(g) else '') for s, g in S.items()), 'RECORDS  ' + ', '.join(f'{v} {k}' for k, v in sorted(kinds.items(), key=lambda x: -x[1])) + f' | PIECES  {" ".join(p.id for p in pieces())} | {len(withdrawn())} lessons withdrawn', 'TOOLS  ' + ', '.join(f'{k} {v}' for k, v in own.items())]
+    return '\n'.join(out + [f'AT WORK  {w.id}: {w.claim} ({w.get("since")})' for w in working()] + ['map SUBJECT for its lessons by name, guide SUBJECT for all of them, know WORDS or know NAME for one thing'])
 
 
-def check():
-    bad, V = [], verdicts(); say = lambda f, n, why, l='': bad.append(f"{f}{':' + str(n) if n else ''}  {why}{'  | ' + l[:90] if l else ''}")
-    films = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(at('film/films/*.py'))} | {'watch', 'dusk', 'camp'}; tests = read('tools/check.mjs') if os.path.exists(at('tools/check.mjs')) else ''; S = signatures(); help_ = read('studio.mjs') if os.path.exists(at('studio.mjs')) else ''; seen = {}
-    for f, top in SIZE.items():
-        if not os.path.exists(at(f)): say(f, 0, 'is missing'); continue
-        s = read(f); size = len(s) // 4; head = ''; code = False
-        if size > top: say(f, 0, f'is {size} tokens, over its ceiling of {top}: shorten it, or move what happened to {VERDICTS}')
-        for n, l in enumerate(s.split('\n'), 1):
-            if l.startswith('```'): code = not code
-            if l.startswith('#') and not code: head = l.lstrip('# ').strip()
-            lesson = f in PLAIN and not re.search(PLAIN[f], head) and not code and re.match(r'(- |\d+\. )', l)
-            M = MARK.findall(l)
-            if lesson and not M: say(f, n, 'a lesson that does not say how it is known', l)
-            for k, v in M:
-                if k == 'eye' and (not v or any(x.strip() not in V for x in v.split(','))): say(f, n, f'stands on a verdict that is not there: {v}', l)
-                if k == 'test' and (not v or not all(os.path.exists(at(x.strip())) for x in v.split(','))): say(f, n, f'names a test that is not there: {v}', l)
-                elif k == 'test' and not all(os.path.basename(x.strip()) in tests or 'check.mjs' in x for x in v.split(',')): say(f, n, f'names a test the self-test never runs: {v}', l)
-                if k in ('measured', 'fact') and not v: say(f, n, f'"{k}" without saying against what, or where from', l)
-                if k == 'seen' and len({x.strip() for x in v.split(',')} & films) < 2: say(f, n, f'"seen" needs two different pieces: {v}', l)
-            if lesson:
-                w = frozenset(words(re.sub(MARK, '', l)))
-                for (g, m), o in seen.items():
-                    if len(w) > 7 and len(w & o) / len(w | o) > .6: say(f, n, f'says again what {g}:{m} says', l)
-                seen[(f, n)] = w
-            # what a guide says exists has to exist
-            for m in re.findall(r'\]\((?!http)([^)#\s]+)[^)]*\)', l):
-                if not os.path.exists(at(os.path.dirname(f), m)): say(f, n, f'link to nothing: {m}')
-            for g, part in re.findall(r'\(?[\[`]+(?:\.\./)?([\w/.-]+\.md)`?\)?,? "([^"]+)"', l) + re.findall(r'\]\((?:\.\./)?([\w/.-]+\.md)\), "([^"]+)"', l):
-                if os.path.exists(at(g)) and not re.search(r'^#.*' + re.escape(part), read(g), re.M): say(f, n, f'points to a part of {g} that is not there: "{part}"')
-            for span in re.findall(r'`([^`]+)`', l) + ([l] if code else []):
-                for m in re.findall(r'(?<![\w/.-])((?:film|real|world|pixel|voice|ui|docs|tools)/[\w./-]+\.\w+)', span):
-                    if not os.path.exists(at(m)) and 'NAME' not in m and '/x.py' not in m and 'hello' not in m: say(f, n, f'names a file that is not there: {m}')
-                for fn, args in re.findall(r'(?:film\.|(?<![\w.]))(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)', span):
-                    if f'film.{fn}(' in span and fn not in S: say(f, n, f'film.{fn}() does not exist')
-                    if S.get(fn) and (f'film.{fn}(' in span or fn == 'develop'):
-                        for kw in re.findall(r'(\w+)=', re.sub(r'\([^()]*\)', '', args)):
-                            if kw not in S[fn]: say(f, n, f'{fn}() has no "{kw}"')
-                m = re.match(r'(?:node )?studio\.mjs (\w+)', span)
-                if m and not re.search(rf'^  {m.group(1)}\b|\b{m.group(1)}\b', help_, re.M): say(f, n, f'studio.mjs has no "{m.group(1)}"')
-    for id, p in V.items():
-        if '> "' not in p[3]: say(VERDICTS, p[1], f'{id} has no words from the user in it')
-    dup = [p[3].split(' ')[0] for p in parts() if p[0] == VERDICTS and re.match(r'[\w]+(-\w+)* ·', p[3])]
-    for d in {x for x in dup if dup.count(x) > 1}: say(VERDICTS, 0, f'{d} is there twice')
+def guide(subject):
+    S = subjects(); sub, _, grp = subject.partition('/')
+    if sub not in S or (grp and grp not in S[sub]): return map_(sub)
+    return '\n'.join((f'\n## {g}\n' if g else '') + '\n'.join(f'- **{n.claim}{"" if n.claim[-1:] in ".?!:" else "."}** {n.body}' + (f' (When: {n.get("when")})' if n.get('when') else '') + f' [{"; ".join([standing(n)] + flags(n))}]' for n in L) for g, L in S[sub].items() if not grp or g == grp).strip()
+
+
+# ---------------------------------------------------------------- is it sound?
+
+def git(*a):
+    r = subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True); return r.stdout if r.returncode == 0 else ''
+
+
+def base():
+    """What the others already have: the shared branch this work started from."""
+    for b in ('origin/' + (os.environ.get('GITHUB_BASE_REF') or 'main'), 'origin/main', 'main'):
+        m = git('merge-base', 'HEAD', b).strip()
+        if m: return m
+    return ''
+
+
+SELF = re.compile(r"\b(I|I'm|I'd|I've|I'll|my|My|me|mine|myself)\b"); PRIVATE = re.compile(r'[\w.+-]+@(?!noreply|users\.noreply|anthropic)[\w-]+\.(?:com|net|org|edu|io)\b|\b(?:hf|ghp|gho|sk|xox[bp])[_-][A-Za-z0-9]{16,}')
+plain = lambda s: re.sub(r'`[^`]*`|"[^"]*"|“[^”]*”|^>.*$', ' ', s, flags=re.M)
+
+
+def alike(claim, body, skip=()):
+    """Lessons that already say something close, closest first."""
+    a = set(words(claim)); w = set(words(claim + ' ' + body)); out = []
+    for n in lessons():
+        if n.id in skip: continue
+        c = set(words(n.claim)); b = set(words(n.claim + ' ' + n.body)); s = max(len(a & c) / max(1, len(a | c)), 1.35 * len(w & b) / max(1, len(w | b)))
+        if s > .42: out.append((s, n))
+    return sorted(out, key=lambda x: -x[0])
+
+
+def check(full_check=True):
+    bad = []; say = lambda p, why: bad.append(f'{p}  {why}'); L, R = lessons(), {r.id: r for r in records()}; ids = {}; P = {p.id for p in pieces()}; tests = read('tools/check.mjs') if os.path.exists(at('tools/check.mjs')) else ''
+    for n in L:
+        if n.id in ids: say(n.path, f'has the same name as {ids[n.id]}: two lessons, two names')
+        ids[n.id] = n.path; txt = n.claim + '\n' + n.body
+        if not n.get('claim'): say(n.path, 'has no claim')
+        if len(n.claim) > 110: say(n.path, 'its claim is longer than a line')
+        if len(n.body) > 900: say(n.path, f'is {len(n.body) // 4} tokens. One lesson, one point: split it, or put the story in a record')
+        if not n.get('since'): say(n.path, 'does not say since when, and by whom')
+        K = known(n)
+        if not K: say(n.path, 'does not say how it is known')
+        for k, d in K:
+            if k not in ('eye', 'user', 'test', 'measured', 'source', 'noticed'): say(n.path, f'"{k}" is not a way of knowing')
+            elif not d: say(n.path, f'says "{k}" without saying what')
+            elif k == 'eye' and (d not in R or '> "' not in R[d].body): say(n.path, f'stands on "{d}", and there is no record of that name with the user\'s own words')
+            elif k == 'test' and not os.path.exists(at(d)): say(n.path, f'names a test that is not there: {d}')
+            elif k == 'test' and os.path.basename(d) not in tests and d != 'tools/check.mjs': say(n.path, f'names a test the self-test never runs: {d}')
+            elif k == 'noticed' and ' by ' not in d: say(n.path, 'was noticed, but not by whom')
+        for u in n.many('uses'):
+            q = u.partition('@')[0]
+            if q not in code(): say(n.path, f'leans on {q}, which does not exist')
+        for q in stale(n): say(n.path, f'leans on {q}, which has changed. Still true? `learn confirm {n.id}`. Not any more? `learn withdraw {n.id}`')
+        for k in ('narrows', 'beside', 'disputes'):
+            for v in n.many(k):
+                if v.split('/')[-1] not in {x.id for x in L}: say(n.path, f'{k} "{v}", which is not there')
+        m = SELF.search(plain(txt))
+        if m: say(n.path, f'speaks as one instance ("{m[0]}"). A lesson belongs to all of them')
+        rel = {v.split('/')[-1] for k in ('narrows', 'beside', 'disputes') for v in n.many(k)}
+        for s, o in alike(n.claim, n.body, skip={n.id}):
+            if s > .62 and n.id < o.id and o.id not in rel and n.id not in {v.split('/')[-1] for k in ('narrows', 'beside', 'disputes') for v in o.many(k)}: say(n.path, f'says nearly what {o.name} says: keep one, or say how they differ (narrows, beside, disputes)')
+        for problem in untrue(txt, n.path): say(n.path, problem)
+    for r in records():
+        if not r.get('kind') or not r.get('date'): say(r.path, 'needs a kind and a date')
+        if r.get('kind') == 'verdict' and '> "' not in r.body: say(r.path, 'is a verdict without the user\'s words')
+        if r.get('piece') and r.get('piece') not in P: say(r.path, f'is about a piece that is not there: {r.get("piece")}')
+    for p, top in CEILING.items():
+        if os.path.exists(at(p)):
+            size = len(read(p)) // 4
+            if size > top: say(p, f'is {size} tokens, over its ceiling of {top}. What was learned belongs in the library, where it costs nothing until it is asked for')
+            for problem in untrue(read(p), p): say(p, problem)
+    for folder in ('library', 'docs'):
+        for d, _, files in os.walk(at(folder)):
+            for f in files:
+                p = os.path.relpath(os.path.join(d, f), ROOT); m = PRIVATE.search(read(p)) if f.endswith('.md') else None
+                if m: say(p, 'holds something private: an address or a key')
+    # What happened is never rewritten, and what is known is changed a piece at a time. Rewriting a memory wholesale is how it goes bad.
+    b = base() if full_check else ''
+    if b:
+        gone = 0
+        for l in git('diff', '--numstat', '--no-renames', b, '--', 'library').split('\n'):
+            f = l.split('\t')
+            if len(f) == 3 and f[1].isdigit() and int(f[1]):
+                if f[2].startswith(RECORDS): say(f[2], 'is a record, and some of it was changed or taken away. Records only grow: add below what is there')
+                if f[2].startswith(LESSONS) and not re.search(r'^-(?!--)', '\n'.join(x for x in git('diff', '--no-renames', '-U0', b, '--', f[2]).split('\n') if not re.match(r'^-(uses|confirmed|asks):', x)), re.M) is None: gone += 1
+        if gone > 8 and not any(r.get('kind') == 'permission' and not git('cat-file', '-e', f'{b}:{r.path}') and git('diff', '--name-only', b, '--', r.path) for r in records()): say(LESSONS, f'{gone} lessons rewritten or removed at once. Change a few at a time, or record the user\'s permission (kind: permission)')
     return bad
 
 
-if __name__ == '__main__':
-    a = sys.argv[1:]
+def untrue(text, where):
+    """What a text says exists has to exist: links, files, tools, options, commands."""
+    out = []; C = code(); help_ = read('studio.mjs') if os.path.exists(at('studio.mjs')) else ''
+    for m in re.findall(r'\]\((?!http)([^)#\s]+)[^)]*\)', text):
+        if not os.path.exists(at(os.path.dirname(where), m)): out.append(f'links to nothing: {m}')
+    for span in re.findall(r'`([^`\n]+)`', text) + re.findall(r'^(?:python|node) .*$', text, re.M):
+        for m in re.findall(r'(?<![\w/.-])((?:film|real|world|pixel|voice|ui|docs|tools|library)/[\w./-]+\.\w+)', span):
+            if not os.path.exists(at(m)) and not re.search(r'NAME|/x\.py|hello', m): out.append(f'names a file that is not there: {m}')
+        for fn, args in re.findall(r'film\.(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)', span):
+            c = C.get('film.' + fn)
+            if not c: out.append(f'film.{fn}() does not exist')
+            elif c['args']: out += [f'film.{fn}() has no "{k}"' for k in re.findall(r'(\w+)=', re.sub(r'\([^()]*\)|\{[^{}]*\}', '', args)) if k not in c['args']]
+        m = re.match(r'(?:node )?studio\.mjs (\w+)', span)
+        if m and not re.search(rf"cmd === '{m[1]}'|^  {m[1]}\b", help_, re.M): out.append(f'studio.mjs has no "{m[1]}"')
+    return out
+
+
+# ---------------------------------------------------------------- writing
+
+HOW = '''learn verdict NAME --piece PIECE --by YOU            the user's own words ("> " before each quote), then what it turned out to be. On stdin
+learn record NAME --kind trial|session|reading --by YOU     anything else that happened. On stdin. Records are never edited, only added to
+learn lesson SUBJECT/NAME --claim "One line, as an instruction" --known "eye VERDICT" --by YOU     the point, on stdin (or --text)
+      --known also: "test FILE", "measured WHAT AGAINST WHAT", "source WHERE", "noticed PIECE by YOU"; give it more than once if you can
+      --uses film.sky,film.window   tools it leans on: if they change, it is questioned      --asks "words people would use"      --when "only if ..."
+      --replaces NAME | --narrows NAME | --beside NAME | --disputes NAME   needed when something close is already there
+learn confirm NAME --by YOU         a tool it leans on changed, and it still holds: you tried
+learn withdraw NAME --because "..." --by YOU      it was wrong. It moves to library/withdrawn with the reason, and you get the list of what leaned on it
+learn piece NAME --by YOU about=... files=... tokens=... speed=... size=... weak="what you expect them to find"      before you show it'''
+
+
+def learn(a):
+    if not a: return print(HOW)
+    what, a = a[0], a[1:]; opt = {}; pos = []; i = 0
+    while i < len(a):
+        if a[i].startswith('--'): opt.setdefault(a[i][2:], []).append(a[i + 1] if i + 1 < len(a) else ''); i += 2
+        else: pos.append(a[i]); i += 1
+    o = lambda k, d='': opt.get(k, [d])[0]; by = o('by') or (open(at('.git/studio-name')).read().strip() if os.path.exists(at('.git/studio-name')) else ''); name = pos[0] if pos else ''
+    if not name or not by: sys.exit('it needs a name, and who you are (--by, or `start` first)\n\n' + HOW)
+    text = lambda: (o('text') or ('' if sys.stdin.isatty() else sys.stdin.read())).strip()
+    def put(path, head, body):
+        if os.path.exists(at(path)): sys.exit(f'{path} is already there')
+        os.makedirs(os.path.dirname(at(path)), exist_ok=True); open(at(path), 'w', encoding='utf-8').write('---\n' + '\n'.join(f'{k}: {v}' for k, v in head if v) + '\n---\n' + body + '\n'); print(path)
+    if what in ('verdict', 'record'):
+        body = text(); kind = 'verdict' if what == 'verdict' else o('kind')
+        if not body or not kind: sys.exit('a record needs a kind and its text')
+        if kind == 'verdict' and '> "' not in body: sys.exit('a verdict starts with the user\'s own words, each quote on a line of its own: > "..."')
+        put(f'{RECORDS}/{o("date") or today()}-{name}.md' if kind != 'verdict' else f'{RECORDS}/{name}.md', [('kind', kind), ('date', o('date') or today()), ('by', by), ('piece', o('piece')), ('about', o('about')), ('asks', o('asks'))], body)
+    elif what == 'lesson':
+        body = text(); claim = o('claim'); rel = {k: o(k) for k in ('replaces', 'narrows', 'beside', 'disputes') if o(k)}; short = {v.strip().split('/')[-1] for x in rel.values() for v in x.split(',')}
+        if not claim or not opt.get('known'): sys.exit('a lesson needs --claim and --known\n\n' + HOW)
+        near = [n for _, n in alike(claim, body) if n.id not in short][:3]
+        if near: sys.exit('something close is already there. Read it, then say how yours stands to it (--replaces, --narrows, --beside, --disputes), or leave it:\n\n' + '\n\n'.join(full(n) for n in near))
+        C = code(); U = []
+        for u in [x.strip() for v in opt.get('uses', []) for x in v.split(',') if x.strip()]:
+            q = lookup(u)
+            if len(q) != 1: sys.exit(f'{u}: ' + ('no such tool' if not q else 'which one? ' + ', '.join(q)))
+            U.append(q[0] + ('@' + C[q[0]]['print'] if C[q[0]]['print'] else ''))
+        for r in [x.strip().split('/')[-1] for x in rel.get('replaces', '').split(',') if x.strip()]: take_out(r, f'Replaced by {name}.', by)
+        put(f'{LESSONS}/{name}.md', [('claim', claim), ('when', o('when')), *[('known', k) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *rel.items(), ('since', f'{today()} {by}')], body)
+    elif what == 'confirm':
+        n = next((x for x in lessons() if name in (x.id, x.name)), None) or sys.exit('no such lesson'); s = read(n.path); C = code()
+        s = re.sub(r'^uses: .*$', 'uses: ' + ', '.join(u.split('@')[0] + ('@' + C[u.split('@')[0]]['print'] if C.get(u.split('@')[0], {}).get('print') else '') for u in n.many('uses')), s, flags=re.M); s = re.sub(r'^confirmed: .*\n', '', s, flags=re.M); s = s.replace('\n---\n', f'\nconfirmed: {today()} {by}\n---\n', 1); open(at(n.path), 'w', encoding='utf-8').write(s); print('confirmed', n.path)
+    elif what == 'withdraw': take_out(name, o('because') or sys.exit('say why: --because'), by)
+    elif what == 'piece':
+        kv = [(p.partition('=')[0], p.partition('=')[2]) for p in pos[1:]]; path = f'{PIECES}/{name}.md'
+        if os.path.exists(at(path)): s = read(path); s = s.replace('\n---\n', ''.join(f'\n{k}: {v}' for k, v in kv) + '\n---\n', 1); open(at(path), 'w', encoding='utf-8').write(s); print('added to', path)
+        else: put(path, [('made', f'{today()} {by}'), *kv], text() if not sys.stdin.isatty() else '')
+    else: sys.exit(HOW)
+
+
+def take_out(name, why, by):
+    n = next((x for x in lessons() if name.split('/')[-1] == x.id), None) or sys.exit(f'no lesson called {name}'); path = f'{WITHDRAWN}/{n.id}.md'; os.makedirs(at(WITHDRAWN), exist_ok=True); s = read(n.path)
+    open(at(path), 'w', encoding='utf-8').write(s.replace('\n---\n', f'\nwithdrawn: {today()} {by}\n---\nWhy it was withdrawn: {why}\n\n', 1)); os.remove(at(n.path)); print(f'{n.path} -> {path}')
+    lean = [f'{p}:{i}  {clip(l, 120)}' for p, i, l in mentions(n.id) if p != path]; print('These lean on it. Look at each one:\n  ' + '\n  '.join(lean) if lean else 'Nothing else mentions it.')
+
+
+def mentions(id):
+    for r, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in ('node_modules', '.cache', '.git', 'build', '__pycache__')]
+        for f in files:
+            if f.endswith(('.md', '.py', '.mjs', '.js')) and os.path.getsize(os.path.join(r, f)) < 3e5:
+                p = os.path.relpath(os.path.join(r, f), ROOT).replace(os.sep, '/')
+                for i, l in enumerate(read(p).split('\n'), 1):
+                    if re.search(r'(?<![\w-])' + re.escape(id) + r'(?![\w-])', l): yield p, i, l.strip()
+
+
+def start(name, doing):
+    if not re.fullmatch(r'[a-z][a-z0-9-]{1,20}', name): sys.exit('pick a short name in small letters that nobody else at work has, like "camera"')
+    git('config', 'core.hooksPath', 'tools/hooks'); git('fetch', '-q', 'origin'); up = git('pull', '-q', '--ff-only') if not git('status', '--porcelain', '-uno').strip() else None; open(at('.git/studio-name'), 'w').write(name); _memo.clear()
+    others = [w for w in working() if w.id != name]; path = f'{WORK}/{name}.md'; os.makedirs(at(WORK), exist_ok=True); open(at(path), 'w', encoding='utf-8').write(f'---\nabout: {doing}\nsince: {today()}\n---\n')
+    behind = git('rev-list', '--count', 'HEAD..@{u}').strip(); print(f'You are "{name}"' + (f'. {behind} changes on the shared branch are not here yet: merge them first' if behind not in ('', '0') else ', up to date'))
+    print('Also at work: ' + ('; '.join(f'{w.id}: {w.claim} (since {w.get("since")})' for w in others) if others else 'nobody has said so'))
+    if os.path.exists(at('docs/PLAN.md')): print('Next: ' + ' / '.join(clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', read('docs/PLAN.md'), re.M)[:1]))
+    for r in sorted((r for r in records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-2:]: print(f'{r.get("date")} {r.get("by")}: {clip(r.body, 260)}')
+    print(f'Before deciding anything: node studio.mjs know WORDS. Push {path} so the others see you; delete it when you leave.')
+
+
+def main(a):
     if not a: sys.exit(__doc__)
-    if a[0] == '--check':
-        bad = check(); print('\n'.join(bad + [f'{len(bad)} things wrong with the memory' if bad else 'the memory is sound: every lesson says how it is known, and everything it names is there'])); sys.exit(bool(bad))
-    V = verdicts()
-    if a[0] in V:
-        p = V[a[0]]; print(p[3].strip()); print('\nRelied on by:'); [print(f'  {f}:{n}  {l[:150]}') for f, n, l in relies(a[0])] or print('  nothing'); sys.exit()
-    hit = find(' '.join(a))
-    for s, (f, n, h, t) in hit[:9]:
-        if f == VERDICTS: t = re.sub(r'\s*\n\s*', ' ', t.split('\n', 1)[1] if '\n' in t else t).strip(); print(f'{f}  {h}\n  {t[:200]} ...')
-        else: print(f'{f}:{n}  ({h})\n  {t[:420]}{" ..." if len(t) > 420 else ""}')
-    if not hit: print('nothing about that yet')
+    if a[0] in ('--check', 'check'):
+        bad = check(); print('\n'.join(bad + [f'{len(bad)} things wrong with the memory']) if bad else f'the memory is sound: {len(lessons())} lessons, {len(records())} records, {len(pieces())} pieces'); sys.exit(bool(bad))
+    if a[0] == 'map': return print(map_(a[1] if len(a) > 1 else None))
+    if a[0] == 'guide': return print(guide(a[1]) if len(a) > 1 else map_())
+    if a[0] == 'learn': return learn(a[1:])
+    if a[0] == 'start': return start(a[1], ' '.join(a[2:]) or 'not said') if len(a) > 1 else sys.exit('start NAME "what you are doing"')
+    a = a[1:] if a[0] == 'know' else a; q = ' '.join(a)
+    if len(a) == 1 or re.fullmatch(r'[\w./-]+\(?\)?', q):
+        e = entity(q)
+        if e: return print(e)
+        if q in subjects(): return print(map_(q))
+    hit = find(q)
+    if not hit: return print('Nothing about that yet. If you find out, leave it here: node studio.mjs learn')
+    first = hit[0][1]; n = next((x for x in lessons() if first[0] == 'lesson' and x.name == first[1]), None); print(full(n, short=True) if n else line(first)); print('\n'.join(line(e) for _, e in hit[1:]))
+
+
+if __name__ == '__main__': main(sys.argv[1:])

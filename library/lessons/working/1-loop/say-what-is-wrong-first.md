@@ -1,0 +1,7 @@
+---
+claim: Look, then say what's wrong before changing anything
+known: noticed bench, watch by studio
+asks: iterate, improve, what to fix next
+since: 2026-12-22 studio
+---
+Open the image. Name the worst thing in one phrase: too dark, floating, too tall, repeating, lit from two sides. Fix that one. Repeat. Three to six rounds gets from "works" to "good"; the rounds after that are where it gets believable.

@@ -8,8 +8,8 @@ Claude has no camera and no image or video model. So it builds a scene the way a
 |---|---|
 | ![The mule from Regret](showcase/regret.jpg) | ![First Watch](showcase/first-watch.jpg) |
 | **[Regret](film/films/regret.mp4)**: a mule comes back to the fire. 12 seconds, with sound | **[First Watch](world/games/long_dusk/long_dusk.html)**: keep the fire lit until morning. A 3D game, 60 frames a second on a phone |
-| ![The Long Dusk](showcase/long-dusk.png) | ![A camera on a table](film/films/three.jpg) |
-| **[The Long Dusk](pixel/games/long_dusk/long_dusk.html)**: a journey in four colours, with shopkeepers who talk back | **[Three](film/films/three.jpg)**: made to pass for a photograph. It took zooming in to find it among real ones. The same camera again, less arranged: [Found](film/films/found.jpg) |
+| ![The Long Dusk](showcase/long-dusk.png) | ![A cake on a kitchen counter](film/films/four.jpg) |
+| **[The Long Dusk](pixel/games/long_dusk/long_dusk.html)**: a journey in four colours, with shopkeepers who talk back | **[Four](film/films/four.jpg)**: made to pass for a photograph. An earlier take of it, among five real ones, couldn't be told from one of them for certain. Before it: [Found](film/films/found.jpg), [Three](film/films/three.jpg) |
 
 Each game is one file: download it and open it in a browser. **If you're a person,** start a Claude Code session on this repo and say what you want in a sentence, like *"make me ten seconds of a lighthouse in a storm"*. The rest of this page is for whoever answers.
 

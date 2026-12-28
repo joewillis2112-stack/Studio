@@ -89,6 +89,13 @@ Lights typed by hand had been wrong both ways: "warm" bulbs at 4,500 K where a r
 
 I had been tuning every picture towards one look, an ordinary phone snapshot, and asking if they liked it. `film/films/cakes.py` is their three sentences, from one set.
 
+### cakes-1 · 2026-12-28 · the rotten cake with sugar eyes
+> "The eyeballs on the gross cake is exactly what humans mean, what I mean, when we say personality. That photo has personality, i was gonna joke about it at first but seriously, it is goofy, it looks like something a human would make or render as a meme. Just consider what made you even consider doing that and use that consideration in further considering, just you know not purely for puttin eyeballs on gross cakes"
+
+> "the additional details in the prompt probably helped you pull more reference resources, once again only me guessing but i feel i should at least note i or better worded the prompt may be the reason for the extra detail in the purposely bad one."
+
+I had written the eyes down as that picture's weakness ("funnier than they are foul"). What led to them, from the notes made at the time: at 640 pixels the cake was mush and needed big plain shapes; and I pictured who made it, a homemade character cake gone wrong. Nothing was looked up for it. The words "grotesque", "terrible lighting" and "Nintendo DS" already held a person, a place and a joke.
+
 ## Films
 
 ### regret-1 · 2026-12-24 · the mule's eye
@@ -157,7 +164,8 @@ Seven pieces had their weak points written down before the user looked. They the
 | Bench, third | stripy curls, even paint | two lights disagree | 0 of 1 |
 | Found | the strap's clean curve, the cup's ring | tiny letters closing up | 0 of 1 |
 | Four, evening kitchen | pinker than nine snapshots in ten | nothing about the picture: I was asking the wrong question (range-1) | 0 of 1 |
-| Cakes, three takes | sun: the bowl's icing looks painted. studio: plain, one jug for company. ds: the eyes are funnier than they are foul | | |
+| Cakes, three takes | sun: the bowl's icing looks painted. studio: plain, one jug for company. ds: the eyes are funnier than they are foul | no faults; the eyes, called a weakness here, were the best of it | 0 of 0 |
+| Cakes, phone | the frosting left in the bowl and on the spoon is the least real thing in it | | |
 
 ## Lessons that turned out wrong
 

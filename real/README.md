@@ -25,11 +25,11 @@ Realistic is not a look. Read the request for three separate things and put each
 | **Camera:** `film.photo(camera=)` | `studio`, then `phone`, `compact`, `old` | `ds`: 640 x 480, noise, a shaking hand |
 | **The thing itself** | clean, a few crumbs, set down with care | sunk, mouldy, running (`rot()`, `fuzz()`, `ooze()`) |
 
-`film/films/cakes.py` is one set at three settings: `film/render.py film/films/cakes.py --take sun | studio | ds --still 1`. Two lights in one request must both be seen: a dim lamp only shows where the sun doesn't reach, so give it some shade. [once]
+`film/films/cakes.py` is one set at four settings: `film/render.py film/films/cakes.py --take sun | studio | ds | phone --still 1`. Two lights in one request must both be seen: a dim lamp only shows where the sun doesn't reach, so give it some shade. [once]
 
 ## The rules: before placing anything
 
-- **Who took this, why, and what was already there?** Answer first. Then leave in something that clashes, something white, and four or five things cut off by the frame or lying on each other. Clear table round every object looks laid out, however ordinary the objects. [eye three-2]
+- **Who took this, why, and what was already there?** Answer first, and who made the thing, and what they wanted (`docs/KNOWLEDGE.md`, "Personality"). Then leave in something that clashes, something white, and four or five things cut off by the frame or lying on each other. Clear table round every object looks laid out, however ordinary the objects. [eye three-2]
 - **Go close.** The subject fills a quarter of the width or more, off centre, a degree or two off level. [seen found, four]
 - **Things everybody owns are judged hardest.** Show the side a child would draw. [eye bench-1]
 - **Lettering is read first,** and anything odd counts against you even when it's true. Turn it away, or make it the right way up and big enough to read, or too soft to try (`about()` in `found.py` turns a card that landed upside down). Never the clearest thing in the picture. [eye three-1]

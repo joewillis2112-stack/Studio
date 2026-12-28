@@ -46,6 +46,22 @@ def hash_of(*things): import hashlib; return hashlib.sha1(b'|'.join(np.round(t, 
 
 # ---- the film --------------------------------------------------------------------------------
 
+# What real lights are: colour in kelvin (or as r, g, b for a coloured one), how green it leans (tubes and cheap LEDs do), and how strong it is: lumens for a lamp, for the sky and sun the lux that reach open ground.
+# Blender's watt is 100 lumens here, and its watt per square metre 100 lux (measured, 2026-12-28), so a bulb and the sun can share a picture at their true strengths.
+LIGHTS = dict(candle=(1900, 0, 12), bulb=(2700, 0, 800), halogen=(3000, 0, 800), led=(3000, .04, 800), tube=(4000, .09, 2500), screen=(7200, 0, 80), red=((1, .012, .004), 0, 150), green=((.03, 1, .06), 0, 300), blue=((.012, .04, 1), 0, 60),
+              flash=(5600, 0, 600), sun=(5400, 0, 100000), low_sun=(3300, 0, 10000), overcast=(6800, 0, 10000), shade=(8500, 0, 10000), dusk=(9500, 0, 300), moon=(4100, 0, .2))
+
+
+def light_color(c, watts=1.0):
+    """A light's true colour as (r, g, b), with its power set so that a lamp of any colour is as bright as a white one: a name from LIGHTS, a number of kelvin, or an (r, g, b) by hand, left as it is.
+    By hand they came out too polite: a "warm bulb" typed as (1, .78, .54) is a 4500 K light, and a real one is 2700 K, (1, .42, .10)."""
+    if not isinstance(c, (str, int, float)): return tuple(c), watts
+    if isinstance(c, str) and not isinstance(LIGHTS[c][0], (int, float)): r = np.array(LIGHTS[c][0], float); return tuple(float(v) for v in r), watts / float(r @ [.2126, .7152, .0722])
+    K, green = LIGHTS[c][:2] if isinstance(c, str) else (c, 0); x = (-.2661239e9 / K ** 3 - .2343589e6 / K ** 2 + .8776956e3 / K + .179910) if K < 4000 else (-3.0258469e9 / K ** 3 + 2.1070379e6 / K ** 2 + .2226347e3 / K + .240390)
+    y = (-1.1063814 * x ** 3 - 1.34811020 * x ** 2 + 2.18555832 * x - .20219683) if K < 2222 else (-.9549476 * x ** 3 - 1.37418593 * x ** 2 + 2.09137015 * x - .16748867) if K < 4000 else (3.0817580 * x ** 3 - 5.87338670 * x ** 2 + 3.75112997 * x - .37001483)
+    r = np.maximum(np.array([[3.2406, -1.5372, -.4986], [-.9689, 1.8758, .0415], [.0557, -.2040, 1.0570]]) @ [x / y, 1, (1 - x - y) / y], .004) * [1, 1 + green, 1]; k = float(r @ [.2126, .7152, .0722]); return tuple(float(v) for v in r / r.max()), watts * float(r.max()) / k
+
+
 class Film:
     def __init__(self, name, size=(1280, 536), fps=24, seconds=6, samples=64, seed=1, blur=False, exposure=0.0):
         self.name, self.size, self.fps = name, size, fps
@@ -77,16 +93,18 @@ class Film:
         c.samples, c.adaptive_threshold, c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = samples, .012, 14, 6, 6, 12
         c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive, c.blur_glossy = 20, True, True, .3
         c.denoising_prefilter, c.denoising_input_passes, c.filter_width = 'ACCURATE', 'RGB_ALBEDO_NORMAL', 1.2
-        self.camera_faults = camera; self.body = camera.get('camera')
+        self.camera_faults = camera; self.body = camera.get('camera')  # (from here on, a light with no colour given gets its true one)
+        if not getattr(self, '_sky', None): w = self.scene.world; w.color = (0, 0, 0); w.use_nodes = True; [n.inputs['Strength'].__setattr__('default_value', 0) for n in w.node_tree.nodes if n.type == 'BACKGROUND']  # an empty world glows a faint grey, 16 lux of it: no room was ever dark
         i = self.scene.render.image_settings
         i.file_format, i.color_depth = 'OPEN_EXR', '16'
 
     # -- light
 
-    def sky(self, id, res='4k', strength=1.0, turn=0.0, seen=1.0, tint=(1, 1, 1), cap=0.0):
+    def sky(self, id, res='4k', strength=1.0, turn=0.0, seen=1.0, tint=(1, 1, 1), cap=0.0, lux=None):
         """A photographed sky that lights the scene. turn: degrees. seen: how bright the camera sees it, against its light.
         cap: its own lamps and windows, held down to this many times its middle tone (4 is good), so it only fills. Always give it when something else (`window`, `sun`, `lamp`) is the main light: a photographed room has
-        lamps of its own, and they light the wrong side of things ("the shadows, but still lit up as if they are in the light", the user, 2026-12-24). `agree()` checks."""
+        lamps of its own, and they light the wrong side of things ("the shadows, but still lit up as if they are in the light", the user, 2026-12-24). `agree()` checks.
+        lux: how much light it gives, in place of strength: a room by day 100 to 500, an office 400, what comes back off the walls of a lamp-lit room 20 to 60, a dark room under 1."""
         f = _files(id)['hdri']
         r = _size(f, res)
         path = _get(f[r]['hdr']['url'], os.path.join(CACHE, id, f'{id}_{r}.hdr'))
@@ -100,6 +118,7 @@ class Film:
         mapping.inputs['Rotation'].default_value[2] = math.radians(turn)
         l(coord.outputs['Generated'], mapping.inputs[0]); l(mapping.outputs[0], env.inputs[0])
         light, view, mix, ray = n('ShaderNodeBackground'), n('ShaderNodeBackground'), n('ShaderNodeMixShader'), n('ShaderNodeLightPath')
+        if lux is not None: q = self._room(env.image, turn, 1.0, cap)['falls']; strength = lux / 100 / max(1e-6, sum(q(v) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1))) / 5)
         for b, k in ((light, strength), (view, strength * seen)):
             tn = n('ShaderNodeMix'); tn.data_type, tn.blend_type = 'RGBA', 'MULTIPLY'
             tn.inputs[0].default_value = 1
@@ -133,16 +152,20 @@ class Film:
         if say: print('light:', ' '.join(f'{n} {full[n]:.1f}' for n in S), f"| main light from the {lit}; the far side gets {100 * full[dark] / max(full[lit], 1e-6):.0f}% of it; the room alone puts {fill[dark] / max(fill[lit], 1e-6):.1f} times as much there", '| agrees' if ok else '| THE LIGHTS DISAGREE: cap the sky, or turn it', flush=True)
         return ok
 
-    def sun(self, elevation, heading, strength=3, color=(1, .9, .8), size=.5):
+    def sun(self, elevation, heading, strength=None, color=(1, .9, .8), size=.5):
         d = bpy.data.lights.new('sun', 'SUN')
-        d.energy, d.color, d.angle = strength, color, math.radians(size)
+        color, strength = light_color(color, strength if strength is not None else LIGHTS[color][2] / 100 if isinstance(color, str) else 3); d.energy, d.color, d.angle = strength, color, math.radians(size); self.scene.cycles.sample_clamp_indirect = max(self.scene.cycles.sample_clamp_indirect, 3 * strength) if strength > 20 else self.scene.cycles.sample_clamp_indirect
         o = self.add(bpy.data.objects.new('sun', d))
         o.rotation_euler = (math.radians(90 - elevation), 0, math.radians(heading))
         return o
 
-    def lamp(self, at, power, color=(1, .55, .22), radius=.04, flicker=0.0, speed=6, seed=0, skip=(), only=()):
-        """A small light. flicker: 0..1, how much its power wanders, as a flame's does.
+    def lamp(self, at, power=None, color=None, radius=.04, flicker=0.0, speed=6, seed=0, skip=(), only=(), dim=1.0, globe=0.0):
+        """A small light. Leave power out and it is as strong as the real thing (LIGHTS); dim: 0 to 1, a dimmer. Its strength never depends on the picture: beside the sun a dim red bulb tints what is next to it and no more,
+        in a black room the same bulb is all there is, because the camera opens up (the user, 2026-12-28).
+        globe: the radius of a frosted globe you can see, which then gives the light itself. flicker: 0..1, how much its power wanders, as a flame's does.
         skip: things it doesn't light (the logs right under it, which it would bleach). only: the only things it lights."""
+        color = color or ('bulb' if getattr(self, 'body', None) else (1, .55, .22)); color, power = light_color(color, power if power is not None else dim * (LIGHTS[color][2] if isinstance(color, str) else 800) / 100)
+        if globe: bpy.ops.mesh.primitive_uv_sphere_add(radius=globe, location=at, segments=96, ring_count=48); o = bpy.context.object; o.name = 'globe'; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); o.data.materials.append(self.paint((.78, .77, .74), .35, glow=(color, power / (4 * math.pi ** 2 * globe ** 2)), name='globe')); return o
         d = bpy.data.lights.new('lamp', 'POINT')
         d.energy, d.color, d.shadow_soft_size = power, color, radius
         o = self.add(bpy.data.objects.new('lamp', d))
@@ -165,9 +188,9 @@ class Film:
 
     # -- things
 
-    def flash(self, power=6.0, up=.055, side=-.03, color=(1, .97, .92)):
+    def flash(self, power=6.0, up=.055, side=-.03, color='flash'):
         """The little flash on a pocket camera or phone, just beside the lens: flat, hard, hot on anything shiny, and gone a couple of metres away. Call after camera(). Keep the room dim with it."""
-        d = bpy.data.lights.new('flash', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', .022, .012, power, color; o = self.add(bpy.data.objects.new('flash', d)); o.parent = self.scene.camera; o.location = (side, up, .0); o.visible_camera = False; return o
+        color, power = light_color(color, power); d = bpy.data.lights.new('flash', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', .022, .012, power, color; o = self.add(bpy.data.objects.new('flash', d)); o.parent = self.scene.camera; o.location = (side, up, .0); o.visible_camera = False; return o
 
     def add(self, o, parent=None):
         self.scene.collection.objects.link(o)
@@ -344,10 +367,10 @@ class Film:
                 if I['Normal'].links: l(I['Normal'].links[0].from_socket, bp.inputs['Normal'])
                 l(bp.outputs[0], I['Normal'])
 
-    def window(self, at, facing, size=(1.0, 1.2), power=60, color=(.86, .93, 1), panes=(2, 3), bar=.03):
-        """A real window at a real distance: brighter near it than far from it, shadows sharp at the foot of a thing and soft at their end, and its bars in every reflection. at: its middle. facing: a point it looks at.
+    def window(self, at, facing, size=(1.0, 1.2), power=None, color=None, panes=(2, 3), bar=.03):
+        """A real window at a real distance: brighter near it than far from it, shadows sharp at the foot of a thing and soft at their end, and its bars in every reflection. at: its middle. facing: a point it looks at. Leave power out and it lets in what is really outside: color='overcast', 'shade', 'dusk', 'moon'.
         A photographed room alone (`sky`) lights everything evenly from very far away; turn it down to about a quarter and let this do the work."""
-        g = self.group('window', at); q = (Vector(facing) - Vector(at)).to_track_quat('-Z', 'Y'); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = q; nx, ny = panes; w, h = (size[0] - bar * (nx + 1)) / nx, (size[1] - bar * (ny + 1)) / ny
+        color = color or ('overcast' if getattr(self, 'body', None) else (.86, .93, 1)); color, power = light_color(color, power if power is not None else .8 * size[0] * size[1] * LIGHTS[color][2] / 100 if isinstance(color, str) else 60); g = self.group('window', at); q = (Vector(facing) - Vector(at)).to_track_quat('-Z', 'Y'); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = q; nx, ny = panes; w, h = (size[0] - bar * (nx + 1)) / nx, (size[1] - bar * (ny + 1)) / ny
         for i in range(nx):
             for j in range(ny): d = bpy.data.lights.new('pane', 'AREA'); d.shape, d.size, d.size_y = 'RECTANGLE', w, h; k = .75 + .5 * j / max(1, ny - 1); d.energy = power * k / (nx * ny); d.color = tuple(c * (1 if c > .9 else .97 + .03 * k) for c in color); o = self.add(bpy.data.objects.new('pane', d), g); o.location = (-size[0] / 2 + bar + w / 2 + i * (w + bar), -size[1] / 2 + bar + h / 2 + j * (h + bar), 0); o.visible_camera = False
         return g

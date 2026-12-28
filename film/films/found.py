@@ -22,8 +22,8 @@ def about(o):
 
 
 def build(film):
-    film.photo(samples=80, ev=-.5, camera='phone', width=1200, iso=640, warm=-.20, colour=.95, contrast=1.0, halo=1.0, sharpen=1.05, smear=0, soft=.35)  # a good phone, not a bad one: with the phone's usual softness, its fine detail was below every real photograph measured
-    film.sky('lythwood_room', '8k', strength=.55, turn=163, seen=.8, cap=4); film.window((-1.05, .50, TOP + .80), (0, 0, TOP), (.60, .85), power=70); film.lamp((.5, .5, TOP + 1.5), 5, (1, .80, .58), .12); film.agree((0, 0, TOP))
+    film.photo(samples=80, ev=-.5, camera='phone', balance=0, speckle=0, meter=0, width=1200, iso=640, warm=-.20, colour=.95, contrast=1.0, halo=1.0, sharpen=1.05, smear=0, soft=.35)  # a good phone, not a bad one: with the phone's usual softness, its fine detail was below every real photograph measured
+    film.sky('lythwood_room', '8k', strength=.55, turn=163, seen=.8, cap=4); film.window((-1.05, .50, TOP + .80), (0, 0, TOP), (.60, .85), power=70, color=(.86, .93, 1)); film.lamp((.5, .5, TOP + 1.5), 5, (1, .80, .58), .12); film.agree((0, 0, TOP))
     top, feel = film.slab('oak_veneer_05', (1.7, 1.2), at=(0, .2, TOP), thick=.03, tile=1.0, deep=.0002, step=.002, bump=.15); B.used(film, top.data.materials[0]); film.weather([top], dust=.10, specks=.12, scuffs=.6, chips=0, soft=.4); film.set_down()
     def put(id, x, y, turn, lift=.0002, only=None, tilt=(0, 0), z=None, res='2k', wear=None):
         o = film.model(id, (x, y, (film.under(x, y) if z is None else z) + lift), turn=turn, tilt=tilt, res=res, only=only); bpy.context.view_layer.update(); q = [q for q in o.children_recursive if q.type == 'MESH']

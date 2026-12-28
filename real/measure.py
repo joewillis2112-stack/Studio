@@ -7,7 +7,11 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 from scipy.ndimage import gaussian_filter, sobel, uniform_filter
 HERE = os.path.dirname(os.path.abspath(__file__)); CACHE = os.path.normpath(os.path.join(HERE, '..', '.cache', 'real'))
-SAY = dict(black='darkest tone (1st percentile), 0-255', white='brightest tone (99th percentile)', middle='median tone', clipped='% of pixels blown to pure white', crushed='% of pixels pure black', colour='median saturation, 0-1', loud='saturation of the most colourful 2%', grain='grain in the calmest patches (levels); wood or cloth does not count', grain_dark='the same in the dark', grain_colour='colour share of the grain', edge='sharpest edges: width in pixels at 1280 wide', detail='fine detail against coarse (spectrum slope; real scenes about -1.0 to -1.4)', flat='% of the picture with no texture at all', busy='uneven detail: how much sharpness varies across the picture')
+SAY = dict(black='darkest tone (1st percentile), 0-255', white='brightest tone (99th percentile)', middle='median tone', clipped='% of pixels blown to pure white', crushed='% of pixels pure black', colour='median saturation, 0-1', loud='saturation of the most colourful 2%', grain='grain in the calmest patches (levels); wood or cloth does not count', grain_dark='the same in the dark', grain_colour='colour share of the grain', edge='sharpest edges: width in pixels at 1280 wide', detail='fine detail against coarse (spectrum slope; real scenes about -1.0 to -1.4)', flat='% of the picture with no texture at all', cast='colour the light leaves on everything (0 none, 20 a yellow room)', tint='green (below 0) to pink (above)', mixed='how much that colour changes across the picture', busy='uneven detail: how much sharpness varies across the picture')
+
+
+def _light(px):  # the colour the light seems to be, as strength of cast, green-pink, blue-yellow: bright things lean towards it
+    e = (px ** 6).mean(0) ** (1 / 6); e = e / e.max() * .8; x = np.array([[.4124, .3576, .1805], [.2126, .7152, .0722], [.0193, .1192, .9505]]) @ e / [.9505, 1, 1.089]; f = np.where(x > .008856, np.cbrt(x), 7.787 * x + 16 / 116); return np.array([500 * (f[0] - f[1]), 200 * (f[1] - f[2])])
 
 
 def numbers(path):
@@ -21,6 +25,8 @@ def numbers(path):
     else: o['grain'] = o['grain_colour'] = o['grain_dark'] = np.nan
     gx = np.abs(np.diff(y, axis=1)); r = np.abs(y[:, 8:] - y[:, :-8]); m = gx[:, 4:-3]; big = r > np.percentile(r, 99.5); o['edge'] = np.percentile(r[big] / np.maximum(m[big], .5), 10); o['flat'] = 100 * (s < .35).mean()
     n = min(y.shape) // 2 * 2; c = y[(y.shape[0] - n) // 2:, (y.shape[1] - n) // 2:][:n, :n]; w = np.hanning(n); F = np.abs(np.fft.fftshift(np.fft.fft2((c - c.mean()) * w[:, None] * w))); q = np.hypot(*np.indices((n, n)) - n // 2).astype(int); rad = np.bincount(q.ravel(), F.ravel()) / np.bincount(q.ravel()); f = np.arange(8, int(n * .35)); o['detail'] = np.polyfit(np.log(f), np.log(rad[f]), 1)[0]
+    z = np.asarray(im.resize((400, max(3, round(im.height * 400 / im.width))), Image.BOX), float) / 255; z = np.where(z <= .04045, z / 12.92, ((z + .055) / 1.055) ** 2.4); good = lambda q: q[(q.max(1) < .97) & (q.max(1) > .02)]; q = good(z.reshape(-1, 3)); v = _light(q) if len(q) > 200 else np.full(2, np.nan); o['cast'], o['tint'] = np.hypot(*v), v[0]
+    h, w3 = z.shape[:2]; parts = [good(z[i * h // 3:(i + 1) * h // 3, j * 100:(j + 1) * 100].reshape(-1, 3)) for i in range(3) for j in range(4)]; parts = np.array([_light(q) for q in parts if len(q) > 200]); o['mixed'] = np.hypot(*(parts - np.median(parts, 0)).T).mean() if len(parts) else np.nan
     t = np.log(uniform_filter(hi ** 2, 65)[32::64, 32::64] + .05); o['busy'] = t.std(); return {k: round(float(v), 3) for k, v in o.items()}
 
 
@@ -28,7 +34,7 @@ def book(subjects=None):
     p = os.path.join(CACHE, 'numbers.json'); B = json.load(open(p)) if os.path.exists(p) else {}; files = [f for f in glob.glob(os.path.join(CACHE, '*', '*.jpg')) if os.path.basename(os.path.dirname(f)) not in ('unsplash', 'lineup')]
     if subjects == ['lineup']:  # the snapshots of the last line-up: other pictures every time, so never remembered
         with ProcessPoolExecutor(4) as ex: return list(ex.map(numbers, glob.glob(os.path.join(CACHE, 'lineup', '[0-9]*.jpg'))))
-    files or sys.exit('No photographs here yet to measure against. Get them (once a machine): node studio.mjs py real/gather.py table   (one subject) or ALL (every subject)'); todo = [f for f in files if os.path.relpath(f, CACHE) not in B]
+    files or sys.exit('No photographs here yet to measure against. Get them (once a machine): node studio.mjs py real/gather.py table   (one subject) or ALL (every subject)'); todo = [f for f in files if 'cast' not in B.get(os.path.relpath(f, CACHE), {})]
     if todo:
         with ProcessPoolExecutor(4) as ex: B.update(zip((os.path.relpath(f, CACHE) for f in todo), ex.map(numbers, todo, chunksize=8)))
         json.dump(B, open(p, 'w'))

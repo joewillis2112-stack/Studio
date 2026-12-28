@@ -18,7 +18,7 @@ def glass(film, got):
 
 def build(film):
     film.photo(samples=75, ev=.45, camera='slr', width=1536, iso=800, warm=-.10, black=.03, colour=.95)
-    film.sky('lythwood_room', '8k', strength=.8, turn=163, seen=.7, cap=4); film.window((-1.15, .50, TOP + .62), (0, 0, TOP), (.6, .85), power=60); film.lamp((.34, -1.25, TOP + 1.15), 5, (1, .80, .58), .07); film.agree((0, 0, TOP))
+    film.sky('lythwood_room', '8k', strength=.8, turn=163, seen=.7, cap=4); film.window((-1.15, .50, TOP + .62), (0, 0, TOP), (.6, .85), power=60, color=(.86, .93, 1)); film.lamp((.34, -1.25, TOP + 1.15), 5, (1, .80, .58), .07); film.agree((0, 0, TOP))
     top, feel = film.slab('wood_table_worn', (1.5, .95), at=(0, .16, TOP), thick=.03, tile=1.25, deep=.0004, step=.0015, shift=(.2, .1), bump=.18); film.weather([top], dust=.10, specks=.10, scuffs=.7, chips=0, soft=.35, dirt=(.45, .42, .38)); film.set_down(); got = []
     def put(id, x, y, turn, lift=0, only=None, **wear): o = film.model(id, (x, y, film.under(x, y) + lift), turn=turn, res='4k', only=only); bpy.context.view_layer.update(); q = [q for q in o.children_recursive if q.type == 'MESH']; got.extend(q); film.weather(q, seed=len(got), **wear)
     put('Camera_01', .0, .0, 22, dust=.22, specks=.5, scuffs=.35, chips=0, soft=.4, skip=('_lens',)); glass(film, got)

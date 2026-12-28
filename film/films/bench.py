@@ -49,7 +49,7 @@ def webbing(film, M, foot, lean=-.045, reach=.056):
 
 def build(film):
     film.photo(samples=90, ev=.35, camera='slr', width=1536, iso=800, black=.03, colour=.95, contrast=.95)
-    film.sky('small_workshop', '8k', strength=1.2, turn=-207, seen=.35, cap=4); film.window((1.32, .36, TOP + .70), (0, 0, TOP), (.5, .75), power=88); film.agree((0, 0, TOP))
+    film.sky('small_workshop', '8k', strength=1.2, turn=-207, seen=.35, cap=4); film.window((1.32, .36, TOP + .70), (0, 0, TOP), (.5, .75), power=88, color=(.86, .93, 1)); film.agree((0, 0, TOP))
     top, feel = film.slab('wood_planks_dirt', (1.7, .74), at=(.1, .06, TOP), thick=.045, deep=.0055); film.weather([top], dust=.22, specks=.5, scuffs=.25, chips=0, soft=.8); big = [feel]; got = {}
     def put(id, x, y, turn, **wear):
         o = film.model(id, (x, y, film.under(x, y)), turn=turn, res='4k'); bpy.context.view_layer.update(); got[id] = q = [q for q in o.children_recursive if q.type == 'MESH']; big.extend(q); film.weather(q, seed=len(got), **wear)

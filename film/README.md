@@ -16,7 +16,7 @@ def build(film):
 | Call | What |
 |---|---|
 | `sky(id, res, strength, turn, seen, tint)`, `sun(elevation, heading, strength, color, size)` | light |
-| `lamp(at, power, color, radius, flicker, skip=[], only=[])` | a small light; `skip` the things right beside it, or they bleach |
+| `lamp(at, power, color, radius, flicker, skip=[], only=[], dim=, globe=)` | a small light. `color` for any light: what it is (`'candle'` `'bulb'` `'led'` `'tube'` `'screen'` `'red'` `'green'` `'blue'`, outside `'sun'` `'low_sun'` `'overcast'` `'shade'` `'dusk'` `'moon'`), or kelvin, or (r, g, b) by hand. Leave `power` out and it has its real strength, which is what a realistic picture wants; `skip` the things right beside it, or they bleach |
 | `model(id, at, turn, tilt, scale, res, only, parent)`, `load(id, res, lod)` | a scanned model placed; its loose pieces for `scatter` |
 | `box`, `tube(points, radius)`, `mesh(name, verts, faces, material, smooth)`, `group(name, at, turn)` | your own shapes; `parent=` a group to move them together |
 | `material(id, metres, tint, dark, rough, bump)`, `paint(color, rough, metal, glow=(color, strength))` | surfaces |

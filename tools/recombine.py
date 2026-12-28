@@ -8,7 +8,7 @@ Seeds are sampled evenly per message, not per word, so one long message (a
 context summary, a pasted log) doesn't drown out the short ones. Each seed pairs
 fragments from two different messages.
 
-What to do with the seeds: docs/WORKFLOW.md, "Ideas".
+What to do with the seeds: library/lessons/working/1-loop/when-the-careful-way-runs-dry.md.
 
 Usage:
   python3 tools/recombine.py <transcript.jsonl | notes.txt> [--last 20] [--seeds 30] [--seed N]

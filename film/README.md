@@ -54,25 +54,4 @@ m = beast.Mule(film, path=[(8, 5), (4, 1)], walk=(0, 5.4), height=ground_height,
 
 **Is it still working?** `studio.mjs test film` draws a small frame, then proves the checks: boxes left floating and a room lit from the wrong side must fail, and the mended ones pass (`test_physics.py`).
 
-## Learned: craft
-
-- **A weak close-up lacks detail, not light.** Sixteen times the samples looked the same. It needs what is really there: creases, a wet line, fibres, pores, a reflection of the place. Wide shots forgive; close ones don't. [eye regret-1]
-- **What an animal is thinking is in its ears.** Keep them in frame, and look at the frames with raised ears and shut eyes: those are the ones that go wrong. [once]
-- **An event has its sound, its movement and its breath on the same frame.** [once]
-- **A place feels empty until something small in it moves by itself.** [once]
-- **A story in twelve seconds: arrive, notice, decide.** [once]
-- Look for things that hover, grass taller than the props, white-hot surfaces near a lamp, pale far ground. [seen camp, regret]
-
-## Learned: movement
-
-- **Check it with numbers, then pictures.** Stills hid a hoof slamming to a stop; the worst change of speed between frames showed it, next to the same number from a real walk. [measured: *Regret* against a real walk]
-- **A leg's reach forward is measured against the body, and the body is moving.** Mixing the two up is what makes a walk look like skating. [once]
-- **A free animal is a body, a walk and hair, each from somewhere else.** The walk is the hard part to invent and the easy part to measure. [once]
-
-## Learned: speed and tools
-
-- **10 samples plus the denoiser looks the same as 18** in a dusk scene, in 19 s instead of 30. [measured: one frame, both ways]
-- **Solid blades beat photographed cards:** `grass()` looks better and a frame takes about a fifth less time. [measured: one frame, both ways]
-- **Motion blur triples a frame's time** with thousands of scattered things. Off by default. [measured: the wagon camp]
-- **Scanned plant files hold a demo object,** a whole ball of grass. `load` drops it; if something looks like repeating balls, print the scattered names. [once]
-- **Blender's own fluid solver crashes** in the pip build. `fire.py` makes flames instead. [measured: 5.2.6 and 5.3.1]
+**What was learned making films** (craft, movement, speed): `node studio.mjs guide film`.

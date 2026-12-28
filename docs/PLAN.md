@@ -27,7 +27,7 @@ The studio is "done" when all six exist, finished and seen by the user.
 
 ## Now: pictures people take for photographs
 
-Four blind rounds so far (`real/README.md`, "The blind test"). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
+Four blind rounds so far (`node studio.mjs know blind rounds`). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
 
 Next, in the order I'd do it:
 
@@ -55,7 +55,7 @@ A new session opens this repo and gets one sentence, such as "make me ten second
 - Every session ends with something to watch, play or look at.
 - A tool gets built when a piece needs it, never because another product has it.
 - If two sessions in a row finish nothing, stop and tell the user.
-- Score each finished piece in `BENCH.md`, and beat the last of its kind on tokens, speed or looks.
+- Each finished piece leaves its cost, speed and weak points (`node studio.mjs learn piece`), and beats the last of its kind on tokens, speed or looks (`know` its name).
 
 ## Limits, said plainly
 

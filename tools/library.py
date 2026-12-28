@@ -15,12 +15,12 @@ import ast, datetime, hashlib, math, os, re, subprocess, sys
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 LESSONS, RECORDS, PIECES, WITHDRAWN = ('library/' + d for d in ('lessons', 'records', 'pieces', 'withdrawn'))
 KITS = ('film', 'real', 'world', 'pixel', 'voice', 'ui', 'tools')
-GUIDES = ('README.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'docs/PLAN.md')
+GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'docs/PLAN.md')
 # What is read without being asked for has to be short. In tokens (characters / 4).
-CEILING = {'CLAUDE.md': 750, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1500, 'real/README.md': 900, 'film/README.md': 1700, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
+CEILING = {'CLAUDE.md': 750, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1500, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
 at = lambda *p: os.path.join(ROOT, *p)
 read = lambda p: open(at(p), encoding='utf-8', errors='replace').read()
-today = lambda: datetime.date.today().isoformat()
+today = lambda: datetime.date.today().isoformat(); now = lambda: datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')
 
 
 # ---------------------------------------------------------------- the files
@@ -40,7 +40,7 @@ class Note:
     @property
     def name(self): return self.path[len(LESSONS) + 1:-3] if self.path.startswith(LESSONS + '/') else self.id
     @property
-    def claim(self): return self.get('claim') or self.get('about') or self.id.replace('-', ' ')
+    def claim(self): return self.get('claim') or self.get('about') or re.sub(r'\s+', ' ', self.body[:110]) or self.id
 
 
 def notes(folder):
@@ -66,14 +66,14 @@ lessons = once(lambda: notes(LESSONS)); records = once(lambda: notes(RECORDS)); 
 # Worked out from what it stands on, never from what its author says about it. Repeating a claim adds nothing: instances of one model tend to be wrong together.
 
 def known(n):
-    """[(kind, detail)]: eye VERDICT (they saw the fault) | held VERDICT (shown again, it was gone) | user RECORD | test FILE | measured WHAT | source WHERE | noticed PIECES by SESSIONS"""
+    """[(kind, detail)]: eye VERDICT (they saw the fault) | held VERDICT (they saw it work, or the fault was gone when shown again) | user RECORD | test FILE | measured WHAT | source WHERE | noticed PIECES by SESSIONS"""
     return [(v.split(' ', 1) + [''])[:2] for v in n.meta.get('known', [])]
 
 
 def standing(n):
     K = known(n); kinds = {k for k, _ in K}
-    if 'eye' in kinds: return 'the user saw it, ' + ('the cure held' if kinds & {'held', 'test', 'measured'} else 'the cure is not proven yet')  # the fault is theirs; what to do about it was some instance's idea
-    for k, say in (('user', 'the user said so'), ('test', 'tested'), ('measured', 'measured'), ('source', 'documented')):
+    if 'eye' in kinds: return 'the user saw the fault, ' + ('the cure held' if kinds & {'held', 'test', 'measured'} else 'the cure is not proven yet')  # the fault is theirs; what to do about it was some instance's idea
+    for k, say in (('held', 'the user saw it work'), ('user', 'the user said so'), ('test', 'tested'), ('measured', 'measured'), ('source', 'documented')):
         if k in kinds: return say
     where, who = set(), set()
     for k, d in K:
@@ -105,7 +105,8 @@ def code():
                     except SyntaxError: continue
                     def take(body, pre):
                         for c in body:
-                            if isinstance(c, ast.ClassDef): take(c.body, 'film.' if c.name == 'Film' else c.name.lower() + '.')
+                            if isinstance(c, ast.ClassDef):
+                                init = next((f for f in c.body if isinstance(f, ast.FunctionDef) and f.name == '__init__'), None); out[f[:-3] + '.' + c.name] = dict(at=f'{p}:{c.lineno}', sig=', '.join(x.arg for x in init.args.args[1:]) if init else '', doc=re.sub(r'\s+', ' ', ast.get_docstring(c) or ast.get_docstring(init or c) or ''), args=None, print=''); take(c.body, 'film.' if c.name == 'Film' else c.name.lower() + '.')
                             elif isinstance(c, ast.FunctionDef) and not c.name.startswith('__'):
                                 doc = ast.get_docstring(c) or ''; a = c.args; bare = [s for s in c.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))]
                                 names = [x.arg for x in a.posonlyargs + a.args + a.kwonlyargs if x.arg != 'self']; dv = [None] * (len(a.args) - len(a.defaults)) + a.defaults; dflt = {x.arg: v for x, v in zip(a.args, dv) if v is not None}; dflt.update({x.arg: v for x, v in zip(a.kwonlyargs, a.kw_defaults) if v is not None})
@@ -127,7 +128,7 @@ def lookup(name):
     """A tool by its full name, or by its last part when only one has it."""
     C = code(); name = name.rstrip('()')
     if name in C: return [name]
-    return [q for q in C if q.split('.')[-1] == name.split('.')[-1] and ('.' not in name or q.endswith(name))]
+    return [q for q in C if q.split('.')[-1] == name.split('.')[-1] and ('.' not in name or q.endswith(name))] or [q for q in C if q.lower().split('.')[-1] == name.lower()]
 
 
 def stale(n):
@@ -167,7 +168,7 @@ def uses():
 
 # ---------------------------------------------------------------- finding
 
-STOP = set('a an the and or of to in on at is it its be was were are as for with by from that this these those not no but so if then than one two what when which who how you your we our us i my me they them their he she do does did done has have had can cannot could will would should may into out up down over under just only very more most much any some all each every there here like look looks looking looked thing things make making makes made anything something absolutely really kinda genuinely actually bit little get gets got want wants need needs use using'.split())
+STOP = set('a an the and or of to in on at is it its be was were are as for with by from that this these those not no but so if then than one two what when which who how you your we our us i my me they them their he she do does did done has have had can cannot could will would should may into out up down over under just only very more most much any some all each every there here like look looks looking looked thing things make making makes made anything something absolutely really kinda genuinely actually bit little get gets got want wants need needs use using user said about because while also please tell'.split())
 
 
 def stem(w):
@@ -186,22 +187,22 @@ def shelf():
     """Everything that can be found: (sort, name, title, place, words people use, text)."""
     out = [('lesson', n.name, n.claim, n.path, ' '.join(n.meta.get('asks', [])) + ' ' + n.name.replace('/', ' ').replace('-', ' '), n.body + ' ' + n.get('when')) for n in lessons()]
     out += [('record', n.id, n.claim, n.path, n.get('piece') + ' ' + ' '.join(n.meta.get('asks', [])), n.body) for n in records()]
-    out += [('piece', n.id, n.claim, n.path, '', n.body + ' ' + ' '.join(v for k in ('weak', 'raised', 'files') for v in n.meta.get(k, []))) for n in pieces()]
+    out += [('piece', n.id, n.claim, n.path, n.id + ' cost speed size how long', n.body + ' ' + ' '.join(v for k in ('weak', 'raised', 'files') for v in n.meta.get(k, []))) for n in pieces()]
     out += [('withdrawn', n.id, 'WITHDRAWN: ' + n.claim, n.path, '', n.body) for n in withdrawn()]
-    out += [('tool', q, f"{q}({c['sig']})", c['at'], q.split('.')[-1].replace('_', ' '), c['doc']) for q, c in code().items()]
+    out += [('tool', q, f"{q}({c['sig']})", c['at'], q.split('.')[-1].replace('_', ' '), c['doc']) for q, c in code().items() if not q.split('.')[-1].startswith('_') and '/test_' not in c['at']]
     for g in GUIDES:
         if not os.path.exists(at(g)): continue
         head, fence = '', False
         for i, l in enumerate(read(g).split('\n'), 1):
             if l.startswith('```'): fence = not fence; continue
             if l.startswith('#') and not fence: head = l.lstrip('# ').strip()
-            elif len(l) > 40 and not re.match(r'\|[\s|:-]+$', l): out.append(('guide', f'{g}:{i}', head, f'{g}:{i}', '', l.strip()))
+            elif len(l) > 40 and 'studio.mjs know' not in l and not re.match(r'\|[\s|:-]+$', l): out.append(('guide', f'{g}:{i}', head, f'{g}:{i}', '', l.strip()))
     out += [('file', p, p, p, re.sub(r'[/._-]', ' ', p), about) for p, about in files().items()]
     if os.path.exists(at('studio.mjs')): out += [('command', l.strip().split('  ')[0], l.strip(), 'studio.mjs', '', l) for l in re.findall(r'^  \w.*$', read('studio.mjs').split('HELP = `')[-1].split('`;')[0], re.M)]
-    return [(e, words(e[2]), words(e[4]), words(e[5])) for e in out]
+    return [(e, words(e[2].split('(')[0].split('.')[-1] + ' ' + e[2].partition('(')[2] if e[0] == 'tool' else e[2]), words(e[4]), words(e[5])) for e in out]  # a tool is found by its own name, not by the family it belongs to
 
 
-WEIGHT = dict(lesson=1.35, record=.9, tool=1, guide=.7, piece=.6, file=.7, command=.9, withdrawn=.7)
+WEIGHT = dict(lesson=1.35, record=.9, tool=1, guide=.7, piece=.8, file=.7, command=.9, withdrawn=.7)
 
 
 def find(q, top=5):
@@ -215,13 +216,14 @@ def find(q, top=5):
         for w in Q:
             tf = sum(f * x[k + 1].count(w) / (.45 + .55 * len(x[k + 1]) / mean[k]) if len(x[k + 1]) else 0 for k, f in enumerate((2.6, 2.2, 1)))
             if tf: s += math.log(1 + (N - df[w] + .5) / (df[w] + .5)) * tf * 2.2 / (tf + 1.2); hit += 1
-        if s: out.append((s * WEIGHT[x[0][0]] * (.55 + .45 * hit / len(Q)), x[0]))
+        if s: out.append((s * WEIGHT[x[0][0]] * (.7 if x[0][0] == 'tool' and not x[0][5] else 1) * (.55 + .45 * hit / len(Q)), x[0]))
+    own = {e[1]: s for s, e in out if e[0] == 'lesson'}; out = [(s * (1.7 if e[0] in ('piece', 'record') and e[1] in q.lower().split() else 1), e) for s, e in out]
     out.sort(key=lambda r: -r[0]); best, seen = [], set()
     for s, e in out[:top * 3]:
-        if e[0] == 'record':  # the lessons that stand on it answer the question; the record says why
-            for n in lessons():
-                if any(k == 'eye' and d == e[1] for k, d in known(n)) and n.name not in seen: seen.add(n.name); best.append((s, next(y[0] for y in S if y[0][:2] == ('lesson', n.name))))
-        if e[1] not in seen: seen.add(e[1]); best.append((s * (.6 if e[0] == 'record' else 1), e))
+        if e[0] == 'record':  # what came of it answers the question; the record itself says why
+            on = sorted((n.name for n in lessons() if any(k in ('eye', 'held', 'user') and d == e[1] for k, d in known(n)) and n.name not in seen), key=lambda n: -own.get(n, 0))[:2]
+            for n in on: seen.add(n); best.append((s, next(y[0] for y in S if y[0][:2] == ('lesson', n))))
+        if e[1] not in seen: seen.add(e[1]); best.append((s * .99, e))
     best.sort(key=lambda r: -r[0]); return best[:top]
 
 
@@ -351,7 +353,7 @@ def check(full_check=True):
         if m: say(n.path, f'speaks as one instance ("{m[0]}"). A lesson belongs to all of them')
         rel = {v.split('/')[-1] for k in ('narrows', 'beside', 'disputes') for v in n.many(k)}
         for s, o in alike(n.claim, n.body, skip={n.id}):
-            if s > .62 and n.id < o.id and o.id not in rel and n.id not in {v.split('/')[-1] for k in ('narrows', 'beside', 'disputes') for v in o.many(k)}: say(n.path, f'says nearly what {o.name} says: keep one, or say how they differ (narrows, beside, disputes)')
+            if s > .62 and (o.get('since'), o.id) < (n.get('since'), n.id) and o.id not in rel and n.id not in {v.split('/')[-1] for k in ('narrows', 'beside', 'disputes') for v in o.many(k)}: say(n.path, f'says nearly what {o.name} says: keep one, or say how they differ (narrows, beside, disputes)')
         for problem in untrue(txt, n.path): say(n.path, problem)
     for r in records():
         if not r.get('kind') or not r.get('date'): say(r.path, 'needs a kind and a date')
@@ -393,7 +395,7 @@ def untrue(text, where):
             if not c: out.append(f'film.{fn}() does not exist')
             elif c['args']: out += [f'film.{fn}() has no "{k}"' for k in re.findall(r'(\w+)=', re.sub(r'\([^()]*\)|\{[^{}]*\}', '', args)) if k not in c['args']]
         m = re.match(r'(?:node )?studio\.mjs (\w+)', span)
-        if m and not re.search(rf"cmd === '{m[1]}'|^  {m[1]}\b", help_, re.M): out.append(f'studio.mjs has no "{m[1]}"')
+        if m and f"'{m[1]}'" not in help_: out.append(f'studio.mjs has no "{m[1]}"')
     return out
 
 
@@ -402,7 +404,7 @@ def untrue(text, where):
 HOW = '''learn verdict NAME --piece PIECE --by YOU            the user's own words ("> " before each quote), then what it turned out to be. On stdin
 learn record NAME --kind trial|session|reading|permission --by YOU     anything else that happened. On stdin. Records are never edited, only added to
 learn lesson SUBJECT/NAME --claim "One line, as an instruction" --known "eye VERDICT" --by YOU     the point, on stdin (or --text)
-      "eye" is a fault they saw. Add "held VERDICT" once it has been shown to them again and was gone
+      "eye" is a fault they saw. "held VERDICT" is something they saw work; add it to an "eye" once it was shown again and the fault was gone
       --known also: "user RECORD" (they said so), "test FILE", "measured WHAT AGAINST WHAT", "source WHERE", "noticed PIECE by YOU"; give it more than once if you can
       --uses film.sky,film.window   tools it leans on: if they change, it is questioned      --asks "words people would use"      --when "only if ..."
       --replaces NAME | --narrows NAME | --beside NAME | --disputes NAME   needed when something close is already there
@@ -427,7 +429,7 @@ def learn(a):
         body = text(); kind = 'verdict' if what == 'verdict' else o('kind')
         if not body or not kind: sys.exit('a record needs a kind and its text')
         if kind == 'verdict' and '> "' not in body: sys.exit('a verdict starts with the user\'s own words, each quote on a line of its own: > "..."')
-        put(f'{RECORDS}/{o("date") or today()}-{name}.md' if kind in ('session', 'trial', 'raw') else f'{RECORDS}/{name}.md', [('kind', kind), ('date', o('date') or today()), ('by', by), ('piece', o('piece')), ('about', o('about')), ('asks', o('asks'))], body)
+        put(f'{RECORDS}/{(o("date") or today())[:10]}-{name}.md' if kind in ('session', 'trial', 'raw') else f'{RECORDS}/{name}.md', [('kind', kind), ('date', o('date') or now()), ('by', by), ('piece', o('piece')), ('about', o('about')), ('asks', o('asks'))], body)
     elif what == 'lesson':
         body = text(); claim = o('claim'); rel = {k: o(k) for k in ('replaces', 'narrows', 'beside', 'disputes') if o(k)}; short = {v.strip().split('/')[-1] for x in rel.values() for v in x.split(',')}
         if not claim or not opt.get('known'): sys.exit('a lesson needs --claim and --known\n\n' + HOW)
@@ -490,7 +492,9 @@ def main(a):
     a = a[1:] if a[0] == 'know' else a; q = ' '.join(a)
     if len(a) == 1 or re.fullmatch(r'[\w./-]+\(?\)?', q):
         e = entity(q)
-        if e: return print(e)
+        if e:
+            print(e); more = [] if '.' in q or not lookup(q) else [line(x) for _, x in find(q) if x[0] != 'tool' and x[1] not in e][:3]
+            return print('See also:\n  ' + '\n  '.join(more)) if more else None
         if q in subjects(): return print(map_(q))
     hit = find(q)
     if not hit: return print('Nothing about that yet. If you find out, leave it here: node studio.mjs learn')

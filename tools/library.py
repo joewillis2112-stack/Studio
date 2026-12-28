@@ -474,11 +474,11 @@ def mentions(id):
 
 def start(name):
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,20}', name): sys.exit('pick a short name for yourself in small letters, one that nobody else at work has, like "camera"')
-    git('config', 'core.hooksPath', 'tools/hooks'); git('fetch', '-q', 'origin'); clean = not git('status', '--porcelain', '-uno').strip()
+    git('config', 'core.hooksPath', 'tools/hooks'); git('fetch', '-q', 'origin'); git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); clean = not git('status', '--porcelain', '-uno').strip()
     if clean: git('merge', '-q', '--ff-only', '@{u}')
     open(at(git('rev-parse', '--git-path', 'studio-name').strip() or '.git/studio-name'), 'w').write(name); _memo.clear(); behind = git('rev-list', '--count', 'HEAD..origin/main').strip()
     print(f'You are "{name}"' + (f'. The shared branch has {behind} changes that are not here: git merge origin/main' if behind not in ('', '0') else ', up to date'))
-    new = git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n'); print('Pushed lately (somebody may still be on it):\n  ' + '\n  '.join(clip(l, 110) for l in new[:5]) if new[0] else 'Nothing pushed in the last three days.')
+    new = git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n'); print('Pushed lately (somebody may still be on it):\n  ' + '\n  '.join(clip(l, 110) for l in new[:5]) if new[0] else 'Nothing pushed in the last three days.' if git('rev-parse', '-q', '--verify', 'origin/main') else 'The shared branch could not be reached: what others pushed is unknown.')
     if os.path.exists(at('docs/PLAN.md')): print('Next: ' + ' / '.join(clip(re.sub(r'\*\*', '', m), 200) for m in re.findall(r'^1\. (.*)$', read('docs/PLAN.md'), re.M)[:1]) + ' (docs/PLAN.md)')
     for r in sorted((r for r in records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-2:]: print(f'{r.get("date")} {r.get("by")}: {clip(r.body, 280)}')
     bad = check(); print('The memory is sound.' if not bad else f'The memory has {len(bad)} faults: node studio.mjs know --check')

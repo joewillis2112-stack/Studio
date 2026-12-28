@@ -84,6 +84,11 @@ Beside 60 ordinary snapshots, three of our four pictures had harder edges than n
 
 Lights typed by hand had been wrong both ways: "warm" bulbs at 4,500 K where a real one is 2,700, and one ten times stronger than any sold. `film/test_light.py` holds the kit to the red bulb: 1.01 times as red as green in the sun, 1.15 by day, 21 in the dark.
 
+### range-1 · 2026-12-28 · on being asked whether the evening kitchen's light looked right
+> "The light in the cake picture is good if that home uses yellow dimmed light or its sunlight. That is the point. Realistic. I dont care if its yellow or looks good or bad, that will change depending upon the prompting. I care that you can realistically create "a cake within a home with sunshine and yellow dim lights and medium quality" and also "a cake within a home with near studio lighting and quality" hell i care that you can make "an absolutely grotesque cake with terrible lighting and nintendo ds camera level quality". This is not about preference, this is about range"
+
+I had been tuning every picture towards one look, an ordinary phone snapshot, and asking if they liked it. `film/films/cakes.py` is their three sentences, from one set.
+
 ## Films
 
 ### regret-1 · 2026-12-24 · the mule's eye
@@ -151,7 +156,8 @@ Seven pieces had their weak points written down before the user looked. They the
 | Bench, second | alike sawdust, new screws | light, shadows, surfaces, the tape again | 0 of 4 |
 | Bench, third | stripy curls, even paint | two lights disagree | 0 of 1 |
 | Found | the strap's clean curve, the cup's ring | tiny letters closing up | 0 of 1 |
-| Four, evening kitchen | pinker than nine snapshots in ten | | |
+| Four, evening kitchen | pinker than nine snapshots in ten | nothing about the picture: I was asking the wrong question (range-1) | 0 of 1 |
+| Cakes, three takes | sun: the bowl's icing looks painted. studio: plain, one jug for company. ds: the eyes are funnier than they are foul | | |
 
 ## Lessons that turned out wrong
 

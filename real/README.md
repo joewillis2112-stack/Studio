@@ -1,6 +1,6 @@
 # Real
 
-How to make a picture people take for a photograph. **What is true now is here; how we found out is in [docs/VERDICTS.md](../docs/VERDICTS.md)** (`node studio.mjs know three-1`). Copy `film/films/four.py`, the newest; `three.py`, `bench.py` and `breakfast.py` are older and break some of these rules.
+How to make a picture that looks photographed, by whatever camera, in whatever light, of whatever was asked for. **What is true now is here; how we found out is in [docs/VERDICTS.md](../docs/VERDICTS.md)** (`node studio.mjs know three-1`). Copy `film/films/four.py`, the newest; `three.py`, `bench.py` and `breakfast.py` are older and break some of these rules.
 
 ```
 python film/views.py HDRI_ID                         a photographed room, turned six ways: choose by side light and a background you can read
@@ -15,13 +15,25 @@ python real/lineup.py look | make | answer               the blind test
 ```
 (`python` here means `node studio.mjs py`.) Not sure where to look first? Lighting, then shadows, then surfaces. [eye bench-5]
 
+## The words set the dials
+
+Realistic is not a look. Read the request for three separate things and put each where it says, however good or bad that is. What it doesn't say, choose from who took it and why. Never steer towards the look of the last picture, and don't ask if they like it: check it's what the words said. [eye range-1]
+
+| Dial | From | To |
+|---|---|---|
+| **Light:** what's switched on | three `film.softbox()` flashes, or `film.sun()` through a window wall | one tube, `dim=.12`, and somebody standing in it |
+| **Camera:** `film.photo(camera=)` | `studio`, then `phone`, `compact`, `old` | `ds`: 640 x 480, noise, a shaking hand |
+| **The thing itself** | clean, a few crumbs, set down with care | sunk, mouldy, running (`rot()`, `fuzz()`, `ooze()`) |
+
+`film/films/cakes.py` is one set at three settings: `film/render.py film/films/cakes.py --take sun | studio | ds --still 1`. Two lights in one request must both be seen: a dim lamp only shows where the sun doesn't reach, so give it some shade. [once]
+
 ## The rules: before placing anything
 
 - **Who took this, why, and what was already there?** Answer first. Then leave in something that clashes, something white, and four or five things cut off by the frame or lying on each other. Clear table round every object looks laid out, however ordinary the objects. [eye three-2]
 - **Go close.** The subject fills a quarter of the width or more, off centre, a degree or two off level. [seen found, four]
 - **Things everybody owns are judged hardest.** Show the side a child would draw. [eye bench-1]
 - **Lettering is read first,** and anything odd counts against you even when it's true. Turn it away, or make it the right way up and big enough to read, or too soft to try (`about()` in `found.py` turns a card that landed upside down). Never the clearest thing in the picture. [eye three-1]
-- **Keep the quality.** The answer to "too good" is never a worse camera. [eye bench-5]
+- **Quality is what was asked for.** When nobody asked for a bad camera, a worse one is never the answer to "too good". [eye bench-5]
 
 ## The rules: light
 
@@ -50,7 +62,7 @@ python real/lineup.py look | make | answer               the blind test
 
 ## The rules: the camera
 
-- **One picture, one camera.** `film.photo(samples=18, camera='phone')`, then leave `lens` and `fstop` out of `film.camera()`: lens, blur, grain and sharpening come as a set, and mixing two is seen by anyone. `compact` and `old` work the same way. [eye four-1]
+- **One picture, one camera.** `film.photo(samples=18, camera='phone')`, then leave `lens` and `fstop` out of `film.camera()`: lens, blur, grain and sharpening come as a set, and mixing two is seen by anyone. `studio`, `compact`, `old` and `ds` work the same way. [eye four-1]
 - **Render 4000 wide,** or tiny things close up when somebody zooms. 18 samples is enough at that size: about 11 minutes. Keep the picture at full size too; `width=` is only for the size it's shown at. [eye found-1]
 - **Then let it be as soft as the camera is.** A real phone loses detail when you zoom. Crisper than most snapshots is a warning, never a goal: don't add `sharpen=`. [eye four-4]
 - **Grain comes last, at the size it's seen.** Give `width=` and it's added after shrinking. [eye bench-4]

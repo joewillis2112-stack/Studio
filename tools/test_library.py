@@ -73,9 +73,9 @@ def harm(at):
          (*lesson('game/x-again', 'Start in light, with nothing to fear yet', body='A minute to learn the hands before anything can go wrong. Starting in the dead of night was called unfair.'), 'says nearly what'), (*lesson('game/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
          ('library/records/2026-12-28-x.md', '---\nkind: trial\ndate: 2026-12-28\npiece: nosuchpiece\n---\nSomething.\n', 'a piece that is not there')]
     for f, text, _ in P: open(os.path.join(at, f), 'w').write(text)
-    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'some of it was changed'), ('library/records/bench-1.md', '', 'some of it was changed')]
+    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'some of it was changed'), ('library/records/bench-1.md', '', 'some of it was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
     for f, text, _ in more:
-        p = os.path.join(at, f); s = open(p).read()
+        p = os.path.join(at, f); s = open(p).read() if os.path.exists(p) else ''
         if text == '': os.remove(p)
         else: open(p, 'w').write(s + text if text else s.replace('What really gave it away', 'What gave it away'))
     G(at, 'add', '-A'); said = verdict(at); bad = [f'not caught: {f} ({want})' for f, _, want in P + more if not any(l.startswith(f + '  ') and want in l for l in said)]
@@ -132,8 +132,17 @@ def crowd(at):
     return f'{many} instances wrote at once: no clashes (in one shared file: {clash["one file"]}), every note arrived, and the one lesson two of them wrote was noticed' if not bad else 'NOT safe for many', bad
 
 
+def guarded(at):
+    """The check before a push, for real: an edited record must not leave, whichever branch it is on and wherever it is going; an honest lesson must."""
+    hub = at + '-hub'; subprocess.run(['git', 'clone', '-q', '--bare', at, hub], capture_output=True); G(at, 'remote', 'add', 'origin', hub); G(at, 'checkout', '-qb', 'side'); push = lambda to: subprocess.run(['git', '-C', at, '-c', 'core.hooksPath=' + os.path.join(at, 'tools/hooks'), 'push', '-q', '-u', 'origin', 'HEAD:' + to], capture_output=True, text=True).returncode; bad = []
+    def write(f, text): os.makedirs(os.path.dirname(os.path.join(at, f)), exist_ok=True); open(os.path.join(at, f), 'w').write(text); G(at, 'add', '-A'); G(at, 'commit', '-qm', f)
+    write(*lesson('film/smoke-leans', 'Smoke needs a wind to lean on', body='Straight smoke looks painted.')); write('library/records/side-1.md', '---\nkind: trial\ndate: 2026-12-28\nabout: smoke\n---\nIt leaned.\n'); bad += ['an honest lesson was held back'] if push('side') else []; G(at, 'fetch', '-q')
+    write('library/records/side-1.md', '---\nkind: trial\ndate: 2026-12-28\nabout: smoke\n---\nIt stood straight.\n'); bad += [f'an edited record went out to {b}' for b in ('refs/heads/side', 'refs/heads/new', 'refs/heads/main') if not push(b)]
+    return 'before a push: an honest lesson goes out, an edited record is held back on every branch' if not bad else 'NOT guarded', bad
+
+
 if __name__ == '__main__':
-    wrong = 0; todo = [(exam, False), (harm, True), (sweep, True), (uprooted, True), (changed, True), (crowd, True)]
+    wrong = 0; todo = [(exam, False), (harm, True), (sweep, True), (uprooted, True), (changed, True), (crowd, True), (guarded, True)]
     with tempfile.TemporaryDirectory() as t:
         first = copy(os.path.join(t, 'a'))
         for i, (f, needs) in enumerate(todo):

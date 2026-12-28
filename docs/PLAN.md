@@ -38,6 +38,10 @@ Next, in the order I'd do it:
 4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).
 5. **A face that can speak.** The hardest thing there is to do this way. `voice.mouth()` is ready for it. Start with someone at a distance, or turned away, or in a film where a stylised face is right, and be honest about how it looks.
 
+## The library
+
+Built 2026-12-28 for any number of instances (`library/README.md`). What it still needs is somebody who didn't build it: a fresh instance, one sentence of real work, and a look at what it asked, what it found and what it left behind. A question `know` couldn't answer goes into `tools/test_library.py` the same day.
+
 ## Piece 6: is it really Claude's studio?
 
 A new session opens this repo and gets one sentence, such as "make me ten seconds of a lighthouse in a storm" or "make a small game about a night train". No help from the user or from an earlier session. Whatever it stumbles on is a fault in the studio: fix it here. The best moment is the first session that starts in this repo.

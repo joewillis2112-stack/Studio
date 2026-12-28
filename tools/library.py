@@ -370,6 +370,8 @@ def check():
             for f in files:
                 p = os.path.relpath(os.path.join(d, f), ROOT); m = PRIVATE.search(read(p)) if f.endswith('.md') else None
                 if m: say(p, 'holds something private: an address or a key')
+    for old, new in (('VERDICTS', '`learn verdict`'), ('KNOWLEDGE', '`learn lesson`'), ('WORKFLOW', '`learn lesson`'), ('LOG', '`learn record NAME --kind session`'), ('BENCH', '`learn piece`')):
+        if os.path.exists(at(f'docs/{old}.md')): say(f'docs/{old}.md', f'was replaced by library/ on 2026-12-28. Move what is new in it with {new}, then delete it')
     # What happened is never rewritten, and what is known is changed a piece at a time. Rewriting a memory wholesale is how it goes bad.
     for b in bases():
         gone = 0
@@ -502,4 +504,6 @@ def main(a):
     first = hit[0][1]; n = next((x for x in lessons() if first[0] == 'lesson' and x.name == first[1]), None); print(full(n, short=True) if n else line(first)); print('\n'.join(line(e) for _, e in hit[1:]))
 
 
-if __name__ == '__main__': main(sys.argv[1:])
+if __name__ == '__main__':
+    try: main(sys.argv[1:]); sys.stdout.flush()
+    except BrokenPipeError: os._exit(0)  # somebody only wanted the first lines

@@ -96,6 +96,11 @@ I had been tuning every picture towards one look, an ordinary phone snapshot, an
 
 I had written the eyes down as that picture's weakness ("funnier than they are foul"). What led to them, from the notes made at the time: at 640 pixels the cake was mush and needed big plain shapes; and I pictured who made it, a homemade character cake gone wrong. Nothing was looked up for it. The words "grotesque", "terrible lighting" and "Nintendo DS" already held a person, a place and a joke.
 
+### cakes-2 · 2026-12-28 · could the rotten cake be believed?
+> "Well absolutely the eyes on the gross cake will make someone think "oh this is fake" but anything 2ds quality these days people immediately assume is fake. But to be perfectly honest if i asked you to make the lighting more believable, even with the eyes, some people might genuinely believe that is real with the right context"
+
+Tried straight away: `--take upload` is the same cake, eyes and camera under one ordinary ceiling bulb, with a person's shadow and cupboards above. Not yet judged by the user.
+
 ## Films
 
 ### regret-1 · 2026-12-24 · the mule's eye
@@ -166,6 +171,7 @@ Seven pieces had their weak points written down before the user looked. They the
 | Four, evening kitchen | pinker than nine snapshots in ten | nothing about the picture: I was asking the wrong question (range-1) | 0 of 1 |
 | Cakes, three takes | sun: the bowl's icing looks painted. studio: plain, one jug for company. ds: the eyes are funnier than they are foul | no faults; the eyes, called a weakness here, were the best of it | 0 of 0 |
 | Cakes, phone | the frosting left in the bowl and on the spoon is the least real thing in it | | |
+| Cakes, upload | the slime is one even green, and the mould is too tidy | | |
 
 ## Lessons that turned out wrong
 

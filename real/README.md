@@ -21,11 +21,11 @@ Realistic is not a look. Read the request for three separate things and put each
 
 | Dial | From | To |
 |---|---|---|
-| **Light:** what's switched on | three `film.softbox()` flashes, or `film.sun()` through a window wall | one tube, `dim=.12`, and somebody standing in it |
+| **Light:** what's switched on | three `film.softbox()` flashes, or `film.sun()` through a window wall | one tube, `dim=.12`, and somebody standing in it (`somebody()` casts a real person's shadow) |
 | **Camera:** `film.photo(camera=)` | `studio`, then `phone`, `compact`, `old` | `ds`: 640 x 480, noise, a shaking hand |
 | **The thing itself** | clean, a few crumbs, set down with care | sunk, mouldy, running (`rot()`, `fuzz()`, `ooze()`) |
 
-`film/films/cakes.py` is one set at four settings: `film/render.py film/films/cakes.py --take sun | studio | ds | phone --still 1`. Two lights in one request must both be seen: a dim lamp only shows where the sun doesn't reach, so give it some shade. [once]
+`film/films/cakes.py` is one set at five settings: `film/render.py film/films/cakes.py --take sun | studio | phone | ds | upload --still 1`. Two lights in one request must both be seen: a dim lamp only shows where the sun doesn't reach, so give it some shade. [once]
 
 ## The rules: before placing anything
 

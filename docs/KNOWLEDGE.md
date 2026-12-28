@@ -12,6 +12,7 @@ For pictures, films, games and screens alike.
 - **A full request brings its own person; a thin one needs you to.** "Grotesque", "terrible lighting" and "Nintendo DS" already hold a place and a joke. "A normal phone photo" doesn't, so write the missing half first: who, why, what just happened, taken with what. [eye cakes-1]
 - **Size it to the request.** In a loud one it can be the whole picture. In an ordinary one it's a finger mark in the icing, there for whoever looks. [once]
 - **The odd thing you're about to apologise for may be the best thing in it.** Say it's odd, and leave it in. [eye cakes-1]
+- **Odd isn't what makes a thing look fake; wrong light is.** People do put eyes on cakes. Keep the joke, and light it like a Tuesday. [eye cakes-2]
 
 ## Sound, when you can't hear
 

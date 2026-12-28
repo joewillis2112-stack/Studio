@@ -1,6 +1,6 @@
 """Turns a render's raw light into what a camera would have written: develop(light, ...) -> 8-bit picture. Order matters, and is the order in a camera:
 lens (soft, a little glare, colours a hair apart at the edges, darker corners) -> sensor (photon grain, clipping) -> the camera's own cooking (colour noise smeared away, sharpening, tone curve) -> JPEG.
-light: height x width x 3, linear, from an EXR. width: the size it will be SEEN at; always give it, so the grain survives. meter: 1 and the camera finds its own exposure and iso, as phones do; ev is then only a correction. ev: stops brighter. iso: grain (100 clean, 800 a dim room, 3200 a phone at night). room: how bright the light can get before it clips, where .18 is middle grey (2.2 is about 3.6 stops over; white china should land near 200, not 245). balance: how much of the light's own colour the camera takes out (0 none, 1 all; a phone about .9). speckle: false colour in the grain (0 for a good camera in good light, about .7 for a phone). Every number is per 1000 pixels of width, so sizes match."""
+light: height x width x 3, linear, from an EXR. width: the size it will be SEEN at; always give it, so the grain survives. meter: 1 and the camera finds its own exposure and iso, as phones do; ev is then only a correction. ev: stops brighter. iso: grain (100 clean, 800 a dim room, 3200 a phone at night). room: how bright the light can get before it clips, where .18 is middle grey (2.2 is about 3.6 stops over; white china should land near 200, not 245). balance: how much of the light's own colour the camera takes out (0 none, 1 all; a phone about .9). card: kelvin; the photographer set the colour from a grey card under that light. wells: how much light a pixel holds (24000 a phone, 80000 a big sensor, 11000 a toy). slow: the least light it can work with, f-number squared over the longest exposure. shake: a hand's movement. speckle: false colour in the grain (0 for a good camera in good light, about .7 for a phone). Every number is per 1000 pixels of width, so sizes match."""
 import io
 import numpy as np
 from scipy.ndimage import gaussian_filter, zoom
@@ -20,23 +20,26 @@ def _spread(a, k):  # scales one colour about the middle by a hair
 
 # Cameras people really own. Pass camera='phone' and so on; anything given by hand wins.
 CAMERAS = dict(
+    studio=dict(card=5600, meter=1, iso=64, wells=80000, soft=.16, sharpen=.35, halo=.7, glare=.012, fringe=.05, corners=.05, black=.004, room=3.2, contrast=1.04, jpeg=97),                  # the best there is, on a stand, its colour set from a grey card under the flashes
+    ds=dict(soft=2.0, sharpen=1.5, halo=1.7, smear=.5, speckle=.8, balance=.55, meter=1, wells=11000, slow=60, shake=3.5, room=.75, contrast=1.12, colour=.80, fringe=2.2, corners=.8, glare=.10, black=.05, jpeg=52, width=640),      # a Nintendo DSi: 640 x 480, a pinhead of a sensor, no flash
     slr=dict(),                                                                                                       # a good camera in careful hands: the look that gave round two away
     phone=dict(soft=.75, sharpen=1.0, halo=1.2, smear=.55, speckle=.7, balance=.9, meter=1, room=1.35, contrast=1.08, colour=1.08, corners=.25, black=.02, jpeg=84),        # small sensor: noise, then software that wipes it into smears and sharpens the edges back
-    compact=dict(soft=.7, sharpen=1.15, halo=1.3, smear=.25, speckle=.7, balance=.75, meter=1, room=1.15, contrast=1.15, colour=1.05, fringe=.8, corners=.55, black=.015, jpeg=86),      # a pocket camera: clips early, coloured edges
+    compact=dict(soft=.7, sharpen=.8, halo=1.2, smear=.25, speckle=.7, balance=.75, meter=1, room=1.15, contrast=1.15, colour=1.05, fringe=.8, corners=.55, black=.015, jpeg=86),      # a pocket camera: clips early, coloured edges
     old=dict(soft=.85, sharpen=.9, halo=1.2, smear=.1, speckle=.7, balance=.65, meter=1, room=1.05, contrast=1.1, colour=.95, fringe=1.0, corners=.6, black=.03, jpeg=78))
 
 
 def camera(kind, light, **own): return develop(light, **{**CAMERAS[kind], **own})
 
 
-def develop(light, width=0, halo=.9, smear=0.0, ev=0.0, iso=0, warm=0.0, soft=.45, glare=.035, fringe=.35, corners=.35, black=.012, contrast=1.0, colour=1.0, sharpen=.55, room=2.2, seed=0, jpeg=90, speckle=0.0, balance=0.0, meter=0):
+def develop(light, width=0, halo=.9, smear=0.0, ev=0.0, iso=0, warm=0.0, soft=.45, glare=.035, fringe=.35, corners=.35, black=.012, contrast=1.0, colour=1.0, sharpen=.55, room=2.2, seed=0, jpeg=90, speckle=0.0, balance=0.0, meter=0, card=0, wells=24000, slow=97.2, shake=0.0):
     if meter:  # the camera sets its own exposure, as they all do, so lights can keep their real strength from noon to one dim bulb. ev is then the photographer's correction
         y = np.nan_to_num(np.asarray(light, float)[::3, ::3, :3], posinf=6e4) @ [.2126, .7152, .0722]; h, w = y.shape; v, u = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; k = 1 / (1 + 1.5 * (u * u + v * v)); y = np.maximum(y, 1e-7); m = float(np.exp((np.log(y) * k).sum() / k.sum())); m = (m * float((np.minimum(y, 12 * m) * k).sum() / k.sum())) ** .5
-        key = .22 * float(np.clip((m * 100 / 2) ** .22, .12, 1)); gain = min(key / m, 2.6 * room / float(np.percentile(y, 98.5))) if m * 100 > .5 else key / m; ev += np.log2(gain); iso = iso or float(np.clip(12.5 * 1.8 ** 2 * 30 * gain / .18 / 100, 50, 6400))  # (dark places stay darker; the darker it is, the more grain)
+        key = .22 * float(np.clip((m * 100 / 2) ** .22, .12, 1)); gain = min(key / m, 2.6 * room / float(np.percentile(y, 98.5))) if m * 100 > .5 else key / m; ev += np.log2(gain); iso = iso or float(np.clip(12.5 * slow * gain / .18 / 100, 50, 6400))  # (dark places stay darker; the darker it is, the more grain)
     iso = iso or 400; a = np.minimum(np.maximum(np.nan_to_num(np.asarray(light, float)[..., :3], posinf=6e4), 0) * 2 ** ev, 400); h, w = a.shape[:2]; u = w / 1000; g = np.random.default_rng(seed)
     if width and width < w:  # shrink the light, not the picture: grain added first and shrunk after is averaged away, and the smooth parts come out like glass (the user saw it at once)
         from PIL import Image; H = round(h * width / w); a = np.stack([np.asarray(Image.fromarray(a[..., c].astype(np.float32)).resize((int(width), H), Image.BOX if w % width == 0 else Image.LANCZOS), float) for c in range(3)], 2); a = np.maximum(a, 0); h, w = a.shape[:2]; u = w / 1000
     wb = np.ones(3)
+    if card: c = np.array([np.interp(1e6 / card, MIRED, LIGHT[:, k]) for k in range(3)]); wb = (c @ [.2126, .7152, .0722]) / c
     if balance:  # the camera guesses the colour of the light from the brightest things it sees and takes out part of it. Never all: that is why a room lit by a bulb stays yellow, and a window beside it goes blue
         q = a[::4, ::4].reshape(-1, 3); q = q[(q.max(1) < 1.2) & (q.max(1) > .02)]; e = (q ** 6).mean(0) ** (1 / 6) if len(q) > 50 else wb; r = np.log(np.maximum(e / e[1], .02))
         K = np.arange(1e6 / 11000, 1e6 / 2300, 4.0); T = np.stack([np.interp(K, MIRED, np.log(LIGHT[:, k])) for k in range(3)], 1); k = int(((T - r) ** 2 @ [1, 0, .5]).argmin())  # the nearest real light (by its place between blue and orange), so a brown table doesn't turn the room green
@@ -44,10 +47,12 @@ def develop(light, width=0, halo=.9, smear=0.0, ev=0.0, iso=0, warm=0.0, soft=.4
     a *= np.array([2 ** (warm * .25), 1, 2 ** (-warm * .35)]) * wb
     # the lens
     a = a * (1 - glare) + glare * (.6 * _blur(np.minimum(a, 40), 9 * u) + .4 * _blur(np.minimum(a, 40), 60 * u)); a = _blur(a, soft * u)
+    if shake:  # a hand that moved while the shutter was open
+        n = max(2, int(np.ceil(shake * u * 2))); t = np.linspace(-.5, .5, n) * shake * u; from scipy.ndimage import shift as move; a = sum(move(a, (d * .55 + .18 * shake * u * np.sin(d * 2), d, 0), order=1, mode='nearest') for d in t) / n
     if fringe: a[..., 0], a[..., 2] = _spread(a[..., 0], 1 - fringe / 1000), _spread(a[..., 2], 1 + fringe / 1000)
     y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; r2 = (x * x + (y * h / w) ** 2) / (1 + (h / w) ** 2); a *= (2 ** (-corners * r2 * (1 + .5 * r2)))[..., None]
     # the sensor: light comes in lumps (grain grows with the root of the light), plus a floor of its own; blue is the noisiest once white is balanced
-    full = 24000 * 100 / iso; gain = np.array([1.25, 1.0, 1.55]) * wb; e = np.minimum(a, room) * full / gain; e = e + np.sqrt(np.maximum(e, 0)) * g.normal(size=a.shape) + (2.2 + .004 * iso ** .8) * g.normal(size=a.shape); n = np.minimum(e * gain / full, room); stray = n - np.minimum(a, room)
+    full = wells * 100 / iso; gain = np.array([1.25, 1.0, 1.55]) * wb; e = np.minimum(a, room) * full / gain; e = e + np.sqrt(np.maximum(e, 0)) * g.normal(size=a.shape) + (2.2 + .004 * iso ** .8) * g.normal(size=a.shape); n = np.minimum(e * gain / full, room); stray = n - np.minimum(a, room)
     # neighbours share what they saw (each pixel has one colour of its own), and the camera wipes colour noise harder than grain
     n = _blur(n, .45 * max(1, u * .8)); l = n @ [.25, .6, .15]; c = n - l[..., None]; c = _blur(c, 1.1 * u)
     if speckle: s = max(.9, 1.1 * u); q = _blur(stray - (stray @ [.25, .6, .15])[..., None], s); c = c + speckle * 1 / float(wb.max()) * 2 * np.sqrt(np.pi) * s * q  # blotches of false colour, a pixel or two wide (wiped harder when a yellow room has made it push the blue): every small camera leaves some, and all four of our first pictures had less than nine in ten real snapshots

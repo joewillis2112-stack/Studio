@@ -49,7 +49,7 @@ def hash_of(*things): import hashlib; return hashlib.sha1(b'|'.join(np.round(t, 
 # What real lights are: colour in kelvin (or as r, g, b for a coloured one), how green it leans (tubes and cheap LEDs do), and how strong it is: lumens for a lamp, for the sky and sun the lux that reach open ground.
 # Blender's watt is 100 lumens here, and its watt per square metre 100 lux (measured, 2026-12-28), so a bulb and the sun can share a picture at their true strengths.
 LIGHTS = dict(candle=(1900, 0, 12), bulb=(2700, 0, 800), halogen=(3000, 0, 800), led=(3000, .04, 800), tube=(4000, .09, 2500), screen=(7200, 0, 80), red=((1, .012, .004), 0, 150), green=((.03, 1, .06), 0, 300), blue=((.012, .04, 1), 0, 60),
-              flash=(5600, 0, 600), sun=(5400, 0, 100000), low_sun=(3300, 0, 10000), overcast=(6800, 0, 10000), shade=(8500, 0, 10000), dusk=(9500, 0, 300), moon=(4100, 0, .2))
+              flash=(5600, 0, 600), strobe=(5600, 0, 1000000), sun=(5400, 0, 100000), low_sun=(3300, 0, 10000), overcast=(6800, 0, 10000), shade=(8500, 0, 10000), dusk=(9500, 0, 300), moon=(4100, 0, .2))
 
 
 def light_color(c, watts=1.0):
@@ -187,6 +187,11 @@ class Film:
         return o
 
     # -- things
+
+    def softbox(self, at, facing, size=(.9, 1.2), dim=1.0, color='strobe'):
+        """A photographer's light: a flash behind a big white cloth, so strong for its instant that the room's own lamps hardly count. The key at 45 degrees and near; a second, dim=.2 or so, to fill; a third from behind for the edge."""
+        color, power = light_color(color, dim * LIGHTS[color][2] / 100); d = bpy.data.lights.new('softbox', 'AREA'); d.shape, d.size, d.size_y, d.energy, d.color = 'RECTANGLE', *size, power, color; o = self.add(bpy.data.objects.new('softbox', d)); o.location = at; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(facing) - Vector(at)).to_track_quat('-Z', 'Y'); o.visible_camera = False
+        c = self.scene.cycles; c.sample_clamp_indirect = max(c.sample_clamp_indirect, power); return o
 
     def flash(self, power=6.0, up=.055, side=-.03, color='flash'):
         """The little flash on a pocket camera or phone, just beside the lens: flat, hard, hot on anything shiny, and gone a couple of metres away. Call after camera(). Keep the room dim with it."""
@@ -628,9 +633,9 @@ class Film:
     def camera(self, keys, lens=None, fstop=None, focus=None, shake=0.0, cut=None, roll=0.0):
         """keys: [(seconds, position, look at)], eased between. focus: a point in sharp focus. shake: metres of hand sway. roll: degrees off level (nobody holds a camera straight).
         cut: the second this camera takes over; call once a shot.
-        lens, fstop: as on a full-size camera. Leave both out after photo(camera='phone' | 'compact' | 'old') and they are that camera's own: small ones can't blur a background much, and one camera's blur with
+        lens, fstop: as on a full-size camera. Leave both out after photo(camera='phone' | 'compact' | 'old' | 'studio' | 'ds') and they are that camera's own: small ones can't blur a background much, and one camera's blur with
         another's grain is "a $3000 camera ... surrounded by a background that looked like much more like an iPhone image" (the user, 2026-12-28)."""
-        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
+        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17), studio=(85, 8), ds=(33, 30)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
         if own and wide > 1.7 * own[0] / own[1]: print(f'camera: a {self.body} cannot blur a background this much ({wide / (own[0] / own[1]):.1f} times too much). Leave lens and fstop out', flush=True)
         lens, fstop = lens or (own or (35, 0))[0], fstop or (own or (0, 2.8))[1]; d = bpy.data.cameras.new('camera')
         d.lens, d.sensor_width = lens, 36

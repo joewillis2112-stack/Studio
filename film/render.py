@@ -3,6 +3,7 @@
   --size 50         percent of the film's size
   --samples 16      fewer is faster and rougher
   --frames 1-48     a part of the film; frames already rendered are kept, so a stopped render carries on
+  --take NAME       one of the film's TAKES: the same set, another light and camera (films/cakes.py)
   --out dir         default: build/film/<name>
 Prints the time each frame took. film/cut.sh turns the frames into a video."""
 import argparse, importlib.util, os, sys, time
@@ -23,13 +24,14 @@ if sys.argv[1] == 'develop':  # python film/render.py develop raw.exr out.jpg ev
     develop_exr(sys.argv[2], sys.argv[3], **{k: float(v) if k != 'camera' else v for k, v in (x.split('=') for x in sys.argv[4:])}); sys.exit()
 a = argparse.ArgumentParser()
 a.add_argument('film'); a.add_argument('--still'); a.add_argument('--size', type=int, default=100); a.add_argument('--samples', type=int)
-a.add_argument('--frames'); a.add_argument('--out'); a.add_argument('--save'); a.add_argument('--again', action='store_true'); a.add_argument('--clay', action='store_true')
+a.add_argument('--frames'); a.add_argument('--out'); a.add_argument('--save'); a.add_argument('--again', action='store_true'); a.add_argument('--clay', action='store_true'); a.add_argument('--take', default='')
 a = a.parse_args()
 name = os.path.splitext(os.path.basename(a.film))[0]
 spec = importlib.util.spec_from_file_location(name, a.film)
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 t = time.time()
-film = studio.Film(name, **getattr(mod, 'FILM', {}))
+film = studio.Film(name, **{**getattr(mod, 'FILM', {}), **getattr(mod, 'TAKES', {}).get(a.take, {})}); film.take = a.take
+if a.take: name += '_' + a.take
 mod.build(film)
 s = film.scene
 if a.samples: s.cycles.samples = a.samples

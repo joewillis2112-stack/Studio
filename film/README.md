@@ -16,6 +16,7 @@ def build(film):
 | Call | What |
 |---|---|
 | `sky(id, res, strength, turn, seen, tint)`, `sun(elevation, heading, strength, color, size)` | light |
+| `softbox(at, facing, size, dim)`, `window(at, facing, size, color=)`, `flash()` | a photographer's flash behind a cloth; a window with what's really outside it; the little flash on a camera |
 | `lamp(at, power, color, radius, flicker, skip=[], only=[], dim=, globe=)` | a small light. `color` for any light: what it is (`'candle'` `'bulb'` `'led'` `'tube'` `'screen'` `'red'` `'green'` `'blue'`, outside `'sun'` `'low_sun'` `'overcast'` `'shade'` `'dusk'` `'moon'`), or kelvin, or (r, g, b) by hand. Leave `power` out and it has its real strength, which is what a realistic picture wants; `skip` the things right beside it, or they bleach |
 | `model(id, at, turn, tilt, scale, res, only, parent)`, `load(id, res, lod)` | a scanned model placed; its loose pieces for `scatter` |
 | `box`, `tube(points, radius)`, `mesh(name, verts, faces, material, smooth)`, `group(name, at, turn)` | your own shapes; `parent=` a group to move them together |
@@ -27,6 +28,8 @@ def build(film):
 Sound is made too: `--cut --sound "wind=.4 fire=.8 crickets=.3 rain=0 surf=0"`, or `--cut --sound film` when the film has its own cues.
 
 **Meant to pass for a photograph?** [../real/README.md](../real/README.md) is the guide: `film.photo()`, true lights, things that fall (`film.drop`, `film.settle`), wear (`film.weather`) and the checks (`film.physical`, `film.agree`).
+
+One set, several requests: give the film a `TAKES` dict and render with `--take NAME`; `film.take` says which (`films/cakes.py`).
 
 Several shots: call `film.camera(..., cut=6.2)` once each; `cut` is the second that camera takes over. A film can use another's set (`import long_dusk as L`, then `L.wagon(film)`).
 

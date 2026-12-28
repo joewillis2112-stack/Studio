@@ -1,6 +1,6 @@
 """Turns a render's raw light into what a camera would have written: develop(light, ...) -> 8-bit picture. Order matters, and is the order in a camera:
 lens (soft, a little glare, colours a hair apart at the edges, darker corners) -> sensor (photon grain, clipping) -> the camera's own cooking (colour noise smeared away, sharpening, tone curve) -> JPEG.
-light: height x width x 3, linear, from an EXR. width: the size it will be SEEN at; always give it, so the grain survives. ev: stops brighter. iso: grain (100 clean, 800 a dim room, 3200 a phone at night). room: how bright the light can get before it clips, where .18 is middle grey (2.2 is about 3.6 stops over; white china should land near 200, not 245). Every number is per 1000 pixels of width, so sizes match."""
+light: height x width x 3, linear, from an EXR. width: the size it will be SEEN at; always give it, so the grain survives. ev: stops brighter. iso: grain (100 clean, 800 a dim room, 3200 a phone at night). room: how bright the light can get before it clips, where .18 is middle grey (2.2 is about 3.6 stops over; white china should land near 200, not 245). speckle: false colour in the grain (0 for a good camera in good light, about .7 for a phone). Every number is per 1000 pixels of width, so sizes match."""
 import io
 import numpy as np
 from scipy.ndimage import gaussian_filter, zoom
@@ -16,15 +16,15 @@ def _spread(a, k):  # scales one colour about the middle by a hair
 # Cameras people really own. Pass camera='phone' and so on; anything given by hand wins.
 CAMERAS = dict(
     slr=dict(),                                                                                                       # a good camera in careful hands: the look that gave round two away
-    phone=dict(iso=1000, soft=.75, sharpen=1.5, halo=1.5, smear=.55, room=1.35, contrast=1.08, colour=1.08, corners=.25, black=.02, jpeg=84),        # small sensor: noise, then software that wipes it into smears and sharpens the edges back
-    compact=dict(iso=800, soft=.7, sharpen=1.15, halo=1.3, smear=.25, room=1.15, contrast=1.15, colour=1.05, fringe=.8, corners=.55, black=.015, jpeg=86),      # a pocket camera: clips early, coloured edges
-    old=dict(iso=1600, soft=.85, sharpen=.9, halo=1.2, smear=.1, room=1.05, contrast=1.1, colour=.95, fringe=1.0, corners=.6, black=.03, jpeg=78))
+    phone=dict(iso=1000, soft=.75, sharpen=1.5, halo=1.5, smear=.55, speckle=.7, room=1.35, contrast=1.08, colour=1.08, corners=.25, black=.02, jpeg=84),        # small sensor: noise, then software that wipes it into smears and sharpens the edges back
+    compact=dict(iso=800, soft=.7, sharpen=1.15, halo=1.3, smear=.25, speckle=.7, room=1.15, contrast=1.15, colour=1.05, fringe=.8, corners=.55, black=.015, jpeg=86),      # a pocket camera: clips early, coloured edges
+    old=dict(iso=1600, soft=.85, sharpen=.9, halo=1.2, smear=.1, speckle=.7, room=1.05, contrast=1.1, colour=.95, fringe=1.0, corners=.6, black=.03, jpeg=78))
 
 
 def camera(kind, light, **own): return develop(light, **{**CAMERAS[kind], **own})
 
 
-def develop(light, width=0, halo=.9, smear=0.0, ev=0.0, iso=400, warm=0.0, soft=.45, glare=.035, fringe=.35, corners=.35, black=.012, contrast=1.0, colour=1.0, sharpen=.55, room=2.2, seed=0, jpeg=90):
+def develop(light, width=0, halo=.9, smear=0.0, ev=0.0, iso=400, warm=0.0, soft=.45, glare=.035, fringe=.35, corners=.35, black=.012, contrast=1.0, colour=1.0, sharpen=.55, room=2.2, seed=0, jpeg=90, speckle=0.0):
     a = np.maximum(np.asarray(light, float)[..., :3], 0) * 2 ** ev; h, w = a.shape[:2]; u = w / 1000; g = np.random.default_rng(seed)
     if width and width < w:  # shrink the light, not the picture: grain added first and shrunk after is averaged away, and the smooth parts come out like glass (the user saw it at once)
         from PIL import Image; H = round(h * width / w); a = np.stack([np.asarray(Image.fromarray(a[..., c].astype(np.float32)).resize((int(width), H), Image.BOX if w % width == 0 else Image.LANCZOS), float) for c in range(3)], 2); a = np.maximum(a, 0); h, w = a.shape[:2]; u = w / 1000
@@ -34,9 +34,10 @@ def develop(light, width=0, halo=.9, smear=0.0, ev=0.0, iso=400, warm=0.0, soft=
     if fringe: a[..., 0], a[..., 2] = _spread(a[..., 0], 1 - fringe / 1000), _spread(a[..., 2], 1 + fringe / 1000)
     y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; r2 = (x * x + (y * h / w) ** 2) / (1 + (h / w) ** 2); a *= (2 ** (-corners * r2 * (1 + .5 * r2)))[..., None]
     # the sensor: light comes in lumps (grain grows with the root of the light), plus a floor of its own; blue is the noisiest once white is balanced
-    full = 24000 * 100 / iso; gain = np.array([1.25, 1.0, 1.55]); e = np.minimum(a, room) * full / gain; e = e + np.sqrt(np.maximum(e, 0)) * g.normal(size=a.shape) + (2.2 + .004 * iso ** .8) * g.normal(size=a.shape); n = np.minimum(e * gain / full, room)
+    full = 24000 * 100 / iso; gain = np.array([1.25, 1.0, 1.55]); e = np.minimum(a, room) * full / gain; e = e + np.sqrt(np.maximum(e, 0)) * g.normal(size=a.shape) + (2.2 + .004 * iso ** .8) * g.normal(size=a.shape); n = np.minimum(e * gain / full, room); stray = n - np.minimum(a, room)
     # neighbours share what they saw (each pixel has one colour of its own), and the camera wipes colour noise harder than grain
-    n = _blur(n, .45 * max(1, u * .8)); l = n @ [.25, .6, .15]; c = n - l[..., None]; c = _blur(c, 1.1 * u); 
+    n = _blur(n, .45 * max(1, u * .8)); l = n @ [.25, .6, .15]; c = n - l[..., None]; c = _blur(c, 1.1 * u)
+    if speckle: s = max(.9, 1.1 * u); q = _blur(stray - (stray @ [.25, .6, .15])[..., None], s); c = c + speckle * 2 * np.sqrt(np.pi) * s * q  # blotches of false colour, a pixel or two wide: every small camera leaves some, and all four of our first pictures had less than nine in ten real snapshots
     if smear:  # noise reduction: where there is little going on, detail and noise go together
         q = gaussian_filter(l, 1.3 * u); act = np.sqrt(np.maximum(gaussian_filter((l - q) ** 2, 2.5 * u), 0)) / (q + .02); k = smear / (1 + (act / .07) ** 2); l = l * (1 - k) + q * k
     l = l + sharpen * np.clip(l - gaussian_filter(l, halo * u), -.12, .12); n = np.maximum(l[..., None] + c, 0)

@@ -1,5 +1,6 @@
 """Where a picture sits among real photographs: python real/measure.py picture.png [more.png ...] [--of table,room]
-Prints each number and the share of real photographs below it. Near 0 or 100 means few real pictures look like that: a place to look, not a verdict."""
+Prints each number and the share of real photographs below it. Near 0 or 100 means few real pictures look like that: a place to look, not a verdict.
+--of lineup: against the ordinary snapshots `lineup.py look` fetched. For a picture meant to be one of those, this is the right crowd: the others are good photographs, cleaner and sharper."""
 import glob, json, os, sys
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
@@ -24,7 +25,10 @@ def numbers(path):
 
 
 def book(subjects=None):
-    p = os.path.join(CACHE, 'numbers.json'); B = json.load(open(p)) if os.path.exists(p) else {}; files = [f for f in glob.glob(os.path.join(CACHE, '*', '*.jpg')) if os.path.basename(os.path.dirname(f)) not in ('unsplash', 'lineup')]; files or sys.exit('No photographs here yet to measure against. Get them (once a machine): node studio.mjs py real/gather.py table   (one subject) or ALL (every subject)'); todo = [f for f in files if os.path.relpath(f, CACHE) not in B]
+    p = os.path.join(CACHE, 'numbers.json'); B = json.load(open(p)) if os.path.exists(p) else {}; files = [f for f in glob.glob(os.path.join(CACHE, '*', '*.jpg')) if os.path.basename(os.path.dirname(f)) not in ('unsplash', 'lineup')]
+    if subjects == ['lineup']:  # the snapshots of the last line-up: other pictures every time, so never remembered
+        with ProcessPoolExecutor(4) as ex: return list(ex.map(numbers, glob.glob(os.path.join(CACHE, 'lineup', '[0-9]*.jpg'))))
+    files or sys.exit('No photographs here yet to measure against. Get them (once a machine): node studio.mjs py real/gather.py table   (one subject) or ALL (every subject)'); todo = [f for f in files if os.path.relpath(f, CACHE) not in B]
     if todo:
         with ProcessPoolExecutor(4) as ex: B.update(zip((os.path.relpath(f, CACHE) for f in todo), ex.map(numbers, todo, chunksize=8)))
         json.dump(B, open(p, 'w'))

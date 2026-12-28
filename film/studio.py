@@ -77,7 +77,7 @@ class Film:
         c.samples, c.adaptive_threshold, c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = samples, .012, 14, 6, 6, 12
         c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive, c.blur_glossy = 20, True, True, .3
         c.denoising_prefilter, c.denoising_input_passes, c.filter_width = 'ACCURATE', 'RGB_ALBEDO_NORMAL', 1.2
-        self.camera_faults = camera
+        self.camera_faults = camera; self.body = camera.get('camera')
         i = self.scene.render.image_settings
         i.file_format, i.color_depth = 'OPEN_EXR', '16'
 
@@ -602,10 +602,14 @@ class Film:
 
     # -- camera
 
-    def camera(self, keys, lens=35, fstop=2.8, focus=None, shake=0.0, cut=None, roll=0.0):
+    def camera(self, keys, lens=None, fstop=None, focus=None, shake=0.0, cut=None, roll=0.0):
         """keys: [(seconds, position, look at)], eased between. focus: a point in sharp focus. shake: metres of hand sway. roll: degrees off level (nobody holds a camera straight).
-        cut: the second this camera takes over; call once a shot."""
-        d = bpy.data.cameras.new('camera')
+        cut: the second this camera takes over; call once a shot.
+        lens, fstop: as on a full-size camera. Leave both out after photo(camera='phone' | 'compact' | 'old') and they are that camera's own: small ones can't blur a background much, and one camera's blur with
+        another's grain is "a $3000 camera ... surrounded by a background that looked like much more like an iPhone image" (the user, 2026-12-28)."""
+        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
+        if own and wide > 1.7 * own[0] / own[1]: print(f'camera: a {self.body} cannot blur a background this much ({wide / (own[0] / own[1]):.1f} times too much). Leave lens and fstop out', flush=True)
+        lens, fstop = lens or (own or (35, 0))[0], fstop or (own or (0, 2.8))[1]; d = bpy.data.cameras.new('camera')
         d.lens, d.sensor_width = lens, 36
         d.clip_end = 20000
         if focus is not None:

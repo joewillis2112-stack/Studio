@@ -1,112 +1,81 @@
 # What I know
 
-Lessons that cross kits, by topic. Each kit's README holds its own ("Learned the hard way"). When you learn something, put it under its topic and delete whatever it replaces. Quotes are the user's.
+Lessons that more than one kit needs. A kit's own are in its README; photographs are in `real/README.md`, films and animals in `film/README.md`. **Look things up instead of reading this through:** `node studio.mjs know WORDS`.
 
-## Pictures people believe
-(The full catalogue is `real/README.md`.)
-
-- **Lighting, shadows, surfaces,** in that order. The user named these three after seeing two versions side by side, and every complaint since has been one of them.
-- **The light must be one that could be there.** One near source, brighter on one side, shadows sharp at the foot and soft at the end. Light from everywhere is what makes a scan look like a scan.
-- **One story per picture.** A photographed room has lamps of its own; ours lit a tool from the left while its shadow said right. The user saw it in a second. `film.agree()` now adds up the sides, and grey clay shows it to you.
-- **Believable is not bad.** "The goal is not at all to turn it into something crappy." Don't hide faults behind a cheap camera.
-- **Things everybody owns are judged hardest.** A tape measure from its featureless side was the first giveaway. Pick the side a child would draw.
-- **Physics is a surface people read without knowing.** Things that would have fallen over, or that pass into each other, are felt before they're seen.
-- **No real surface is one even gradient.** Crops of ours beside crops of real ones showed in one look what two days of whole pictures hadn't.
-- **A weak close-up lacks detail, not light.** Sixteen times the samples looked the same. Close up you need what's really there: creases, a wet line, fibres, pores, a reflection of the room.
-- **Lettering is read first.** Someone hunting for a fake reads the words before anything else, and anything odd counts against you even when it's true. Number 2's lens had upside-down words and a long serial number because real lenses do; it still gave the picture away.
-- **"Way too good" is about the arrangement, not the sharpness.** "It looks like it was perfectly set up and is in a studio setting." Every thing in the frame was there for the picture. Decide who took it, why, and what was already on the table, before placing anything. (`real/README.md`, "Round three".)
-- **Say what a light is, not what colour it is.** A real bulb is much more orange and much weaker than anyone would type. Give every light its true colour and strength, whatever the picture, and let the camera open up or close down: one dim red bulb is then a blush by day and the whole room at night. (`real/README.md`, the rule at the top.)
-- **One picture, one camera.** Lens, blur, grain and sharpening come as a set. A phone's grain over a big lens's blur was "a weird mix" to someone who isn't a photographer.
-- **Measure against the crowd you want to hide in.** Good photographs said a picture was too soft; ordinary snapshots said it was fine, and showed a fault in all four of ours that the good ones couldn't.
-- **A fault seen in a close-up isn't fixed until the same close-up is looked at again.** The frosting that gave round four away had been seen, adjusted and never rechecked.
-- **Subjects framed alike.** In a blind test the odd one out is found by its style first.
-- **People already take good renders for photographs.** One of Google's "real" kitchens carries a renderer's watermark. The goal is reachable.
-
-## Film craft
-
-- What an animal is thinking is in its ears; keep them in frame. A shut eye and raised ears are the frames that go wrong.
-- An event needs its sound, its movement and its breath on the same frame.
-- A place feels empty until something small in it moves by itself.
-- A story in twelve seconds: arrive, notice, decide. *Regret* is that and nothing else.
-- Wide shots forgive; close shots don't. Know which one you're making before you spend a night on it.
-
-## Living things
-
-- A free animal is a body, a walk and hair, each from somewhere else. The walk is the hard part to invent and the easy part to measure from a real one.
-- Planted feet never slide. Check the worst moment of each step, not the average: a mean of 8% hid 25% forward then 25% back.
-- "Life needs sound as well, and eventually intelligent life will need to speak in them." Breath, feet and a voice belong in the first version.
-- Not made yet: a face with a real mouth. `voice.mouth()` already gives it the shapes.
+The mark at the end of a lesson says how it is known, strongest first: `eye` (the user saw it; the name leads to their words), `test` (the self-test holds it), `measured`, `seen` (in two different pieces), `fact` (someone else's documentation, or the user's word), `once` (one instance noticed it once: try it, don't lean on it). How to add one: `docs/WORKFLOW.md`, "Learning safely".
 
 ## Sound, when you can't hear
 
-Measure it three ways: a spectrogram for what is where; loudness with everything under 300 Hz taken away, which is what a phone plays; and the voice kit's listener, which writes down what it heard.
-- Hoofbeats made of thud and a dread tone at 50 Hz measured fine and would have been silent on a phone. Give every low sound an edge or an overtone.
-- Check a tool's own timings against the sound: the speech engine reported everything 75 ms late.
-- The listener heard "sensible" as "fenceable"; the cause was my own compression, found by testing one step at a time.
-- Never tell the user something sounds good. Say what was measured and ask them.
+- **Measure it three ways:** a spectrogram for what is where; loudness with everything under 300 Hz taken away, which is what a phone plays; and the voice kit's listener, which writes down what it heard. [seen regret, dusk]
+- **Give every low sound an edge or an overtone.** Hoofbeats made of thud and a dread tone at 50 Hz would have been silent on a phone. [measured: loudness above 300 Hz in *Regret* and First Watch]
+- **Check a tool's own timings against the sound.** The speech engine reported everything 75 ms late. [measured: its times against its own waveform]
+- **When speech is misheard, test one step at a time.** "Sensible" became "fenceable" in my own compression, not in the voice. [measured: the listener, after each step]
+- **Never say something sounds good.** Say what was measured and ask. [fact: there are no ears here]
+- **Anything alive has breath, feet and a voice from its first version.** [eye life-1]
 
 ## Games
 
-- **Show what the player is being asked to do, and that it's working.** "The lack of crosshair when you need to look at them exactly it is quite difficult." Bots with shaky hands had won 95% of the time.
-- **Start in light.** A minute to learn the hands before anything can go wrong.
-- **Write the rules with nothing drawn,** so bots can play hundreds of games in seconds. A bot must see only what a player could.
-- **Check every core loop after a rewrite.** I once rebuilt a game's view and dropped the encounter that made it a game.
-- **Examples are ideas, not a list to complete.** Pick the few that matter and finish them.
-- **Force the rare screens.** Two old bugs sat on screens I'd never opened; editing the saved run brought both up at once.
-- A creature nobody could beat came from a heading that only wrapped once. Any angle a player can add to needs wrapping every time it's compared.
-- When a game has a famous relative, match its viewpoint and core loop before being clever.
+- **Show what the player is being asked to do, and that it's working.** Ask what they see before, during and after each thing they must do. Bots can't find this: they won 95% of the time while the user struggled. [eye watch-1]
+- **Start in light.** A minute to learn the hands before anything can go wrong; never drop a player into the dead of night. [eye watch-2]
+- **Write the rules with nothing drawn,** so bots play hundreds of games in seconds. A bot sees only what a player could. [seen watch, dusk]
+- **Force the rare screens.** Edit a saved run until they come up; two old bugs sat on screens nobody had opened. [once]
+- **Wrap an angle every time it's compared,** if a player can keep adding to it. [eye watch-4]
+- **After a rewrite, check every core loop.** A game once lost its main one in a change of view. [fact: the user, October 2026]
+- **When a game has a famous relative,** match its viewpoint and core loop before being clever. [fact: the user, October 2026]
+- **Examples are ideas, not a list to complete.** Pick the few that matter and finish them. [fact: the user, October 2026]
 
 ## Phones and browsers
 
-- The user plays on an iPhone. Check 390x844, 375x553, 360x640 and 844x390, with the real fonts: fallback fonts are narrower.
-- Everything you press is at least 44 px, and nothing overlaps. Test what a near miss does.
-- `touch-action: none` goes on the play area only. On `body`, iOS stops every list inside from scrolling.
-- iOS zooms on two quick taps whatever the page says. Cancel `touchstart` and `touchend` (`passive: false`) on the play area.
-- A headless browser never touch-scrolls or double-tap-zooms, so it hides both bugs. `xvfb-run` with a headed one shows scrolling.
-- Keep a quick tap until a game step has run, or fast taps vanish.
-- `-webkit-tap-highlight-color: transparent`, or every tap flashes.
-- **Never resize the canvas while the game runs.** It wipes the frame just drawn: "the screen will start flashing black".
-- Drawing in software here says how it looks, never how fast it is. Speed comes from the user's phone: First Watch, 60 frames a second at 60% picture.
-- three.js: turn colour management off when light is already baked in, or it's converted twice.
-- Web fonts change sizes when they arrive; lay out again on `document.fonts` `loadingdone`.
+- **Check 390x844, 375x553, 360x640 and 844x390** with the real fonts: fallback fonts are narrower. The user plays on an iPhone. [seen watch, dusk]
+- **Everything you press is at least 44 px,** nothing overlaps, and a near miss does nothing bad. [fact: Apple's guidelines]
+- **`touch-action: none` goes on the play area only.** On `body`, iOS stops every list inside from scrolling. [fact: how browsers combine it]
+- **iOS zooms on two quick taps whatever the page says.** Cancel `touchstart` and `touchend` (`passive: false`) on the play area. [once]
+- **A headless browser never touch-scrolls or double-tap-zooms,** so it hides both bugs. `xvfb-run` with a headed one shows scrolling. [measured: headless against headed]
+- **Keep a quick tap until a game step has run,** or fast taps vanish. [once]
+- **`-webkit-tap-highlight-color: transparent`,** or every tap flashes. [measured: by giving it a colour]
+- **Never resize the canvas while the game runs.** It wipes the frame just drawn: a black flash each time. [eye watch-3] [test world/check.mjs]
+- **Drawing in software here says how it looks, never how fast it is.** Speed comes from the user's phone: First Watch, 60 frames a second at 60% picture. [measured: the user's iPhone]
+- **three.js: turn colour management off when light is already baked in,** or it's converted twice. [once]
+- **Web fonts change sizes when they arrive:** lay out again on `document.fonts` `loadingdone`. [once]
 
 ## Publishing a page on claude.ai
 
-- It takes a complete HTML document. Sent as text the limit is 16 MB; sent as a file from disk it's 32 MB, and that's how *First Watch* (17 MB) goes up. `build` leaves a `.page.html` for this.
-- `confirm()` returns false there. Ask twice inside the page instead.
-- The two games' pages are linked in `README.md`. To update one: look up the live version, publish the `.page.html` from disk against it, and say "updated".
+- It takes a complete HTML document. Sent as text the limit is 16 MB; as a file from disk 32 MB, which is how *First Watch* (17 MB) goes up. `build` leaves a `.page.html` for this. [fact: the publishing tool's limits]
+- `confirm()` returns false there. Ask twice inside the page instead. [measured: tried there]
+- **The two games' pages:** [The Long Dusk](https://claude.ai/artifact/5bw8HNXT1br5npCf1Z7z9N) and [First Watch](https://claude.ai/artifact/PbDRtaK6pMnXrB6DTBurS9), private to the user. To update one: look up the live version, publish the `.page.html` from disk against it, and say "updated". [fact: the publishing tool's rules]
 
 ## Screens
-(The method is `ui/README.md`. Fonts: `ui/type.py`.)
 
-- "Every ui is still just lacking in personality." Good type on web-page buttons isn't personality. Decide whose hand made the screen, what object it is, and give them opinions.
-- "It may be a little exaggerated." Personality goes in what it says and does, not in loud lettering. In play, words take a tenth of the screen at most.
-- One idea runs through music, sound, menus and play. That's why the 2-bit game is "a much better example".
+- **Good type on web-page buttons isn't personality.** Decide whose hand made the screen, what object it is, and give them opinions (`ui/README.md`). [eye screens-1]
+- **Personality goes in what it says and does, not in loud lettering.** In play, words take a tenth of the screen at most. [eye watch-2]
+- **One idea runs through music, sound, menus and play.** [eye dusk-1]
 
 ## Checking
 
-- Prove the check can fail. Break the thing once and watch it go red.
-- Judge with something that can see the fault, in the place the user will see it. Tests that said "it loads" passed a cow with its udder on its back.
-- A saved picture to compare against proves nothing changed, not that it was right to begin with. Look at it closely before saving it.
-- Averages hide errors that take turns. Look at the worst case.
-- A test's own setup, or a limit somewhere in the code, can hide the bug it's meant to find.
-- Look from the front, side, back, top and below at anything you modelled. Then the next one.
-- When my numbers said fine and the user said wrong, the user was right each time.
-- Two places that work out the same quantity will drift apart. Work it out once.
-- **A machine that has everything downloaded hides faults.** The studio passed all its tests here and failed two in an empty copy: a fire that started over whenever it was interrupted, and a tool that crashed with no photographs yet. After changing how something is fetched or cached, clone the repo somewhere empty and run the test.
+- **Prove the check can fail.** Break the thing once and watch it go red. [seen watch, bench]
+- **Judge with something that can see the fault,** in the place the user will see it. "It loads" passed a cow with its udder on its back. [seen watch, bench]
+- **When my numbers said fine and the user said wrong, the user was right each time.** [eye bench-4, watch-1, found-1]
+- **Look from the front, side, back, top and below** at anything you modelled. Then make the next one. [eye finish-1]
+- **Averages hide errors that take turns.** A mean slip of 8% was 25% forward, then 25% back. Look at the worst case. [measured: a walking figure's feet]
+- **A saved picture to compare against proves nothing changed,** not that it was right to begin with. [once]
+- **A test's own setup, or a limit in the code, can hide the bug it's meant to find.** [once]
+- **Two places that work out the same quantity drift apart.** Work it out once. [once]
+- **A machine that has everything downloaded hides faults.** After changing how something is fetched or cached, clone the repo somewhere empty and run the test. [measured: an empty copy, twice]
 
 ## This machine
 
-- 4 cores, no graphics card, no sound. Film runs at 10 to 40 seconds a frame.
-- Everything outside `.git` is gone when the container goes. Push.
-- Blender comes from pip (`bpy` 5.3.1). Its fluid solver crashes in that build; `film/fire.py` replaces it. Running the official Blender download is refused in auto mode, so don't.
-- Persistent render data ignores a sample count changed after the first render. Set it first.
-- The Blender log line with `Error` and `CUEW` in it is about a graphics card we don't have. Harmless.
-- Chromium here needs `GL_ENV` from `tools/browser.mjs`, or part of a 3D picture stays blank.
-- Some sites answer curl and refuse Python; send a browser's user agent.
-- A `//` in the middle of a long line silences the rest of the line. It has happened three times. Use `/* */`.
-- Python heredocs eat backslashes. Write scripts to a file with a quoted `'EOF'`.
-- GitHub from here reaches only the repos given to the session.
+All of these were tried here. If one stops being true, change it.
+
+- 4 cores, no graphics card, no sound. Film runs at 10 to 40 seconds a frame. [measured: here]
+- Everything outside `.git` is gone when the container goes. Push. [fact: how cloud sessions work]
+- Blender comes from pip (`bpy` 5.3.1). Its fluid solver crashes in that build; `film/fire.py` replaces it. Running the official Blender download is refused in auto mode, so don't. [measured: here]
+- Persistent render data ignores a sample count changed after the first render. Set it first. [measured: here]
+- The Blender log line with `Error` and `CUEW` in it is about a graphics card we don't have. Harmless. [measured: here]
+- Chromium here needs `GL_ENV` from `tools/browser.mjs`, or part of a 3D picture stays blank. [measured: here]
+- Some sites answer curl and refuse Python; send a browser's user agent. [measured: here]
+- A `//` in the middle of a long line silences the rest of the line. It has happened three times. Use `/* */`. [measured: here]
+- Python heredocs eat backslashes. Write scripts to a file with a quoted `'EOF'`. [measured: here]
+- GitHub from here reaches only the repos given to the session. [fact: how cloud sessions work]
 
 ## Free sources that work from here
 

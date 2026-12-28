@@ -40,6 +40,7 @@ git pull origin main
 node studio.mjs setup      # Blender and three small packages, about half a minute, once a machine
 node studio.mjs test       # every tool makes something small: a minute, a bit more the first time
 node studio.mjs            # the commands
+node studio.mjs know frosting looks like it floats      # ask the memory, in your own words
 ```
 
 ## Which tool, for what
@@ -47,7 +48,7 @@ node studio.mjs            # the commands
 | Asked for | Read | Start from | How long it takes here |
 |---|---|---|---|
 | A film, a shot, a still | [film/](film/README.md) | [`films/long_dusk.py`](film/films/long_dusk.py) | a look 5 to 35 s; finished, 10 to 40 s a frame |
-| A picture that passes for a photograph | [real/](real/README.md), all of it | [`films/three.py`](film/films/three.py) | a look 35 s; finished, 4 to 9 min |
+| A picture that passes for a photograph | [real/](real/README.md), all of it | [`films/four.py`](film/films/four.py) | a look 35 s; finished, 11 to 15 min |
 | An animal, or anything alive | [film/, "Something alive"](film/README.md) | [`films/regret.py`](film/films/regret.py) | as a film, plus a few seconds a frame |
 | A 3D game | [world/](world/README.md), [LOOKS](world/LOOKS.md) | [`games/long_dusk/`](world/games/long_dusk) | rough light 4 min; finished light up to an hour, once |
 | A 2-bit or text game, pixel art | [pixel/](pixel/README.md) | [`games/long_dusk/`](pixel/games/long_dusk) | seconds |
@@ -113,7 +114,7 @@ The full version is [docs/WORKFLOW.md](docs/WORKFLOW.md). In short:
 Your memory ends with the session. The next instance knows only what's here.
 
 - **Push to `main`,** one thing per commit, with the kit named first (`film: ...`). `git pull` before you start and before you push: others work here too.
-- **Leave the lesson** in the kit's README, or in [KNOWLEDGE](docs/KNOWLEDGE.md) if it crosses kits. Replace what it overtakes.
+- **Leave the lesson, safely** ([WORKFLOW](docs/WORKFLOW.md), "Learning safely"): it says how it is known, it isn't said twice, and what it proves wrong comes out in the same push. What the user said goes in [VERDICTS](docs/VERDICTS.md), word for word.
 - **Leave the state:** a line in [the log](docs/LOG.md), what's next in [the plan](docs/PLAN.md), a row in [the scores](docs/BENCH.md) for a finished piece.
 - **`node studio.mjs test`** if you touched a tool.
 
@@ -124,7 +125,9 @@ Your memory ends with the session. The next instance knows only what's here.
 | [studio.mjs](studio.mjs) | one command for everything |
 | `film/` `real/` `world/` `pixel/` `voice/` `ui/` | the kits, each with its own guide, tools and examples |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | how to work: the loop, long jobs, saving tokens, checks, git |
-| [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | what has been learned, the mistakes, the free sources. Search it when something goes wrong |
+| `node studio.mjs know WORDS` | what is already known about anything, in a few lines, with how it's known. Ask before you decide, and when something goes wrong |
+| [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | what more than one kit needs to know, the free sources, the mistakes |
+| [docs/VERDICTS.md](docs/VERDICTS.md) | everything the user said about finished work, word for word: what the lessons stand on |
 | [docs/PLAN.md](docs/PLAN.md), [LOG](docs/LOG.md), [BENCH](docs/BENCH.md) | what's next, what happened, how each piece scored |
 | [tools/](tools) | the self-test and what the kits share |
 | `build/`, `.cache/` | work in progress and downloads. Not in git: they vanish with the machine |

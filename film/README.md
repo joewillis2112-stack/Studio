@@ -26,7 +26,7 @@ def build(film):
 
 Sound is made too: `--cut --sound "wind=.4 fire=.8 crickets=.3 rain=0 surf=0"`, or `--cut --sound film` when the film has its own cues.
 
-**Meant to pass for a photograph?** Start from `../real/README.md`: `film.photo()`, a real room as the light, `film.under(x, y)` to seat things, `film.settle(mesh, on=[...])` for cloth, `film.drop(things, onto)` and `film.physical(things, onto)` for everything small, `film.weather(things)`, `film.slab(id, size)`, `film.window(at, facing)`, `film.flash()`, `python film/turn.py ID` before using a scanned thing, `camera(..., roll=1)`.
+**Meant to pass for a photograph?** [../real/README.md](../real/README.md) is the guide: `film.photo()`, true lights, things that fall (`film.drop`, `film.settle`), wear (`film.weather`) and the checks (`film.physical`, `film.agree`).
 
 Several shots: call `film.camera(..., cut=6.2)` once each; `cut` is the second that camera takes over. A film can use another's set (`import long_dusk as L`, then `L.wagon(film)`).
 
@@ -45,22 +45,31 @@ m = beast.Mule(film, path=[(8, 5), (4, 1)], walk=(0, 5.4), height=ground_height,
 
 `gaits.json` is a real walk, measured. Another animal is a new body and its own measured stride; the free models at Objaverse (800,000, on Hugging Face, no login) had both.
 
-**Its sound (`foley.py`).** The film's `sound()` returns beds and cues. Breath and snorts are real mules and horses (free recordings); hooves, grass, rope and the music box are made here. Give every living thing breath, feet and a voice from the first version (user, 2026-12-24), and tie each to the movement: the snort, the head toss, the nostrils and the breath in the air start on the same frame.
+**Its sound (`foley.py`).** The film's `sound()` returns beds and cues. Breath and snorts are real mules and horses (free recordings); hooves, grass, rope and the music box are made here. Tie each to the movement: the snort, the head toss, the nostrils and the breath in the air start on the same frame.
 
 **Speech.** A cue can be words: `dict(at=2, say='You came back.', voice='bm_george', speed=.9)`. `voice.line(...)` and `voice.mouth(line, t)` in `../voice/voice.py` give the mouth for the same words: `open, wide, round, shut, bite, tongue`, each 0 to 1, at any second. Try a line first with `studio.mjs say "..." --voice am_onyx`: it prints what a listener hears.
 
 **Is it still working?** `studio.mjs test film` draws a small frame, then proves the checks: boxes left floating and a room lit from the wrong side must fail, and the mended ones pass (`test_physics.py`).
 
-## Learned the hard way
-- **Mix for a phone.** A phone plays nothing much under 300 Hz: hooves made of thud and a low tone at 50 Hz measured fine and would not have been heard. Give every low sound an edge or an overtone, and measure the mix with everything under 300 Hz taken away.
-- **Look at the edges of the frame when ears go up,** and at the shut eye, not only the open one. Both cost a re-render of *Regret*.
-- **Turn a scattered thing about its own foot.** Done inside `scatter`; turning about the world's centre lifts far bushes off the ground.
-- **Scanned plant files hold a demo object** (a whole ball of grass). `load` drops it. If something looks like repeating balls, print the scattered names.
-- **Solid blades beat photographed cards:** `grass()` looks better and a frame takes about 20% less time.
-- **10 samples plus the denoiser looks the same as 18** in a dusk scene, in 19 s instead of 30 (1280x536, 4 cores).
-- **Motion blur triples a frame's time** with thousands of scattered things. Off by default.
-- Blender's own fluid solver crashes in the pip build (5.2.6 and 5.3.1). `fire.py` replaces it for flames.
-- **Check movement with numbers, then pictures.** Stills hid a hoof slamming to a stop and a jerk as it halted; the worst change of speed between frames showed both, next to the same number from a real walk.
-- **A leg's reach forward is measured against the body, and the body is moving.** Mixing the two up is what makes a walk look like skating.
-- **What an animal is thinking is in its ears.** Frame them.
-- Look for: things that hover, grass taller than the props, white-hot surfaces near a lamp, pale far ground.
+## Learned: craft
+
+- **A weak close-up lacks detail, not light.** Sixteen times the samples looked the same. It needs what is really there: creases, a wet line, fibres, pores, a reflection of the place. Wide shots forgive; close ones don't. [eye regret-1]
+- **What an animal is thinking is in its ears.** Keep them in frame, and look at the frames with raised ears and shut eyes: those are the ones that go wrong. [once]
+- **An event has its sound, its movement and its breath on the same frame.** [once]
+- **A place feels empty until something small in it moves by itself.** [once]
+- **A story in twelve seconds: arrive, notice, decide.** [once]
+- Look for things that hover, grass taller than the props, white-hot surfaces near a lamp, pale far ground. [seen camp, regret]
+
+## Learned: movement
+
+- **Check it with numbers, then pictures.** Stills hid a hoof slamming to a stop; the worst change of speed between frames showed it, next to the same number from a real walk. [measured: *Regret* against a real walk]
+- **A leg's reach forward is measured against the body, and the body is moving.** Mixing the two up is what makes a walk look like skating. [once]
+- **A free animal is a body, a walk and hair, each from somewhere else.** The walk is the hard part to invent and the easy part to measure. [once]
+
+## Learned: speed and tools
+
+- **10 samples plus the denoiser looks the same as 18** in a dusk scene, in 19 s instead of 30. [measured: one frame, both ways]
+- **Solid blades beat photographed cards:** `grass()` looks better and a frame takes about a fifth less time. [measured: one frame, both ways]
+- **Motion blur triples a frame's time** with thousands of scattered things. Off by default. [measured: the wagon camp]
+- **Scanned plant files hold a demo object,** a whole ball of grass. `load` drops it; if something looks like repeating balls, print the scattered names. [once]
+- **Blender's own fluid solver crashes** in the pip build. `fire.py` makes flames instead. [measured: 5.2.6 and 5.3.1]

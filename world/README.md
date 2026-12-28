@@ -33,22 +33,23 @@ A game is a folder in `games/`:
 
 `controls.js` (touch and keyboard), `sound.js` (all sound made on the spot; `createSound({ box })` plays a tune on a music box that stands somewhere and can run down), `style.css` (the basics) are shared.
 
-## Learned the hard way
-- **Bake as one object.** Per-object baking set up Blender 276 times and never finished; merged, the same step took seconds. Pieces are stacked at the origin in their own space so projected wood grain stays right.
-- **Light and directions go in grey planes, not r, g, b.** WebP blurs colour and keeps brightness.
-- **Light is stored as its cube root,** so the dark end keeps its steps.
-- **Right beside a lamp, roll the light off** (`pack.py`, `soft`), or stones bleach.
-- **The ground of the night is not the colour of the night sky.** Mist that takes the horizon's colour turned the plain into a lake.
-- **A draft light map is 512 pixels for the whole set.** Stripes and blotches on small things are that, not a bug.
-- **Zero-size holes break a bevel** (NaN points), and one NaN empties the whole atlas. `pack.py` drops them; fix the shape.
-- **Scanned materials carry a token "emission"** that isn't light. Read as ember glow, it tinted every scanned prop near the fire red and ridged, and I blamed the draft light map first. When something looks wrong, draw one layer at a time (colour, normal, each light) before deciding why.
-- **Bake everything again after the set changes.** The atlas layout changes with it; old light on new shapes looks like camouflage.
-- **Orange fire goes pink** under Blender's film curve if green and blue climb with brightness. Keep blue near zero.
-- **Bots that see everything prove nothing.** Give them only what the light shows, and check they aren't just stuck on a crate.
-- **Anything the player must aim at needs a mark, and the mark must answer** (the eye in `game.js`, `S.aim` in the rules).
-- **What made frames a fifth cheaper:** draw grass before the ground, work out mist and ground slope per corner instead of per pixel, no shine on the ground, fetch only the sky in use, skip grass outside the view. Measure by switching one thing off at a time.
-- **Never resize the canvas while the game runs.** It wipes the frame just drawn: a black flash each time (the user saw them). `W.scale` shrinks the picture behind the canvas instead, right before the next frame.
-- **A chip may turn `pow` of a hair under zero into a broken number, and glow spreads one of those over the whole screen.** Clamp first; the lens also drops them.
-- **A `//` in the middle of a long line silences the rest of it.** Two did: the fire's light roll-off and the list `W.grass` thins. Nothing errored. Use `/* */`, or put the comment last.
-- **Start in light.** Give at least a minute of evening to learn the hands in before anything can go wrong.
-- Software drawing here takes 1 to 3 s a frame. It shows the look, never the speed.
+## Learned: light and surfaces
+
+- **Bake as one object.** One by one, 276 objects never finished; merged, the same step took seconds. Pieces are stacked at the origin in their own space so projected wood grain stays right. [measured: the camp, both ways]
+- **Light and directions go in grey planes, not r, g, b.** WebP blurs colour and keeps brightness. Light is stored as its cube root, so the dark end keeps its steps. [fact: how WebP stores colour]
+- **Bake everything again after the set changes.** The atlas changes with it; old light on new shapes looks like camouflage. [once]
+- **A draft light map is 512 pixels for the whole set.** Stripes and blotches on small things are that, not a bug. [once]
+- **Right beside a lamp, roll the light off** (`soft` in `pack.py`), or stones bleach. [once]
+- **Scanned materials carry a token "emission"** that isn't light. Read as ember glow, it turned every prop near the fire red. When something looks wrong, draw one layer at a time before deciding why. [measured: one layer at a time]
+- **Mist takes the ground's colour, not the night sky's,** or a plain becomes a lake. [once]
+- **Orange fire goes pink** under Blender's film curve if green and blue climb with brightness. Keep blue near zero. [once]
+- **Zero-size holes break a bevel,** and one broken number empties the whole atlas. `pack.py` drops them; fix the shape. [once]
+
+## Learned: running it
+
+- **What made frames a fifth cheaper:** grass drawn before the ground, mist and slope worked out per corner instead of per pixel, no shine on the ground, only the sky in use, no grass outside the view. Switch one thing off at a time to find the next. [measured: First Watch, each alone]
+- **To draw fewer pixels, use `W.scale`,** which shrinks the picture behind the canvas. Never resize the canvas itself. [eye watch-3] [test world/check.mjs]
+- **Clamp before `pow`.** A hair under zero is a broken number on some chips, and glow spreads one over the whole screen. [test world/check.mjs]
+- **Check that a winning bot isn't just stuck on a crate.** [once]
+
+Aiming, starting in light, phones and touch are in `docs/KNOWLEDGE.md`, "Games" and "Phones and browsers".

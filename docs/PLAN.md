@@ -27,11 +27,11 @@ The studio is "done" when all six exist, finished and seen by the user.
 
 ## Now: pictures people take for photographs
 
-Four blind rounds so far (`real/README.md`, Results). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
+Four blind rounds so far (`real/README.md`, "The blind test"). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
 
 Next, in the order I'd do it:
 
-1. **Round five.** Round four is the first they couldn't settle: "5 or 6 ... I can not choose beyond the two", and 6 was real (`real/README.md`, "Round four"). Then a rule from them: "color and light should be cast realistically", now built into the lights and the camera; `film/films/four.jpg` is the same cake under it. Next blind round: a new subject, those lights, one camera all through, measured with `--of lineup`. In silence.
+1. **Round five.** Round four is the first they couldn't settle: "5 or 6 ... I can not choose beyond the two", and 6 was real (`docs/VERDICTS.md`, "four-1"). Then a rule from them: "color and light should be cast realistically", now built into the lights and the camera; `film/films/four.jpg` is the same cake under it. Next blind round: a new subject, those lights, one camera all through, measured with `--of lineup`. In silence.
 2. **Surfaces close up:** cloth with a weave, skin, wet things, glass with water. Each against crops of its own photographs. The mule's eye is the test; it was the weakest thing in *Regret*.
 3. **Outdoors in daylight.** Sun, distance, leaves with light through them. Nothing here has been tried in full day.
 4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).

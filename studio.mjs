@@ -7,7 +7,8 @@ const here = path.dirname(new URL(import.meta.url).pathname), py = path.join(her
 const [cmd, name, ...rest] = process.argv.slice(2), has = k => rest.includes('--' + k), opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
 const HELP = `node studio.mjs ...
   setup                              Blender (pip, free) and three small packages; under a minute, once
-  test [film pixel world voice real] is everything in working order?
+  know WORDS | VERDICT | --check     what is already known about something, instead of reading every guide
+  test [film pixel world voice real library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
   film NAME --still 40[,80] [--size 60] [--samples 10]     look before you render
@@ -31,6 +32,7 @@ const needBlender = async () => { if (!fs.existsSync(py)) await run('bash', ['fi
 if (cmd === 'test') { await needPackages(); process.exit(spawnSync('node', ['tools/check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status); }
 else if (cmd === 'setup') { await needPackages(); await run('bash', ['film/setup.sh'], /ready/); }
 else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/); }
+else if (cmd === 'know' && name) await run('python3', ['tools/library.py', name, ...rest]);
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }
 else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py', 'voices']); }

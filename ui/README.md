@@ -21,16 +21,15 @@ Write these four lines first. If one is hard to answer, the screen will come out
 
 ## Checks
 
-- Cover the title. Could this screen be from another game? Then it isn't done.
-- Every person has a face, and the face shows how they are.
-- Lines have a voice, and each is worth reading once. A line seen five times needs four others.
-- **Personality never costs clarity.** What you can press still looks pressable, is 44 px or more on a phone, and reads in one glance. Wood grain through the words looked like crossed-out text; it now stops short of them.
-- Decoration that answers the player (an eye that opens as you aim, a goods icon that changes with the choice) beats decoration that sits there.
-- **Personality is in what it says and does, not in loud lettering.** The user on First Watch's log, all in large handwriting: "the font is a fair but exaggerated", and a note "takes up about 1/3 of the screen". Anything a player must read is in a plain book face at 17 to 20 px. Handwriting is for a name, a signature, a remark. One joke in five lines.
-- **In play, words get a tenth of the screen at most,** counted from the screen's edge to the end of the note, not the note alone. Use the gap between things already there. Two lines on a phone.
-- **Music and sound are part of it.** The user on why the 2-bit game works: "the personality in the music, sounds, menus, gameplay, etc. are appealing and similar". One idea through all of them.
-- Text fits. Bots can prove it: `P.flag(...)` in a 2-bit game reports words that run under the choices or off the edge.
-- Look at it at phone size, with the longest name and the largest number in it.
+- **Cover the title.** Could this screen be from another game? Then it isn't done. [eye screens-1]
+- **Every person has a face,** and the face shows how they are. [eye dusk-1]
+- **Each line has a voice** and is worth reading once. A line seen five times needs four others. [once]
+- **Personality never costs clarity.** What you can press looks pressable, is 44 px or more, and reads in one glance. Wood grain through the words looked like crossed-out text. [once]
+- **Not in loud lettering.** What a player must read is a plain book face at 17 to 20 px; handwriting is for a name, a signature, a remark. One joke in five lines. [eye watch-2]
+- **In play, words take a tenth of the screen at most,** counted from the screen's edge to the end of the note. Two lines on a phone. [eye watch-2]
+- **Decoration that answers the player** beats decoration that sits there: an eye that opens as you aim. [once]
+- **Music and sound are part of it.** One idea through all of them. [eye dusk-1]
+- **Text fits.** Bots prove it: `P.flag(...)` in a 2-bit game reports words that run under the choices or off the edge. Look at phone size, with the longest name and the largest number. [test pixel/bots.mjs]
 
 ## `ink.js`: things drawn by a hand
 

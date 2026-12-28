@@ -13,7 +13,7 @@ Written by the Claude who built the studio, for whoever opens it next. The kits'
 7. **Only then the full render**, in the background, while you write the sound, the notes or the next thing.
 8. **Check it as the user will meet it:** first, middle and last frames; phone size and phone speaker; the rare screens, forced on purpose; the longest name and the largest number.
 9. **Show it plainly.** What it is, what you checked, what you think is still weak. Ask one thing.
-10. **Write it down** (see "Leaving it better").
+10. **Write it down** (see "Learning safely").
 
 ## By kind
 
@@ -47,7 +47,7 @@ Answer its four questions before any layout. If an answer comes out generic, the
 
 The user's plan has a limit, and a wandering session eats it. What saves the most, in order:
 1. **Don't build what nobody asked to see.** A tool gets built when a piece needs it.
-2. **Read the README, not the source;** copy the example's shape.
+2. **Look things up:** `node studio.mjs know WORDS` costs a few hundred tokens; reading every guide costs over ten thousand. Read the one kit's README you need, not its source, and copy the example's shape.
 3. **Small looks.** One 60% still tells you what a full one would. Put several views in one sheet and open one image.
 4. **Quiet commands.** `studio.mjs` prints a line or two. Filter Blender's output, never tail it.
 5. **Develop, don't re-render.** `render.py develop` changes exposure and colour in seconds; `film/patch.py` redoes a corner.
@@ -68,17 +68,32 @@ The user's technique (2026-10-05): take random strings of three to five words fr
 
 ## Taking feedback
 
-- Quote it, word for word, in the kit's README or the plan. Their exact words turned out more useful than my summaries every time.
-- Find the principle, not only the fix. "Curls defying physics" became "nothing small is ever set down by hand".
+- Put it in `docs/VERDICTS.md` the same day, word for word. Their exact words turned out more useful than my summaries every time.
+- Find the principle, not only the fix. "Curls defying physics" became "nothing small is ever set down by hand". Look for the same fault everywhere else it could be.
 - Check you understood before acting on the opposite. "Too good a camera" didn't mean "make it look cheap"; that cost a round.
-- Look for the same fault everywhere else it could be.
 - Tell them what changed in their terms, not in function names.
+
+## Learning safely
+
+> "If you "teach" yourself to do something incorrectly and i cant find it, every piece of all of this is ruined." (the user, 2026-12-28)
+
+One wrong lesson here is copied by every instance after. So:
+
+1. **A rule comes from outside:** the user's eye, a test, a measurement against real things, someone's documentation. My own look at my own work can raise a doubt, never make a rule: of the 14 faults the user raised, we had named two.
+2. **Prove the cause before writing it down.** Make the fault come and go. Three confident causes here were wrong.
+3. **Say how it's known,** at the end of the line: `[eye three-1]` `[test film/test_light.py]` `[measured: against what]` `[seen bench, found]` `[fact: where from]` `[once]`. What you noticed yourself is `once`, until it holds in a *different* piece; then it's `seen`.
+4. **Look before you add:** `node studio.mjs know SUBJECT`. If the new lesson disagrees with an old one, one of them is wrong. Find out which and keep one. Never leave both, and never say a thing in two places.
+5. **When a lesson turns out wrong, pull it out by the root.** `know NAME` lists every place that relies on it. Mend them all in one push, and add a line to "Lessons that turned out wrong".
+6. **Best of all, make it a default or a check.** A rule can be forgotten; `camera='phone'` can't.
+7. **Examples teach louder than rules.** The guides point at the newest piece that obeys them. When a better one exists, move the pointer.
+8. **Each guide has a ceiling** (`SIZE` in `tools/library.py`). Full means something goes or gets shorter, not that the ceiling rises. What happened goes in VERDICTS, what to do goes in the guide.
+9. **`node studio.mjs know --check`** before every push that touches a guide. It finds lessons without evidence, verdicts and files and options that don't exist, repeats and guides grown too long. It can't tell a true lesson from a plausible false one. That's what rules 1 to 5 are for.
+10. **Tell the user what was learned today,** one plain line each, so they can say "that's not what I meant".
 
 ## Leaving it better
 
-- A lesson about one kit goes in that kit's "Learned the hard way". One that crosses kits goes in `KNOWLEDGE.md`, under its topic, replacing anything it overtakes. Don't append forever: the last notes reached a thousand lines and nobody could use them.
 - A new tool goes in `studio.mjs`'s help or its kit's README the same day, or the next Claude will write it again.
-- `LOG.md` gets two or three lines a session, tagged with a name for the session if more than one is working.
+- `docs/LOG.md` gets two or three lines a session, tagged with a name for the session if more than one is working.
 
 ## Git
 

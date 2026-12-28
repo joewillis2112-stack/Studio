@@ -1,7 +1,8 @@
 """One cake, three requests: the light, the camera and the state of the cake each go where the words send them (the user, 2026-12-28: "this is not about preference, this is about range").
   --take sun      "a cake within a home with sunshine and yellow dim lights and medium quality"
   --take studio   "a cake within a home with near studio lighting and quality"
-  --take ds       "an absolutely grotesque cake with terrible lighting and nintendo ds camera level quality" """
+  --take ds       "an absolutely grotesque cake with terrible lighting and nintendo ds camera level quality"
+  --take phone    "a completely normal, not mediocre but not fantastic, cell phone image of the cake" """
 import math
 import bpy, bmesh
 import numpy as np
@@ -9,7 +10,7 @@ from mathutils import Vector, noise
 import breakfast as B, four as F
 
 FILM = dict(size=(2400, 1600), fps=24, seconds=1 / 24)
-TAKES = dict(sun={}, studio=dict(size=(3000, 2000)), ds=dict(size=(1280, 960)))
+TAKES = dict(sun={}, studio=dict(size=(3000, 2000)), ds=dict(size=(1280, 960)), phone=dict(size=(2268, 3024)))
 TOP, BACK = B.TOP, F.BACK
 
 
@@ -34,6 +35,27 @@ def rot(film, o):
     def patch(scale, lo, hi, seed): x = n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value, x.inputs['Detail'].default_value = scale, 6; s = n('ShaderNodeVectorMath'); s.inputs[1].default_value = (seed, seed * 2, 1); l(co.outputs['Position'], s.inputs[0]); l(s.outputs[0], x.inputs[0]); r_ = n('ShaderNodeMapRange'); l(x.outputs[0], r_.inputs[0]); r_.inputs[1].default_value, r_.inputs[2].default_value = lo, hi; return r_.outputs[0]
     def over(under, mask, col, mode='MIX'): x = n('ShaderNodeMix'); x.data_type, x.blend_type = 'RGBA', mode; l(mask, x.inputs[0]); l(under, x.inputs[6]); x.inputs[7].default_value = (*col, 1); return x.outputs[2]
     col = over(old, patch(9, .25, .70, 3), (.72, .82, .42), 'MULTIPLY'); col = over(col, patch(17, .55, .60, 11), (.085, .14, .075)); col = over(col, patch(26, .59, .63, 23), (.40, .45, .38)); col = over(col, patch(38, .63, .66, 31), (.006, .007, .005)); l(col, b.inputs['Base Color']); wet = n('ShaderNodeMapRange'); l(patch(13, .4, .6, 5), wet.inputs[0]); wet.inputs[3].default_value, wet.inputs[4].default_value = .16, .7; l(wet.outputs[0], b.inputs['Roughness'])
+
+
+def swipe(film, o, a0=-88, a1=-34, r=.0695, wide=.0076, deep=.0068):
+    """Somebody couldn't wait. One finger through the icing, along the top, from one angle to the other: a groove with the crust showing through, a lip on both sides, and what the finger pushed ahead of it."""
+    P0 = film._points(o); c = P0.mean(0); o.modifiers['Subdivision'].levels = 2 if 'Subdivision' in o.modifiers else 0
+    for m in o.modifiers:
+        if m.type == 'SUBSURF': m.levels = 2
+    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; q = o.modifiers.new('fine', 'SUBSURF'); q.levels, q.render_levels = 0, 1
+    P = film._points(o); t = np.linspace(0, 1, 60); a = np.radians(a0 + (a1 - a0) * t); path = np.c_[c[0] + np.cos(a) * r * (1 + .05 * np.sin(t * 4)), c[1] + np.sin(a) * r * (1 + .05 * np.sin(t * 4))]; near = np.linalg.norm(P[:, None, :2] - path[None], axis=2); k = near.argmin(1); d = near.min(1); u = t[k]; top = P[:, 2] > TOP + .080
+    level = np.array([np.median(P[top & (np.linalg.norm(P[:, :2] - p, axis=1) < .006), 2]) for p in path]); level = np.convolve(np.pad(level, 6, 'edge'), np.ones(13) / 13, 'valid')
+    into = np.clip(u / .16, 0, 1) ** .7 * np.clip((1 - u) / .05, 0, 1); x = d / wide; dip = np.where(x < 1, -(1 - x ** 2.4), 0) * into; lip = .0026 * np.exp(-((x - 1.16) / .17) ** 2) * into * (1 + .35 * np.sin(u * 31) * np.sin(u * 13 + 1)); e = np.hypot(P[:, 0] - path[-1, 0], P[:, 1] - path[-1, 1]); pile = .0058 * np.exp(-(e / .0072) ** 2.6); flat = np.clip(1.25 - x, 0, 1) * into * top; P[:, 2] += top * (lip + pile); P[:, 2] = P[:, 2] * (1 - flat) + (level[k] + deep * dip + lip + pile) * flat
+    W = np.c_[P, np.ones(len(P))] @ np.linalg.inv(np.array(o.matrix_world)).T; me.vertices.foreach_set('co', W[:, :3].ravel()); mark = np.clip(np.clip((1.02 - x) / .22, 0, 1) * into, 0, 1) * top; smooth = np.clip(np.maximum(np.clip(1.5 - x, 0, 1) * np.minimum(into * 1.5, 1), np.exp(-(e / .0085) ** 4)), 0, 1) * top
+    lane = (np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]) - r) / wide
+    for name, v in (('swiped', mark), ('smoothed', smooth), ('lane', lane), ('along', u)): at = me.attributes.new(name, 'FLOAT', 'POINT'); at.data.foreach_set('value', v.astype(np.float32))
+    me.update(); t_, b, n, l = B.nodes(me.materials[0]); old = b.inputs['Base Color'].links[0].from_socket; at = n('ShaderNodeAttribute'); at.attribute_name = 'swiped'; sm = n('ShaderNodeAttribute'); sm.attribute_name = 'smoothed'
+    co = n('ShaderNodeCombineXYZ'); x_ = n('ShaderNodeTexNoise'); x_.inputs['Scale'].default_value, x_.inputs['Detail'].default_value = 1, 4
+    for k_, (name, by) in enumerate((('lane', 4.2), ('along', 5.5))): g_ = n('ShaderNodeAttribute'); g_.attribute_name = name; z_ = n('ShaderNodeMath'); z_.operation = 'MULTIPLY'; l(g_.outputs['Fac'], z_.inputs[0]); z_.inputs[1].default_value = by; l(z_.outputs[0], co.inputs[k_])
+    l(co.outputs[0], x_.inputs[0]); rp = n('ShaderNodeValToRGB'); l(x_.outputs[0], rp.inputs[0]); ev = rp.color_ramp.elements; ev[0].position, ev[1].position = .36, .56; ev[0].color, ev[1].color = (.33, .17, .075, 1), (.68, .58, .42, 1)
+    def mix(f, under, over): m = n('ShaderNodeMix'); m.data_type = 'RGBA'; l(f, m.inputs[0]); l(under, m.inputs[6]); (l(over, m.inputs[7]) if hasattr(over, 'links') else setattr(m.inputs[7], 'default_value', (*over, 1))); return m.outputs[2]
+    col = mix(sm.outputs['Fac'], old, (.74, .665, .52)); col = mix(at.outputs['Fac'], col, rp.outputs[0]); l(col, b.inputs['Base Color'])
+    for node, name, full in ((t_.nodes.get('Displacement'), 'Scale', None), (t_.nodes.get('Normal Map'), 'Strength', None)): full = node.inputs[name].default_value; r_ = n('ShaderNodeMapRange'); l(sm.outputs['Fac'], r_.inputs[0]); r_.inputs[3].default_value, r_.inputs[4].default_value = full, full * .12; l(r_.outputs[0], node.inputs[name])
 
 
 def surface(o): from mathutils.bvhtree import BVHTree; return BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons])
@@ -97,3 +119,10 @@ def build(film):
         for a in (-1.35, -1.22, -.98): film.tube([(math.cos(a) * r, math.sin(a) * r, TOP + z) for r, z in ((.128, .0145), (.143, .0195), (.1515, .0215), (.1545, .0195), (.1550, .013), (.1552, .0045), (.160, .0022), (.170, .0018), (.186 + .02 * math.sin(a * 40), .0012))], .0026, slime, sides=16, name='drip')
         eye(film, o, -1.90, .056, .0170, (.3, -.6)); eye(film, o, -1.12, .040, .0215, (-.5, -.8)); film.set_down(); F.crumbs(film, (.0, -.16), 160, np.array([.13, .04]), 4, 9e-3, 1.1e-3); film.set_down(); flies(film, ((-.03, -.03, .4), (.06, .03, 2.1), (.13, -.06, 1.2), (-.10, -.15, 3.6), (.19, -.13, 5)))
         film.camera([(0, (.055, -.375, TOP + .205), (.020, .0, TOP + .038))], focus=(0, -.1, TOP + .05), roll=-5.5)
+    if take == 'phone':  # an ordinary afternoon. It isn't finished being cleaned up after, and it has already been tasted
+        film.photo(samples=18, camera='phone'); film.sky('lythwood_room', '8k', lux=140, turn=163, cap=4); film.window((-1.60, -.55, TOP + .85), (0, 0, TOP + .05), (1.0, 1.1), color='overcast'); film.lamp((.35, -.85, TOP + 1.45), power=15, color='led', radius=.09); film.agree((0, 0, TOP + .06))
+        F.counter(film); dish, C = F.cake(film); swipe(film, C[0]); F.bowl(film, (-.245, .185, TOP + .0002))
+        flat = film.mesh('flat', [(-.9, -.6, TOP), (.9, -.6, TOP), (.9, BACK, TOP), (-.9, BACK, TOP)], [(0, 1, 2, 3)], None); flat.hide_render = True; o = film.model('wooden_spoon', (.262, -.128, TOP + .02), turn=236, tilt=(4, 3), res='4k'); bpy.context.view_layer.update(); spoon = [q for q in o.children_recursive if q.type == 'MESH']; film.drop(spoon, [flat], seconds=2.5); film.physical([*spoon, dish, *C], [flat]); bpy.data.objects.remove(flat)
+        film.set_down(); F.dabs(film, ((.101, -.099, .0056, 1.7, 35), (-.131, -.047, .0030, 1.3, 80))); P = film._points(spoon[0]); head = P[P[:, 0] < P[:, 0].min() + .055].mean(0); film.set_down(); F.smear(film, head[0] + .014, head[1] + .002, .027, .0165, 214, .0060)
+        film.set_down(); F.crumbs(film, (.03, -.128), 150, np.array([.055, .016]), 4); F.crumbs(film, (.09, -.18), 80, np.array([.11, .035]), 6, 3.4e-3, 4e-4)
+        film.camera([(0, (.046, -.262, TOP + .362), (.018, -.010, TOP + .032))], focus=(0, -.06, TOP + .09), roll=2.1)

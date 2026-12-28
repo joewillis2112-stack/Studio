@@ -4,6 +4,15 @@ Lessons that more than one kit needs. A kit's own are in its README; photographs
 
 The mark at the end of a lesson says how it is known, strongest first: `eye` (the user saw it; the name leads to their words), `test` (the self-test holds it), `measured`, `seen` (in two different pieces), `fact` (someone else's documentation, or the user's word), `once` (one instance noticed it once: try it, don't lean on it). How to add one: `docs/WORKFLOW.md`, "Learning safely".
 
+## Personality
+
+For pictures, films, games and screens alike.
+
+- **Somebody made this, wanted something, and it didn't quite go to plan.** Before building, say who they are and what they were trying to do, then leave the evidence in. The rotten cake has sugar eyes because somebody had meant it to be a character. The eyes aren't the lesson: don't reuse them, ask the question again. [eye cakes-1]
+- **A full request brings its own person; a thin one needs you to.** "Grotesque", "terrible lighting" and "Nintendo DS" already hold a place and a joke. "A normal phone photo" doesn't, so write the missing half first: who, why, what just happened, taken with what. [eye cakes-1]
+- **Size it to the request.** In a loud one it can be the whole picture. In an ordinary one it's a finger mark in the icing, there for whoever looks. [once]
+- **The odd thing you're about to apologise for may be the best thing in it.** Say it's odd, and leave it in. [eye cakes-1]
+
 ## Sound, when you can't hear
 
 - **Measure it three ways:** a spectrogram for what is where; loudness with everything under 300 Hz taken away, which is what a phone plays; and the voice kit's listener, which writes down what it heard. [seen regret, dusk]

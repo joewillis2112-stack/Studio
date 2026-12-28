@@ -88,8 +88,8 @@ def crumbs(film, mid, n, spread, seed, most=.0042, size=.0005):
 
 
 def build(film):
-    film.photo(samples=18, ev=-.75, camera='phone', width=1000, iso=800, warm=.10, colour=.95, contrast=1.0)
-    film.sky('lythwood_room', '8k', strength=.4, turn=163, seen=1, cap=4); film.window((-1.05, -.30, TOP + .62), (0, .02, TOP + .04), (.70, .90), power=60, color=(.95, .97, 1)); film.lamp((.55, -.75, TOP + 1.35), 9, (1, .78, .54), .06); film.agree((0, 0, TOP + .05))
+    film.photo(samples=18, camera='phone', width=1000)
+    film.sky('lythwood_room', '8k', strength=.0167, turn=163, seen=1, cap=4); film.window((-1.05, -.30, TOP + .62), (0, .02, TOP + .04), (.70, .90), power=1.83, color='shade'); film.lamp((.48, -.42, TOP + 1.30), 20, 'bulb', .05); film.agree((0, 0, TOP + .05))
     top, feel = film.slab('laminate_floor', (2.2, .80), at=(0, BACK - .40, TOP), thick=.03, tile=1.1, deep=.0002, step=.002, bump=.15); film.weather([top], dust=.06, specks=.10, scuffs=.7, chips=0, soft=.4); tiles(film); socket(film, .17, TOP + .245); film.set_down()
     dish = plate(film, (0, 0, TOP + .0002)); film.set_down(); cake = film.model('carrot_cake', (.006, .004, TOP + .0055), turn=200, res='8k'); bpy.context.view_layer.update(); C = [q for q in cake.children_recursive if q.type == 'MESH']; t = C[0].data.materials[0].node_tree.nodes; t['Hue Saturation Value.001'].inputs['Hue'].default_value, t['Hue Saturation Value.001'].inputs['Saturation'].default_value, t['Hue Saturation Value.002'].inputs['Hue'].default_value = .5, .72, .535  # (the scan's own settings push its icing towards green)
     flat = film.mesh('flat', [(-.9, -.6, TOP), (.9, -.6, TOP), (.9, BACK, TOP), (-.9, BACK, TOP)], [(0, 1, 2, 3)], None); flat.hide_render = True

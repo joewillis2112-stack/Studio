@@ -15,6 +15,18 @@ python real/lineup.py look | make | answer           the blind test
 ```
 (`python` here means `node studio.mjs py`: `node studio.mjs py real/gather.py mug "mug"`.) A photographic still is a film with `film.photo(samples=170, ev=, iso=, warm=, black=, colour=)`; copy `film/films/breakfast.py`. 1500x1000 takes about five minutes; a look at `--size 60 --samples 24` takes 45 s.
 
+## The rule: light and colour as they really fall (user, 2026-12-28)
+
+"Color and light should be cast realistically when prompted to generate something realistically looking." Always, without being asked for.
+
+- **Say what each light is,** never what colour it looks or how bright it seems: `film.lamp(at, color='bulb')`, `film.window(at, facing, color='dusk')`, `film.sun(38, -62, color='sun')`, `film.sky(..., lux=120)`. Each comes at its true colour and true strength (`LIGHTS` in `film/studio.py`); `dim=.1` is a dimmer. Typed by hand they were wrong both ways: our last "warm bulbs" were 4,500 and 4,700 K where a real one is 2,700, and the first evening kitchen had a bulb ten times as strong as any you can buy.
+- **A light's strength never depends on the picture; its share does.** "If there is a red rgb bulb at very low brightness in an image generated to look naturally lit by the sun that color should still resonate, impacted by the surroundings and light, at a realistic amount but the 'lighting' wont be caused by this bulb. In a pitch black room this same bulb would be the main source of light and show even more color." `film/test_light.py` is that sentence: the cup beside the bulb comes out 1.01 times as red as green in the sun, 1.15 in a room by day, 21 in the dark.
+- **So let the camera set the exposure.** `camera='phone'` meters by itself, takes a higher ISO when there's less light, and leaves dark places darker. `ev=` is only the photographer's correction. Never fix a dark picture by turning up a lamp.
+- **Let the camera be wrong about colour.** It guesses the light's colour and takes out nine tenths, along the line real lights lie on, so a bulb-lit room stays yellow, what the window reaches goes blue, and a red bulb can't be corrected at all. Leave `warm` alone.
+- **Things colour each other** by themselves. `lamp(..., globe=.045)` is a bulb you can see, and what shines in it and beside it takes its colour.
+- **Check:** `measure.py --of lineup` has `cast`, `tint` and `mixed`. Half of real snapshots have a cast over 5.7 and a quarter over 12; half of good photographs are under 3.2. A yellow room should be near 12. Far to the green is a fault, not a style.
+- An empty Blender world glows a faint grey, 16 lux of it, so no room was ever dark. `film.photo()` now turns it off.
+
 ## The user's four (round two, 2026-12-24): check these before anything else
 
 1. **"Tape measurer makes it obvious ... everything else about it looks not quite like one."** I had shown its back: no button, no steel hook. Things everybody owns are judged hardest. `python film/turn.py ID` shows a scanned thing from eight sides; pick the one a child would draw.
@@ -59,7 +71,7 @@ A cake on a kitchen counter among five real cakes (`film/films/four.py`). "It is
 
 **Compare with the right crowd.** Unsplash's photographs are good ones. Beside the 60 snapshots `lineup.py look` fetches, every one of our four pictures had too little false colour in its grain (lower than 83 to 97 in 100), and three had edges sharper than nine in ten. No comparison with good photographs could show that; they are clean too. `develop(speckle=)` adds it, and `measure.py --of lineup` compares with the snapshots.
 
-**The four they never suspected** were lit by flash or yellow bulbs, or had a purple or green cast nobody corrected. The two they did suspect were the two in clean daylight. Ordinary light, left as it was, is worth trying next: believable, not bad.
+**The four they never suspected** were lit by flash or yellow bulbs, or had a purple or green cast nobody corrected. The two they did suspect had the least cast of the six (5.8 and 1.9, against 6.3 to 15.7). See the rule at the top.
 
 ## The big three (user, after seeing it redone): lighting, shadows, surfaces
 

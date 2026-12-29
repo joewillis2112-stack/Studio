@@ -16,12 +16,15 @@ One command, run from the repo root: `node studio.mjs` prints its usage. First t
 | Someone who speaks, in any of these | voice: `studio.mjs say "..."` | the top of `voice/voice.py` | the shopkeepers in `pixel/games/long_dusk/` |
 | Any screen, menu, HUD or label | your own idea first, then the ink kit if it suits | `ui/README.md` | nobody's: answer its four questions |
 
+The library lights up what matters as you go (`library/README.md`). It is read-only for everyone but its keepers; what you learn goes in as a proposal.
+
 Read the kit's guide, not its source. Copy how an example is built, never how it looks: that comes from the request.
 
-**The way through, for each kind:** `node studio.mjs guide path` (what to do in which order). **How to work:** `guide working/loop`. **What people notice in a picture:** `guide photograph`. A whole guide costs one to three thousand tokens, one question to `know` about two hundred: read the guide for the kind of thing you're making once, and ask for the rest.
+**The way through, for each kind of thing:** `node studio.mjs guide path`, or one of them: `know path/a-film-or-still`, `a-picture-that-passes-for-a-photograph`, `a-3d-game`, `a-2-bit-game`, `a-screen`, `a-voice`, `from-a-complaint-to-a-cure`. Each step names its tools and the lessons that matter there.
 
 Whatever the kind:
 
-1. Look early, look small, open every picture you make, and name the worst thing in it before changing anything.
-2. Before showing it, write down what you expect them to find: `node studio.mjs learn piece NAME weak="..."`.
-3. Afterwards, their words go in as they said them (`learn verdict`), then what you made of them (`learn lesson`).
+1. List every separate part of the request first, and tick each one off before you show anything.
+2. Look early, look small, open every picture you make, and name the worst thing in it before changing anything.
+3. Before showing it, write down what you expect them to find: `node studio.mjs learn piece NAME weak="..."`.
+4. Afterwards, their words go in as they said them (`learn verdict`), then what you made of them (`learn lesson`).

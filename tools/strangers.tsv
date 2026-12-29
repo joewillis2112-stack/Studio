@@ -1,0 +1,209 @@
+a-saved-picture-proves-nothing-changed	I diffed it against the saved screenshot and they match, so we're good?
+a-warm-machine-hides-faults	works on my laptop after the caching change, pushing it now?
+averages-hide-errors	average drift only 8 percent, numbers look ok to me, shipping?
+doubt-the-numbers-before-the-person	the report says all green but I swear the output looks off to me
+judge-with-something-that-can-see-it	the checker says it loads fine, that's enough right? about to send it
+look-from-every-side	just finished the model, looks good from the front, next thing?
+prove-the-check-can-fail	test passes every time, love that, can I trust it now?
+the-setup-can-hide-the-bug	my test passes but the setup seems to do half the work, weird
+work-a-number-out-once	two spots calculate the same thing and now they disagree by a bit
+a-warm-light-in-a-dim-sky	night scene feels flat, sky's too bright and no real warm spot
+a-weak-close-up-lacks-detail	close up of the bread looks smooth and plastic, more light won't help?
+an-animals-thoughts-are-in-its-ears	the horse looks confused in the clip but I can't say why
+arrive-notice-decide	twelve seconds and nothing happens, mule just stands there, what now
+one-event-one-frame	the door slams but the sound comes a beat late and it feels off
+scanned-things-and-your-own-hero	the hero is a random downloaded model and looks like everyone else's
+something-small-moves-by-itself	the field looks dead, nothing happening, how do I make it feel alive
+what-to-look-for-in-a-frame	one frame has grass over the props and bright white spots, anything else?
+body-walk-and-hair-from-three-places	the animal walks ok but the hair looks off and I'm stuck on the gait
+numbers-then-pictures	stills look fine but the animation has a jerky stop somewhere
+reach-is-measured-against-the-body	walk looks like skating, legs are sliding around the body
+blenders-fluid-solver-crashes	fluid sim keeps crashing blender, whole thing dies every time
+motion-blur-triples-the-time	render went from 30s to over a minute, I didn't change much
+plant-files-hold-a-demo-object	the grass has weird repeating balls in it, what's that
+solid-blades-beat-cards	grass looks flat and fake in the distance, the cards look bad
+ten-samples-look-like-eighteen	render takes forever for a dim sunset, can I drop the samples?
+check-every-core-loop-after-a-rewrite	we rewrote the view, looks nice, everything else should still work right
+examples-are-ideas	there are like forty examples, do I need to do all of them?
+force-the-rare-screens	game seems fine but I haven't seen the game over screen in ages
+match-a-famous-relative-first	I want to add my own twist to the platformer, let's get clever with it
+rules-with-nothing-drawn	how do I test the game logic without drawing anything, too slow to play
+show-what-is-being-asked	bots beat it easily but my friend got stuck, no idea what to do
+start-in-light	first level starts in pitch dark with monsters, people say it's unfair
+wrap-angles-every-time	the enemy turns and then stops working after a couple of spins
+a-stale-lesson-is-worse-than-none	the tool changed a bit, do the old notes still hold up?
+agreement-is-not-evidence	all three of the other copies say the same thing so it must be right
+ask-dont-load	should I read the whole guide before starting or just the bit I need
+change-lessons-one-at-a-time	I want to rewrite the whole lessons file in one go, good idea?
+name-a-file-by-what-it-claims	new file called stuff2 final, nobody will know what it is
+records-are-never-rewritten	the old log has a wrong entry, should I just fix it up
+say-how-it-stands-to-its-neighbours	new note kind of contradicts the old one, which one stays?
+store-what-a-fresh-instance-gets-wrong	should I write down that you should save files before closing?
+what-must-not-happen-is-checked-not-told	the rule says don't touch the saved data but it got touched again
+a-slash-slash-silences-the-line	half my code line vanished after a comment, why is the rest gone
+blender-comes-from-pip	I downloaded blender from the site but the tool blocks it, what gives
+chromium-needs-gl-env	the 3d picture is half blank in the headless browser
+four-cores-no-graphics-card	each frame takes forever on this box, like minutes, is it broken?
+github-reaches-the-sessions-repos-only	can't reach the other repo, says access denied, I'm sure it's there
+heredocs-eat-backslashes	my python script loses its backslashes when I paste it in
+only-git-survives	the build folder vanished after the session, lost my work?
+set-samples-before-the-first-render	I changed the sample count and the render still looks identical
+some-sites-refuse-python	the site gives 403 to my script but works fine in the browser
+the-cuew-error-is-harmless	blender log shows a scary CUEW error, is my install busted?
+a-2-bit-game	I want a little 2-bit game, where do I even start
+a-3d-game	want a 3d game that runs in the phone browser, where to begin
+a-film-or-still	making a short film, what's the order of steps to get it done
+a-picture-that-passes-for-a-photograph	want a pic that looks like a real phone snap, what do I do first
+a-screen	need a new menu screen for the game, what should I figure out before layout
+a-voice	the character needs to talk, how do I get the speech to sound right
+a-thin-request-needs-a-person	asked for a normal phone photo of a kitchen, it's bland, help
+size-it-to-the-request	the joke is way too loud in this simple product shot, tone it down?
+somebody-made-this	the cake has sugar eyes, should I keep them or ditch them
+the-odd-thing-may-be-the-best	there's a weird little detail in it, sorry it's odd, want me to remove it?
+wrong-light-looks-fake-not-oddness	the cake looks fake even though the decorations are normal, why
+44-pixels	buttons on the phone are tiny, I keep missing them
+check-these-sizes	looks great on my desktop, will it fit a phone screen?
+fonts-change-size-late	text jumps around when the page first loads, layout gets messed up
+headless-hides-touch-bugs	tests pass but on my real phone scrolling is broken
+ios-double-tap-zoom	on iphone the whole thing zooms when I tap fast twice
+keep-a-quick-tap	fast taps on the buttons do nothing sometimes
+never-resize-the-canvas-in-play	every time the screen resizes the game flashes black
+software-drawing-says-nothing-about-speed	rendering here looks smooth, does that mean it's fast on phones?
+tap-highlight	every tap flashes a blue box on the phone
+threejs-colour-twice	my scene colors look washed out, too bright on the baked light
+touch-action-on-the-play-area-only	lists stop scrolling on iphone since I added a touch rule
+go-close	product photo of the mug looks tiny in a huge empty frame
+lettering-is-read-first	the label on the bottle is backwards and blurry, people notice it first
+quality-is-what-was-asked-for	too clean and sharp, make the camera worse so it looks real?
+show-the-side-a-child-would-draw	tape measure looks weird from behind, nobody can tell what it is
+the-words-set-the-dials	doesn't look like the request, lighting is off, how do I fix it
+who-took-this-and-why	the photo looks like a staged studio ad, but I asked for a snap
+every-light-tells-the-same-story	room has two light colours, looks fake when I check the shadows
+judge-light-in-clay	can't tell if the lighting is right with all the paint on
+let-the-camera-be-wrong-about-colour	the room looks super yellow, can I fix it in post?
+never-fix-dark-by-turning-up-a-lamp	photo's too dark, should I crank the lamp brightness
+one-main-light	the room has lights coming from everywhere, shadows are a mess
+say-what-each-light-is	all my lights are just generic white, the room looks flat
+two-lights-must-both-be-seen	the lamp light vanishes when the sun is on, why
+nothing-small-is-set-down-by-hand	I placed the crumbs one by one and it looks unnatural, taking forever
+scans-arrive-clean-and-frozen	the scanned strap floats in the air, looks weird
+set-things-on-what-is-really-there	crumbs take a whole minute to place, too slow
+soft-things-thin-out	the frosting looks like it's floating on the cake
+someone-was-here	the kitchen looks way too clean, nobody's ever cooked there
+cracks-are-cut-not-painted	the crack on the wall looks like flat paint, no depth
+even-shine-gives-a-scan-away	the banana shines like plastic, looks fake
+no-surface-is-one-even-gradient	the metal looks brand new everywhere, too uniform
+nothing-is-flat-round-or-straight	table looks perfectly flat and everything is too neat
+thin-things-let-light-through	the leaves look solid, like cardboard
+as-soft-as-the-camera-is	pic looks crisp as a pro camera, but I wanted a phone look
+grain-comes-last	added grain but it's gone when I shrink the photo
+one-picture-one-camera	I mixed two camera settings and the picture looks off
+render-4000-wide	the hole in the small R disappears when I zoom in
+crops-beside-crops	our crop vs their crop, hard to tell which is which
+measure-against-the-right-crowd	it passes all the checks, but it looks wrong next to normal photos
+say-what-you-expect-first	I'm just looking at it, feels good to me, can we ship?
+where-to-look-first	a bunch of stuff looks wrong and I don't know where to start
+darkest-tone-is-not-black	the darkest bits in my shot look like pure black, too harsh
+glass-is-drawn-by-its-dark-edges	the glass looks like a plain sheet, no water line
+good-renders-already-pass	saw a real-looking kitchen online, turns out it has a render logo
+snapshots-have-one-colour-of-light	every snapshot I took has one weird yellow tint over everything
+used-things	the mug looks brand new, no stains, too perfect
+white-china-is-not-white	the plate is pure white and looks like plastic
+draw-small-look-large	my little moth sprite looks like an angry face when zoomed in
+feet-stay-on-the-ground	the walk cycle looks like scissors, legs just swing
+pictures-come-from-film-scenes	making all the sprites by hand is taking forever
+text-at-least-ten-pixels	the text is unreadable on my phone, super tiny
+weather-goes-behind-the-actors	fog covers the mules totally, can't see them
+a-whole-html-document	file upload says too big, the html is huge, what do I do
+confirm-returns-false	the confirm box never says yes on the claude page
+the-two-games-pages	where's the link for the long dusk page again, need the update
+a-tenth-of-the-screen	the text box covers half the phone screen, too much
+clarity-before-personality	buttons look cool but I can't tell what to press
+cover-the-title	the menu looks like any other game, no identity
+decoration-that-answers	the decorative eye just sits there, does nothing when I aim
+each-line-is-worth-reading-once	same dialogue line gets repeated five times, boring
+every-person-has-a-face	npc faces all look identical and blank
+one-idea-through-everything	music and menus feel like they come from different games
+personality-in-words-not-lettering	title font is all loud handwriting, looks cheesy
+text-fits	the long name spills off the box on small screens
+type-is-not-personality	buttons look like a generic web page, bland
+what-must-be-read-is-plain	instructions text is all in cursive, hard to read
+alive-means-breath-feet-and-voice	the creature moves like a statue but makes no sound
+check-a-tools-timings	voice lines come out a little late compared to the mouth
+give-low-sounds-an-edge	the hoofbeats are silent on my phone speaker
+measure-it-three-ways	sounds fine in the editor, but weird on the phone
+never-say-it-sounds-good	I said the mix sounds great, do you agree?
+test-misheard-speech-step-by-step	the voice says fenceable instead of sensible, what's going on
+a-rough-shape-from-one-picture	I only have one photo, can I make a 3d model from it?
+doors-that-are-closed	the youtube transcript won't download, keeps refusing
+fonts	need a nice font for the title, where to get one free
+game-art-and-icons	need some free icons for the menu, which sites are safe
+how-other-games-look	I want the game to look like the good ones, where to peek
+lighter-meshes	my model has way too many polygons and runs slow
+look-for-an-open-rebuild-first	about to write a physics system from scratch, is that dumb?
+modelling-code	need code to cut shapes and bevel edges like blender does
+models-surfaces-skies	need a sky and some wood texture, where do I find free ones
+no-outside-image-or-video-model	why not just use an AI video generator for this
+objaverse-models	want a walking animal model with a skeleton, know a source?
+photographs-to-study	need real photos for reference, anywhere open to look at
+recorded-sounds	need a few sound effects, any free ones I can actually use
+sculpting-code	I want smooth voxel ground I can sculpt, what code options?
+snapshots-to-show	need some real street photos for the game, any free ones?
+unwrapping-code	my mesh has no uv map, textures look stretched
+voices-and-a-listener	need a voice for the characters, and something to check what it said
+a-blind-test-is-made-in-silence	setting up the photo test, what should I say to the tester?
+a-cause-is-seen-before-it-is-named	something looks like a light map bug, but is it really?
+a-direction-written-down-is-not-acted-on	I told you the new priority but the old task is still at the top
+check-claims-about-other-projects	the readme says this library does everything, sure?
+check-what-was-meant	they said too good a camera, so we made it worse, but that wasn't it
+direct-and-short	your reply has so much fluff, just tell me yes or no
+finish-before-moving-on	I've got six half-done things, we keep starting new ones
+look-before-writing-or-deleting	a file got overwritten, and a delete removed more than I wanted
+no-check-ins-unless-asked	keep pinging me every hour about nothing, stop
+often-on-a-phone	I'm on my phone, can I open that link there?
+say-when-a-reply-was-stopped	the answer just cut off mid sentence, what happened?
+say-where-things-are	I can't find the finished file, did anything even get done?
+their-eye-is-the-best-instrument	all the numbers pass but I can see it looks wrong to me
+weeks-in-a-loop	we keep adding features from that other product and nothing ships
+check-it-as-it-will-be-met	works on my desktop, will it work at the user's phone size?
+decide-what-it-is-first	about to start a scene but I don't know what's happening in it
+full-render-last	the full render is taking forever, I'm stuck waiting
+grey-physics-and-close-up	lighting and small objects look off but I can't pin it down
+look-at-real-ones-first	about to render a kitchen, should I look at a reference first?
+say-what-is-wrong-first	I keep tweaking stuff without knowing what's actually wrong
+show-it-plainly	here's the result, what should I say about it to them?
+take-it-apart	the image looks weird but there are too many lights to guess
+ugly-on-screen-fast	I'm spending ages on details before anything's on screen
+when-the-careful-way-runs-dry	we're going in circles on the same question, stuck
+one-render-at-a-time	two browser tests running together keep failing for no reason
+over-a-minute-goes-in-the-background	the download's been hanging for ages and froze my terminal
+push-at-every-point-worth-keeping	session timed out and my folder is empty again
+time-only-what-was-timed	the job will take about 20 minutes, probably, right?
+wait-by-process-id	my script waits forever, it keeps finding itself
+build-only-what-a-piece-needs	should I build a whole tool for this one little thing?
+develop-dont-render-again	every tweak means another full render, too slow
+quiet-commands	terminal is flooded with blender output, can't read anything
+reuse-the-set	I'm building the same room again for the next scene
+small-looks	full res images take forever to open, can I just look at small ones?
+find-the-principle	the curls defy physics, fixed that one, but is it the only one?
+tell-it-in-their-terms	the update says it changed the function, what does that mean for me?
+a-new-tool-is-listed-the-same-day	made a new tool, forgot where to note it, next one will redo it
+everything-has-one-home	files are all over the top folder, where should things go?
+finished-things-are-committed-once	the built game is 17 MB and keeps getting re-saved in git
+notes-travel-with-the-work	fixed the thing but forgot to write down the notes
+one-commit-one-thing	my commit has five unrelated changes stuffed in, messy
+test-before-a-push	about to push the kit changes, anything to check first?
+the-way-to-push	push got rejected, should I force it through?
+a-draft-map-is-coarse	the light on the small props has weird stripes, bug?
+bake-again-after-any-change	I changed the shapes but the old light is still on them, camouflage
+bake-as-one-object	baking 276 objects one by one never finishes
+keep-blue-out-of-fire	the fire turns pink when it gets bright
+light-goes-in-grey-planes	light data looks banded in the dark, colour is blurred
+mist-takes-the-grounds-colour	distance fog turns the plain into a blue lake
+roll-light-off-beside-a-lamp	rocks near the lamp look bleached and white
+scans-carry-false-emission	every prop near the fire glows red, even the rocks
+zero-size-holes-break-a-bevel	one broken shape and the whole texture atlas is empty
+a-winning-bot-may-be-stuck	the bot keeps winning, but it's just standing on a crate
+clamp-before-pow	a glow spreads over the whole screen on some phones, bad number?
+shrink-the-picture-not-the-canvas	I want fewer pixels drawn, resizing the canvas breaks things
+what-made-frames-cheaper	frames got a lot faster after a few changes, which one did it?

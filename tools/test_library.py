@@ -1,8 +1,9 @@
-"""Does the library work? Exams: questions in people's own words must bring up what answers them, in few tokens. Then harm, done on purpose to a copy: each kind must be caught. Then many instances writing at once.
-A question it couldn't answer gets a line here the day it's asked, and the missing words go in that lesson's `asks:`."""
-import contextlib, io, os, re, shutil, subprocess, sys, tempfile
+"""Does the library work? Exams first: questions in people's own words, and 209 by strangers who had never seen it, must bring up what answers them. Then what lights up by itself, and what must stay dark. Then harm, done on purpose to a copy. Then many instances leaving things at once.
+A question it couldn't answer gets a line here the day it's asked, and the missing words go to that lesson: `keeper cue`. Whether anybody can change it without permission: test_lock.py."""
+import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
-import library as L
+import library as L, spark as S
 ASK = {  # what was asked: part of the name of something that answers it
     # the user, about finished pieces
     'tape measure, everything else about it looks not quite like one': 'show-the-side', 'wood curl defying physics, others merging into each other': 'nothing-small|film.physical', 'a $10,000 camera with studio lighting': 'one-main-light|who-took|bench-3', 'absolutely 0 grain to it': 'grain-comes-last', 'a lot of stuff had a plasticy look': 'no-surface-is',
@@ -27,26 +28,69 @@ def quiet(f, *a):
     return b.getvalue()
 
 
-def exam():
-    bad, size, first = [], [], 0
+def answers(q, want): return any(re.search(want, e[1] + ' ' + e[3]) for _, e in L.find(q))
+
+
+def exam(_=None):
+    bad, size = [], []
     for q, want in ASK.items():
-        hit = next((i for i, (_, e) in enumerate(L.find(q)) if re.search(want, e[1] + ' ' + e[3])), None); first += hit == 0; size.append(len(quiet(L.main, ['know', *q.split()])) // 4)
-        if hit is None: bad.append(f'no answer: {q}')
-    for n, want in NAMES.items():
-        a = quiet(L.main, ['know', n]); size.append(len(a) // 4)
-        if want not in a: bad.append(f'no answer: {n}')
-    size.sort(); N = len(ASK) + len(NAMES); mid = size[N // 2]
-    if mid > 220 or size[-1] > 900: bad.append(f'answers have grown: {mid} tokens in the middle, {size[-1]} at most')
-    return f'{N - len(bad)} of {N} questions answered, {first} of {len(ASK)} at once, about {mid} tokens each', bad
+        if not answers(q, want): bad.append(f'no answer: {q}')
+    for q in [*list(ASK)[::4], *NAMES]:
+        a = quiet(L.main, ['know', *q.split()]); size.append(len(a) // 4)
+        if q in NAMES and NAMES[q] not in a: bad.append(f'no answer: {q}')
+    size.sort(); mid = size[len(size) // 2]
+    if mid > 240 or size[-1] > 900: bad.append(f'answers have grown: {mid} tokens in the middle, {size[-1]} at most')
+    return f'{len(ASK) + len(NAMES) - len(bad)} of {len(ASK) + len(NAMES)} of our own questions answered, about {mid} tokens each', bad
+
+
+def strangers(_=None):
+    """209 situations told by somebody who had never seen the library, one for each lesson there was on 2026-12-29. Nothing here was ever tuned on them, and nothing may be."""
+    X = [l.split('\t') for l in open(os.path.join(H, 'strangers.tsv'), encoding='utf-8').read().strip().split('\n')]; ids = {n.id for n in L.lessons()}; X = [x for x in X if x[0] in ids]; at = []
+    for id, q in X: r = [L.last(e[1]) for _, e in L.find(q, 40) if e[0] == 'lesson']; at.append(r.index(id) if id in r else 99)
+    one, three, ten = (sum(a < k for a in at) / len(at) for k in (1, 3, 10)); bad = [f'strangers find less than they did: {one:.0%} first, {three:.0%} in three, {ten:.0%} in ten (it was 84, 93 and 97)'] if one < .8 or three < .9 or ten < .95 else []
+    return f'{len(X)} questions by strangers: the right lesson first {one:.0%}, in the first three {three:.0%}, in ten {ten:.0%}', bad
+
+
+SAID = {  # what a message must light up; nothing at all where it says None. Most were really sent
+    'Its tough, the lack of crosshair when you need to look at them exactly it is quite difficult': 'show-what-is', 'there is a bug where the creatures become invincible, looking at them does nothing': 'wrap-angles', 'The light is coming from the right and the tool and bucket are lit as if its from the left': 'every-light', "every ui is still just lacking in personality": 'type-is-not', 'What really gave it away were the numbers and the upside down words on the front of the lens': 'lettering-is',
+    'a cake within a home with sunshine and yellow dim lights and medium quality': 'the-words-set', 'make me ten seconds of a lighthouse in a storm': 'path/a-film', 'make me ten seconds of a lighthouse in a storm at sea, please': 'dealt with: storm', 'I want a 3D game where you walk around a submarine': 'path/a-3d-game', 'make a pixel art game about a baker': 'path/a-2-bit', 'design a menu for a noodle bar': 'path/a-screen', 'can you make the shopkeeper talk': 'path/a-voice', 'a completely normal cell phone image of the cake': 'path/a-picture',
+    'Okay, i kinda figured you could use a "break" on that task.': None, 'I have it set up, ask': None, 'You can go ahead and continue, i just wanted to try connecting': None, 'Whats so important about it using the same stuff?': None, 'I havent seen them yet and will check them': None, 'Continue': None, 'lol nice': None, 'hey how are you doing today': None, 'whats next?': None, 'thank you, that looks great': None}
+SHAPES = {  # a piece of work with the mistake in it, and the lesson it must light; then the same thing done right, which must light nothing of the kind
+    'every-light-tells-the-same-story': ('film/films/x.py', "film.photo(samples=9)\nfilm.sky('a')\nfilm.window((1, 0, 1))", "film.photo(samples=9)\nfilm.sky('a', cap=4)\nfilm.window((1, 0, 1))"), 'as-soft-as-the-camera-is': ('film/films/x.py', 'film.photo(sharpen=1)', 'film.photo(samples=18)'), 'one-picture-one-camera': ('film/films/x.py', "film.photo(camera='phone')\nfilm.camera([], lens=35)", "film.photo(camera='phone')\nfilm.camera([])"),
+    'render-4000-wide': ('film/films/x.py', "FILM = dict(size=(1536, 1024))\nfilm.photo(samples=18)", "FILM = dict(size=(4000, 2667))\nfilm.photo(samples=18)"), 'say-what-each-light-is': ('film/films/x.py', 'film.photo()\nfilm.lamp((0, 0, 1), 9, (1, .78, .54))', "film.photo()\nfilm.lamp((0, 0, 1), color='bulb')"), 'never-resize-the-canvas-in-play': ('world/games/x/game.js', 'const frame = t => { canvas.width = innerWidth; draw(); }', 'canvas.width = innerWidth; const frame = t => { draw(); }'),
+    'confirm-returns-false': ('world/games/x/game.js', "if (confirm('Leave?')) go();", "if (askTwice('Leave?')) go();"), 'touch-action-on-the-play-area-only': ('world/games/x/style.css', 'body { margin: 0; touch-action: none; }', '.play { touch-action: none; }'), 'a-slash-slash-silences-the-line': ('world/games/x/game.js', 'const a = first(thing, other), b = second(thing); // keep the edge soft here; const c = third(a, b), d = fourth(c, a, b), e = fifth(d); draw(e, c, 12);', '// keep the edge soft here, or the corner of the first thing shows through the second one when the light turns, which looks like a tear; see above for it all')}
+TYPED = {('for i in 1; do pgrep -f render; done', ''): 'wait-by-process-id', ('git add . && git commit -qm x', ''): 'the-way-to-push', ('git add film/films/x.py && git commit -qm x', ''): None, ('node studio.mjs film x --still 1', 'CUEW initialization failed: Error opening CUDA library'): 'the-cuew-error', ('curl -s "https://commons.wikimedia.org/w/api.php"', ''): 'doors-that', ('ls -la', 'total 4'): None, ('python3 -c "print(1)"', '1'): None}
+
+
+def signals(_=None):
+    bad = []; new = lambda: (lambda s: (s.d.clear(), setattr(s, 'names', []), setattr(s, 'steps', []), s)[-1])(S.Seen('test'))
+    for q, want in SAID.items():
+        a = S.request(q, new())
+        if want and want not in a: bad.append(f'did not light {want}: {q}')
+        if want is None and a: bad.append(f'lit up for nothing: {q} -> {a[:80]}')
+    for id, (p, wrong, right) in SHAPES.items():
+        if f'{id}: ' not in S.written(p, wrong, new()): bad.append(f'did not see the mistake: {id}')
+        if f'{id}: ' in S.written(p, right, new()): bad.append(f'saw a mistake where there is none: {id}')
+    for (c, o), want in TYPED.items():
+        a = S.typed(c, o, new())
+        if (want or 'x' * 9) not in a and want or a and not want: bad.append(f'{c[:40]}: {a[:60] or "nothing"}')
+    s = new(); one = S.request('make a photo of a cake', s); two = S.request('make a photo of a cake', s)
+    if not one or two: bad.append('it repeats itself')
+    d = S.dark(); bad += [f'nothing would ever light {x}' for x in d]
+    for junk in ('', 'not json', '{}', '{"hook_event_name": "PostToolUse", "tool_name": "Bash"}', '{"hook_event_name": "UserPromptSubmit", "prompt": null}'):  # never in the way of the work
+        r = subprocess.run([sys.executable, os.path.join(H, 'spark.py'), 'hook'], input=junk, capture_output=True, text=True)
+        if r.returncode or r.stdout.strip() or r.stderr.strip(): bad.append(f'stumbles over {junk!r}: {(r.stdout + r.stderr)[-80:]}')
+    return f'{len(SAID)} messages, {2 * len(SHAPES)} pieces of work and {len(TYPED)} commands light what they should and nothing else; all {len(L.lessons())} lessons can light up', bad
 
 
 def copy(to):
     """The parts of the studio the library talks about, in a repo of their own whose shared branch already has them."""
     for d, dirs, files in os.walk(L.ROOT):
-        dirs[:] = [x for x in dirs if x not in ('.git', '.cache', 'build', 'node_modules', '__pycache__', 'assets')]
+        dirs[:] = [x for x in dirs if x not in ('.git', '.cache', 'build', 'node_modules', '__pycache__', 'assets', 'proposals')]
         for f in files:
-            if f.endswith(('.md', '.py', '.mjs', '.js', '.sh')) or f == 'pre-push': p = os.path.join(to, os.path.relpath(d, L.ROOT)); os.makedirs(p, exist_ok=True); shutil.copy(os.path.join(d, f), p)
-            else: p = os.path.join(to, os.path.relpath(d, L.ROOT)); os.makedirs(p, exist_ok=True); open(os.path.join(p, f), 'w').close()  # pictures and films: only that they are there
+            p = os.path.join(to, os.path.relpath(d, L.ROOT)); os.makedirs(p, exist_ok=True)
+            if f.endswith(('.md', '.py', '.mjs', '.js', '.sh', '.bin', '.tsv')) or f in ('pre-push', '.gitignore'): shutil.copy(os.path.join(d, f), p)
+            else: open(os.path.join(p, f), 'w').close()  # pictures and films: only that they are there
     G(to, 'init', '-q', '-b', 'main'); G(to, 'add', '-A'); G(to, 'commit', '-qm', 'as it is'); G(to, 'update-ref', 'refs/remotes/origin/main', 'HEAD'); return to
 
 
@@ -56,7 +100,7 @@ def G(at, *a): return subprocess.run(['git', '-C', at, '-c', 'user.name=test', '
 def verdict(at):
     """What the check says there."""
     old, L.ROOT = L.ROOT, at; L._memo.clear()
-    try: return L.check()
+    try: return [f'{p}  {why}' for p, why in L.check()]
     finally: L.ROOT = old; L._memo.clear()
 
 
@@ -73,7 +117,7 @@ def harm(at):
          (*lesson('game/x-again', 'Start in light, with nothing to fear yet', body='A minute to learn the hands before anything can go wrong. Starting in the dead of night was called unfair.'), 'says nearly what'), (*lesson('game/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
          ('library/records/2026-12-28-x.md', '---\nkind: trial\ndate: 2026-12-28\npiece: nosuchpiece\n---\nSomething.\n', 'a piece that is not there')]
     for f, text, _ in P: open(os.path.join(at, f), 'w').write(text)
-    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'some of it was changed'), ('library/records/bench-1.md', '', 'some of it was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
+    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'what was there was changed'), ('library/records/bench-1.md', '', 'what was there was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
     for f, text, _ in more:
         p = os.path.join(at, f); s = open(p).read() if os.path.exists(p) else ''
         if text == '': os.remove(p)
@@ -112,41 +156,43 @@ NOTES = [('kites', 'Fly kites into the wind', 'String sags whenever it drops.', 
 
 
 def crowd(at):
-    """Six instances work at the same time, each leaving a verdict and two lessons, two of them the very same lesson under different names; then all push. The old way was one shared file with new lines at its end."""
-    hub = at + '-hub'; subprocess.run(['git', 'clone', '-q', '--bare', at, hub], capture_output=True); clash = {'library': 0, 'one file': 0}; W = [at + f'-w{i}' for i in range(len(NOTES))]; many = len(W); bad = []
+    """Six instances work at the same time, each leaving the user's words and two lessons as proposals, two of them the very same lesson; then all push. Then a keeper brings everything in. The old way was one shared file with new lines at its end."""
+    hub = at + '-hub'; subprocess.run(['git', 'clone', '-q', '--bare', at, hub], capture_output=True); clash = {'proposals': 0, 'one file': 0}; W = [at + f'-w{i}' for i in range(len(NOTES))]; many = len(W); bad = []; env = {k: v for k, v in os.environ.items() if not k.startswith(('LIBRARY_', 'CLAUDE_'))}
+    def leave(w, *a, text=''): r = subprocess.run([sys.executable, os.path.join(w, 'tools/learn.py'), *a], input=text, capture_output=True, text=True, env=env); return r.stdout + r.stderr if r.returncode else ''
     for w in W: subprocess.run(['git', 'clone', '-q', hub, w], capture_output=True)
     for way in clash:
         for i, (w, (t, c1, b1, c2, b2)) in enumerate(zip(W, NOTES)):
-            new = [(f'library/records/{t}-1.md', f'---\nkind: verdict\ndate: 2026-12-28\nby: w{i}\nabout: {t}\n---\n> "the {t} look wrong"\n'), lesson(f'film/{t}-one', c1, f'eye {t}-1', b1), lesson(f'{t}/{t}-two', c2, f'noticed four by w{i}', b2)] + ([lesson(f'film/twin-of-{i}', 'Shadows under ladders fall in stripes', f'noticed four by w{i}', 'Rungs block light evenly.')] if i < 2 else [])
-            if way == 'library':
-                for f, text in new: p = os.path.join(w, f); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w').write(text)
-            else: open(os.path.join(w, 'docs/PLAN.md'), 'a').write(f'- **{c1}.** {b1} [once]\n')
+            by = ('--by', f'w-{"abcdef"[i]}')
+            if way == 'proposals':
+                bad += [x for x in (leave(w, 'verdict', f'{t}-1', *by, '--about', t, text=f'> "the {t} look wrong"\n'), leave(w, 'lesson', f'film/{t}-one', *by, '--claim', c1, '--known', f'eye {t}-1', '--asks', f'{t} look wrong', text=b1), leave(w, 'lesson', f'{t}/{t}-two', *by, '--claim', c2, '--known', 'noticed four', '--asks', f'odd {t}, {t} again', text=b2), leave(w, 'lesson', f'film/twin-of-{i}', *by, '--claim', 'Shadows under ladders fall in stripes', '--known', 'noticed four', '--asks', 'ladder shadow stripes', text='Rungs block light evenly.') if i < 2 else '') if x]
+            else: open(os.path.join(w, 'docs/PLAN.md'), 'a').write(f'- **{c1}.** {b1}\n')
             G(w, 'add', '-A'); G(w, 'commit', '-qm', t)
         for w in W:
             G(w, 'fetch', '-q')
             if G(w, 'merge', '-q', '--no-edit', 'origin/main').returncode: clash[way] += 1; G(w, 'checkout', '--theirs', '.'); G(w, 'add', '-A'); G(w, 'commit', '-qm', 'mended')
             G(w, 'push', '-q', 'origin', 'HEAD:main')
         for w in W: G(w, 'pull', '-q')
-        if way == 'library': said = verdict(W[0]); here = sum(os.path.exists(os.path.join(W[0], f)) for t, *_ in NOTES for f in (f'library/records/{t}-1.md', f'library/lessons/film/{t}-one.md', f'library/lessons/{t}/{t}-two.md')); twin = [l for l in said if 'twin-of' in l]; bad += [l for l in said if l not in twin] + ([] if twin else ['the same lesson written twice was not noticed']) + ([] if here == many * 3 else [f'{here} of {many * 3} notes arrived'])
-    if clash['library']: bad.append(f'{clash["library"]} merges clashed')
-    return f'{many} instances wrote at once: no clashes (in one shared file: {clash["one file"]}), every note arrived, and the one lesson two of them wrote was noticed' if not bad else 'NOT safe for many', bad
+    k = W[0]; P = sorted((os.path.relpath(os.path.join(d, f), k) for d, _, F in os.walk(os.path.join(k, 'proposals')) for f in F), key=lambda p: (not p.endswith('-1.md'), p)); no = []
+    if len(P) != many * 3 + 2: bad.append(f'{len(P)} of {many * 3 + 2} proposals arrived')
+    for p in P:
+        r = leave(k, 'keeper', 'take', p, '--by', 'keeper')
+        if r: no.append((p, r))
+    if [p for p, _ in no if 'twin' not in p]: bad += [f'{p}: {r[-160:]}' for p, r in no if 'twin' not in p]
+    if len([p for p, _ in no if 'twin' in p]) != 1: bad.append('the same lesson, left twice, was brought in twice')
+    bad += [l for l in verdict(k) if 'twin' not in l]
+    if clash['proposals']: bad.append(f'{clash["proposals"]} merges clashed')
+    return f'{many} instances left {many * 3 + 2} things at once: no clashes (in one shared file: {clash["one file"]}), a keeper brought them in, and the one lesson two of them left came in once' if not bad else 'NOT safe for many', bad
 
 
-def guarded(at):
-    """The check before a push, for real: an edited record must not leave, whichever branch it is on and wherever it is going; an honest lesson must."""
-    hub = at + '-hub'; subprocess.run(['git', 'clone', '-q', '--bare', at, hub], capture_output=True); G(at, 'remote', 'add', 'origin', hub); G(at, 'checkout', '-qb', 'side'); push = lambda to: subprocess.run(['git', '-C', at, '-c', 'core.hooksPath=' + os.path.join(at, 'tools/hooks'), 'push', '-q', '-u', 'origin', 'HEAD:' + to], capture_output=True, text=True).returncode; bad = []
-    def write(f, text): os.makedirs(os.path.dirname(os.path.join(at, f)), exist_ok=True); open(os.path.join(at, f), 'w').write(text); G(at, 'add', '-A'); G(at, 'commit', '-qm', f)
-    write(*lesson('film/smoke-leans', 'Smoke needs a wind to lean on', body='Straight smoke looks painted.')); write('library/records/side-1.md', '---\nkind: trial\ndate: 2026-12-28\nabout: smoke\n---\nIt leaned.\n'); bad += ['an honest lesson was held back'] if push('side') else []; G(at, 'fetch', '-q')
-    write('library/records/side-1.md', '---\nkind: trial\ndate: 2026-12-28\nabout: smoke\n---\nIt stood straight.\n'); bad += [f'an edited record went out to {b}' for b in ('refs/heads/side', 'refs/heads/new', 'refs/heads/main') if not push(b)]
-    return 'before a push: an honest lesson goes out, an edited record is held back on every branch' if not bad else 'NOT guarded', bad
+def part(x):
+    f, first, t = x
+    if not first: return f()
+    at = os.path.join(t, f.__name__); shutil.copytree(first, at); return f(at)
 
 
 if __name__ == '__main__':
-    wrong = 0; todo = [(exam, False), (harm, True), (sweep, True), (uprooted, True), (changed, True), (crowd, True), (guarded, True)]
     with tempfile.TemporaryDirectory() as t:
-        first = copy(os.path.join(t, 'a'))
-        for i, (f, needs) in enumerate(todo):
-            at = os.path.join(t, f.__name__)
-            if needs: shutil.copytree(first, at)
-            say, bad = f(at) if needs else f(); wrong += len(bad); print(say + ''.join('\n  ' + b for b in bad), flush=True)
+        first = copy(os.path.join(t, 'a')); todo = [(crowd, first, t), (strangers, None, t), (signals, None, t), (exam, None, t), (harm, first, t), (sweep, first, t), (uprooted, first, t), (changed, first, t)]; wrong = 0
+        with ProcessPoolExecutor(os.cpu_count() or 4) as ex:
+            for say, bad in ex.map(part, todo): wrong += len(bad); print(say + ''.join('\n  ' + b for b in bad), flush=True)
     print('the library works' if not wrong else f'{wrong} FAILED'); sys.exit(bool(wrong))

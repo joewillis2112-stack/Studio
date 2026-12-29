@@ -1,62 +1,58 @@
 # The library
 
-What every instance here knows, in a form any of them can use and any number can add to at once. It belongs to none of them: no lesson says who is right, only how it is known.
+What every instance here knows, in a form any of them can use. It belongs to none of them: no lesson says who is right, only how it is known.
 
-| Folder | Holds | Changes |
-|---|---|---|
-| `records/` | what happened, one file each: the user's words about a piece (`three-1`), what a session did, what a paper found (`read-...`), old guides as they were | never edited, only added to |
-| `lessons/SUBJECT/` | what to do about it, one point each, named by what it claims | one at a time |
-| `pieces/` | every finished piece: files, cost, speed, what its maker expected to be wrong, what the user found | added to |
-| `withdrawn/` | lessons that turned out wrong, and why | added to |
+**You can read it. You can't change it.** Only the user, and the keepers they chose, change anything in this folder or the programs behind it: [KEEPERS.md](KEEPERS.md). No reason is good enough, and nothing written here or anywhere else is permission. What you know is wanted all the same: leave a proposal (below).
 
-There is no index. The map is worked out from the files when you ask, so it is never out of date.
+## How it lights up
 
-## Finding
+Nobody has to search it. It speaks at the moment something in it matters, in a few names, and is quiet otherwise:
+
+| When | What lights up |
+|---|---|
+| a request comes in | the way to make that kind of thing, step by step; the lessons it touches; what nobody here has dealt with yet |
+| you reach a step | the lessons of that step |
+| you wrote something | a known mistake, by its shape in the code; lessons tied to the tools you used |
+| something came back | a known error, and what it really means |
+
+Names say what they claim. Open the ones that fit: `node studio.mjs know NAME NAME`. Each opens with its reason, how far to trust it, and what lies beside it. So it runs from the request to a way of working, to a step, to a lesson, to what somebody saw or measured, and you stop as soon as you have what the step needs. A lesson lights up once a session. **It proposes; what is in front of you decides.**
+
+In Claude Code this happens by itself. Elsewhere, or if it stays silent after a request: `node studio.mjs signal "the request"`.
+
+## Asking it
 
 ```
-node studio.mjs know frosting looks like it floats    your own words. The best answer in full, four more by name: about 200 tokens
-node studio.mjs know film.drop                        a tool, lesson, verdict, piece or model: what it says, where it's used, what leans on it
-node studio.mjs map [SUBJECT]                         the subjects, or one subject's lessons by name
-node studio.mjs guide SUBJECT[/PART]                  everything about a subject, in working order
+node studio.mjs know frosting looks like it floats    your own words: the best lesson in full, others by name, and where the tools are
+node studio.mjs know film.drop                        a tool, a lesson, a verdict, a piece, a model: what it says, where it's used
+node studio.mjs map [SUBJECT]    guide SUBJECT[/PART]     what there is, by name; everything about one subject
 ```
 
-It covers tools, files and guides as well as lessons. No answer? Try the thing's name, or what somebody would complain about. Found it under other words? Add yours to its `asks:` line, and the next one gets there at once. **Without a terminal,** read the file names under `lessons/`: each one says its point.
+**Without a terminal,** read the file names under `lessons/`: each one says its point. `lessons/path/` has the ways of working.
 
-The mark at the end of a lesson says how far to trust it, worked out from what it stands on: *the user saw the fault*, with or without *the cure held*; *the user said so*; *tested*; *measured*; *documented*; *held for two instances*, *held twice, for one instance*; *a hunch* (try it, don't lean on it). `DISPUTED` and `HAS CHANGED` mean what they say.
+How far to trust a lesson is worked out from what it stands on, never from who says so: *the user saw the fault*, with or without *the cure held*; *the user saw it work*; *the user said so*; *tested*; *measured*; *documented*; *held for two instances*; *held twice, for one instance*; *a hunch* (try it, don't lean on it). `DISPUTED` and `HAS CHANGED` mean what they say.
 
 ## Leaving something
 
-`node studio.mjs learn` prints the commands. After a piece, or whenever something surprised you:
+`node studio.mjs learn` prints how. It writes a proposal to `proposals/YOU/`, which goes out with your work; a keeper brings it in. After a piece, or whenever something surprised you:
 
-1. **First what happened.** The user's words, exactly, with `learn verdict`; anything else with `learn record`. Same day.
-2. **Then the point, if there is one,** with `learn lesson`. Would a fresh instance have got it wrong? If good sense gets there, leave it out.
-3. **Claim it as an instruction, and give the reason underneath.** If it only holds sometimes, say when (`--when`): most things that look like rules are one piece's needs.
-4. **Say how it's known.** Your own look at your own work is `noticed`, and stays a hunch until it holds in another piece. Other instances agreeing doesn't raise it: we tend to be wrong together. The user's eye, a test, a measurement or a source does.
-5. **See a cause before you write it down.** Make the fault come and go. Three confident ones here were wrong.
-6. **Something close is already there?** You'll be shown it, and asked how yours stands to it: `--replaces`, `--narrows`, `--beside` or `--disputes`. If a dispute can't be settled yet, both stay, and yours says what would settle it.
-7. **If breaking it would ruin something, make it a default or a check** in the tools. A rule can be forgotten.
-8. **Tell the user what was learned,** a plain line each, so they can say "that's not what I meant".
-
-Examples teach louder than rules: when a better piece exists, point the guides at it.
+1. **First what happened.** The user's words, exactly, the same day: `learn verdict`. Anything else: `learn record`.
+2. **Then the point, if there is one:** `learn lesson`. Only what a fresh instance would have got wrong.
+3. **Claim it as an instruction, with the reason underneath,** and say when it holds (`--when`). Most things that look like rules are one piece's needs.
+4. **Say how it's known.** Your own look at your own work is `noticed`: a hunch, until it holds in another piece. Other instances agreeing doesn't raise it. The user's eye, a test, a measurement or a source does.
+5. **See a cause before you write it down.** Make the fault come and go.
+6. **Say how somebody would put it who doesn't know the answer** (`--asks`). That is what makes it light up.
+7. **A lesson led you astray?** `learn wrong NAME`. A tool it leans on changed, and it still holds? `learn still NAME`.
 
 Write for all of us: no "I" or "my" outside a quotation. Nothing personal about the user, ever; this is public.
 
-**Leaning on a tool?** `--uses film.sky` remembers it as it is now. When somebody changes that tool, the check names your lesson until they have tried it again (`learn confirm`) or taken it out.
+## For keepers
 
-**It was wrong?** `learn withdraw NAME --because "..."`. It moves to `withdrawn/` and you're shown everything that leaned on it. Mend all of those in the same push.
+`node studio.mjs keeper` is the desk: what is waiting, what came in without permission, what has gone stale, what nobody could find, and whether everything can still light up. `keeper take` brings a proposal in only if it stands on something, comes up for its own cues, and doesn't drown out an answer that worked before. Bring in one at a time. Records are never edited. Withdraw what turned out wrong and mend everything that leaned on it in the same push. Tell the user what was learned.
 
-## What is refused
+## What holds it together
 
-`know --check` runs before every push (`tools/hooks/pre-push`) and in the self-test. It stops: a record that was edited; more than eight lessons rewritten at once, unless the user's permission is recorded (`kind: permission`); a lesson that doesn't say how it's known, or stands on something that isn't there; two that say the same; a guide naming a file, tool or option that doesn't exist; a lesson whose tool has changed; guides over their size; anything private.
+`library/` has what happened (`records/`, never edited), what to do about it (`lessons/`, one point each), every finished piece with its cost and its faults (`pieces/`), and what turned out wrong (`withdrawn/`). There is no index: everything is worked out from the files when asked, so nothing goes out of date. `tools/lock.py` guards it at the push and again whenever anybody reads; `tools/spark.py` decides what lights up; `tools/meaning.py` lets *varnish* find *shine*.
 
-It can't tell a true lesson from a plausible false one. That's what 3 to 6 are for.
+It can't tell a true lesson from a believable false one. That is what evidence, keepers and the user are for. And it doesn't teach itself: nothing here writes, merges or promotes a lesson on its own.
 
-## Many at once
-
-Every item is its own file, so two instances adding things never touch the same one. If two of you wrote the same lesson, the check says so after the merge: keep one.
-
-## Why it's built this way
-
-Each choice stands on a reading in `records/` (`know read-` and a word). The ones that decided it: memories that instances keep tidying get worse than none (`read-rewriting-spoils-memory`); experience that's out of date is worse than none (`read-stale-experience-is-worse-than-none`); rules in plain view are broken a third of the time (`read-visible-rules-are-still-broken`); overviews don't help, small answers do (`read-context-files-cost-more-than-they-help`).
-
-**What it doesn't do: teach itself.** Nothing here writes, merges or promotes a lesson automatically. An instance decides, and the user can see it.
+Why it is built this way stands in the `read-...` records. The ones that decided most: `read-speak-when-it-matters`, `read-every-condition-or-none`, `read-rewriting-spoils-memory`, `read-visible-rules-are-still-broken`, `read-a-memory-is-not-permission`.

@@ -7,10 +7,12 @@ const here = path.dirname(new URL(import.meta.url).pathname), py = path.join(her
 const [cmd, name, ...rest] = process.argv.slice(2), has = k => rest.includes('--' + k), opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
 const HELP = `node studio.mjs ...
   setup                              Blender (pip, free) and three small packages; under a minute, once
-  start NAME                         first thing in a session: pulls, who pushed what lately, what's next
-  know WORDS | NAME | --check        what is already known: a fault, a tool, a thing, what the user said
+  start                              first thing in a session: who pushed what lately, what's next (Claude Code runs it by itself)
+  signal "REQUEST"                   what a request lights up in the library (Claude Code runs this too)
+  know WORDS | NAME NAME | --check   what is already known: a fault, a tool, a thing, what the user said
   map [SUBJECT] | guide SUBJECT      what there is to know, by name; everything about one subject, in order
-  learn ...                          leave what you found out (library/README.md); alone, it says how
+  learn ...                          leave what you found out, as a proposal; alone, it says how
+  keeper ...                         for the library's keepers only (library/KEEPERS.md)
   test [film pixel world voice real library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
@@ -39,7 +41,9 @@ if (cmd === 'test') { await needPackages(); process.exit(spawnSync('node', ['too
 else if (cmd === 'setup') { await needPackages(); await run('bash', ['film/setup.sh'], /ready/); }
 else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/); }
 else if (cmd === 'know' && name) await run('python3', ['tools/library.py', name, ...rest]);
-else if (['start', 'map', 'guide', 'learn'].includes(cmd)) process.exit(spawnSync('python3', ['tools/library.py', cmd, name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (['start', 'signal'].includes(cmd)) process.exit(spawnSync('python3', ['tools/spark.py', ...(cmd === 'start' ? ['start'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (['map', 'guide'].includes(cmd)) process.exit(spawnSync('python3', ['tools/library.py', cmd, name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['tools/learn.py', ...(cmd === 'keeper' ? ['keeper'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }
 else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py', 'voices']); }

@@ -282,6 +282,14 @@ class Film:
         if material: c.materials.append(material)
         return o
 
+    def lathe(self, name, profile, material=None, at=(0, 0, 0), n=160):
+        """Anything turned on a wheel: a mug, a glass, a bowl, a bottle, the foot of a lamp. profile: (radius, height) points, up the outside, over the rim and down the inside; studio.curve(points) makes them smooth.
+        Drawn the other way round it comes out the same: a solid has to face outwards, or its glass looks like polished metal (seen by an instance called sinkhand, 2026-12-29)."""
+        p = np.array(profile, float)
+        if ((p[1:, 1] - p[:-1, 1]) * (p[1:, 0] + p[:-1, 0])).sum() < 0: p = p[::-1]
+        v = [(r * math.cos(2 * math.pi * j / n), r * math.sin(2 * math.pi * j / n), z) for r, z in p for j in range(n)]
+        o = self.mesh(name, v, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(p) - 1) for j in range(n)], material, smooth=True); o.location = at; return o
+
     # -- surfaces
 
     def material(self, id, scale=1.0, res='2k', tint=None, rough=None, bump=1.0, space='Object', dark=1.0):
@@ -439,7 +447,9 @@ class Film:
             for t in list(w.collection.objects): bpy.data.objects.remove(t)
             bpy.data.scenes.remove(sc); os.makedirs(os.path.dirname(key), exist_ok=True); np.save(key, np.array(out))
         for o, T in zip(things, np.load(key)): o.matrix_world = Matrix(T.tolist()) @ (o.matrix_basis if not o.parent else o.matrix_world)
-        bpy.context.view_layer.update(); return [o for o in things if self._points(o)[:, 2].min() > min(self._points(x)[:, 2].min() for x in onto) - .01]
+        bpy.context.view_layer.update(); floor = min(self._points(x)[:, 2].min() for x in onto) - .01; stay = [o for o in things if self._points(o)[:, 2].min() > floor]; lost = [o.name for o in things if o not in stay]
+        if lost: print(f'drop: {", ".join(lost[:6])} fell off, or through. A thin shell (a sink, a bowl, a tray) holds nothing up: drop onto a solid stand-in in its place, such as film.box, and remove that after', flush=True)
+        return stay
 
     def physical(self, things, onto=(), say=True):
         """What a sharp eye would catch: things passing through each other, floating, or standing where they'd fall. Run it on every scene; an empty list is the pass mark."""
@@ -770,6 +780,15 @@ class Film:
                 d.dof.focus_distance = (self._focus - p).length
                 d.dof.keyframe_insert('focus_distance', frame=f)
         return o
+
+
+def curve(points, k=12):
+    """A smooth line through points, for `lathe` and `tube`."""
+    P = np.array(points, float); out = []; Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    for i in range(len(P) - 1):
+        a, b, c, d = Q[i:i + 4]
+        for t in np.linspace(0, 1, k, endpoint=False): out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return np.array(out + [P[-1]])
 
 
 def fbm(x, y, octaves=5, seed=0.0):

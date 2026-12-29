@@ -3,21 +3,13 @@ import math
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix, noise
+from studio import curve
 
 FILM = dict(size=(1500, 1000), fps=24, seconds=1 / 24)
 TOP = .75
 
 
-def lathe(film, name, profile, mat, n=160, at=(0, 0, 0)):
-    p = np.array(profile, float); v = [(r * math.cos(2 * math.pi * j / n), r * math.sin(2 * math.pi * j / n), z) for r, z in p for j in range(n)]; m = len(p); f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]; o = film.mesh(name, v, f, mat, smooth=True); o.location = at; return o
-
-
-def curve(points, k=12):  # a smooth line through points
-    P = np.array(points, float); out = []; Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
-    for i in range(len(P) - 1):
-        a, b, c, d = Q[i:i + 4]
-        for t in np.linspace(0, 1, k, endpoint=False): out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return np.array(out + [P[-1]])
+def lathe(film, name, profile, mat, n=160, at=(0, 0, 0)): return film.lathe(name, profile, mat, at, n)  # (in the kit now)
 
 
 def nodes(m):

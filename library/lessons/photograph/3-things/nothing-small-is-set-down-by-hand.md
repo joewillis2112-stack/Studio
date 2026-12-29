@@ -2,7 +2,7 @@
 claim: Nothing small is set down by hand
 known: eye bench-2
 known: held bench-5
-uses: film.drop@347b49, film.physical@533474
+uses: film.drop@c92684, film.physical@533474
 asks: floating, hovering, intersecting, standing on edge, passing through, gravity, scatter, pile
 cue: I placed each crumb and cup by hand and it took forever
 cue: placing small objects on a table

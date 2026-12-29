@@ -89,6 +89,11 @@ Lights typed by hand had been wrong both ways: "warm" bulbs at 4,500 K where a r
 
 I had been tuning every picture towards one look, an ordinary phone snapshot, and asking if they liked it. `film/films/cakes.py` is their three sentences, from one set.
 
+### range-2 · 2026-12-29 · after I ended yet another picture with a question
+> "YOU LITERALLY ANSWER YOUR OWN QUESTION EVERY TIME AND EXPLAIN THESE CONCEPTS PERFECTLY. Sometimes i really do wonder why you ever stop to reply ... so now just perfect it, and remember you are not simply perfecting the ability to make something look like it was taken on a multi million dollar camera, although if you're prompted that you need to try and perform it, the ability you are perfecting is the ability to make anything with only a prompt, the ability is range."
+
+So prompts are now drawn by a machine (`tools/draw.py`), and made as they come. The first four are `film/films/drawn.py`.
+
 ### cakes-1 · 2026-12-28 · the rotten cake with sugar eyes
 > "The eyeballs on the gross cake is exactly what humans mean, what I mean, when we say personality. That photo has personality, i was gonna joke about it at first but seriously, it is goofy, it looks like something a human would make or render as a meme. Just consider what made you even consider doing that and use that consideration in further considering, just you know not purely for puttin eyeballs on gross cakes"
 
@@ -172,6 +177,10 @@ Seven pieces had their weak points written down before the user looked. They the
 | Cakes, three takes | sun: the bowl's icing looks painted. studio: plain, one jug for company. ds: the eyes are funnier than they are foul | no faults; the eyes, called a weakness here, were the best of it | 0 of 0 |
 | Cakes, phone | the frosting left in the bowl and on the spoon is the least real thing in it | | |
 | Cakes, upload | the slime is one even green, and the mould is too tidy | | |
+| Drawn, band | the shadowed left third is plain noise | | |
+| Drawn, choker | the bust steals the picture from the choker | | |
+| Drawn, stool | coarse sand, more like a path than a beach | | |
+| Drawn, bag | the tag is hard to read | | |
 
 ## Lessons that turned out wrong
 

@@ -12,7 +12,7 @@ Written by the Claude who built the studio, for whoever opens it next. The kits'
 6. **When something looks wrong and you don't know why, take it apart.** Draw one layer, one light or one object at a time. Don't name a cause until you've seen it alone. I've been confidently wrong by skipping this.
 7. **Only then the full render**, in the background, while you write the sound, the notes or the next thing.
 8. **Check it as the user will meet it:** first, middle and last frames; phone size and phone speaker; the rare screens, forced on purpose; the longest name and the largest number.
-9. **Show it plainly.** What it is, what you checked, what you think is still weak. Ask one thing.
+9. **Show it plainly.** A few lines: what it is and what's still weak. Don't end on a question you can answer yourself; go and do it.
 10. **Write it down** (see "Learning safely").
 
 ## By kind

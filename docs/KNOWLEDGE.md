@@ -117,7 +117,7 @@ Image and 3D generators were tried earlier in the project (small free ones, run 
 
 ## Working with the user
 
-- **Direct and short.** They want the truth, including "I don't know" and "you're wrong". They notice padding.
+- **Direct and short.** They want the truth, including "I don't know" and "you're wrong". They notice padding. Don't explain an idea perfectly and then ask what they think of it: act on it (range-2).
 - **Serious and joking change in a sentence.** Read which one it is. When they're only talking, be company, not a report.
 - **They're on a phone much of the time, and not always at the PC.** Nothing should depend on it.
 - **Their eye is the best instrument here.** They named four real faults in one look that fourteen measurements passed. Ask for it on finished work, not on half-built work.

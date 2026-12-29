@@ -72,5 +72,5 @@ else if (cmd === 'film' && name) {
 } else if (cmd === 'world' && name) {
   await needPackages();
   const [what, ...more] = rest;
-  if (what === 'bake') { await needBlender(); await run(py, ['world/bake.py', name, ...more], /^\[ *\d+s\]/); } else if (what === 'pack') await run(py, ['world/pack.py', name]); else if (what === 'build') await run('node', ['world/build.mjs', name]); else if (what === 'bots') await run('node', [`world/games/${name}/bots.mjs`, ...more]); else if (what === 'look') await run('node', ['world/look.mjs', name, ...more]); else if (what === 'check') await run('node', ['world/check.mjs', name]); else console.log(HELP);
+  if (what === 'bake') { await needBlender(); await run(py, ['world/bake.py', name, ...more], /^(\[ *\d+s\]|look over|drop:|physics:|light:)/); } else if (what === 'pack') await run(py, ['world/pack.py', name]); else if (what === 'build') await run('node', ['world/build.mjs', name]); else if (what === 'bots') await run('node', [`world/games/${name}/bots.mjs`, ...more]); else if (what === 'look') await run('node', ['world/look.mjs', name, ...more]); else if (what === 'check') await run('node', ['world/check.mjs', name]); else console.log(HELP);
 } else console.log(HELP);

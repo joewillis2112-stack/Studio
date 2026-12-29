@@ -49,10 +49,18 @@ def who(opt):
     open(f, 'w').write(by); return by
 
 
+def piped(wait):
+    """What was handed over on standard input, if anything was. It never waits for somebody who isn't going to type (a piece needs no text, and a tool's shell may never close its input)."""
+    import select
+    if sys.stdin is None or sys.stdin.closed or sys.stdin.isatty(): return ''
+    try: return sys.stdin.read() if select.select([sys.stdin], [], [], wait)[0] else ''
+    except (OSError, ValueError): return ''
+
+
 def make(what, a):
     """(where it belongs in the library, its front matter, its text) for a new verdict, record, lesson or piece."""
     opt, pos = options(a); o = lambda k, d='': opt.get(k, [d])[0]; by = who(opt); name = pos[0] if pos else sys.exit('It needs a name.\n\n' + __doc__)
-    text = (o('text') or ('' if sys.stdin.isatty() or what in ('wrong', 'still') else sys.stdin.read())).strip(); date = o('date') or now()
+    text = (o('text') or ('' if what in ('wrong', 'still') else piped(.5 if what == 'piece' else 5))).strip(); date = o('date') or now()
     if what in ('verdict', 'record'):
         kind = 'verdict' if what == 'verdict' else o('kind')
         if not text or not kind: sys.exit('A record needs a kind and its text')

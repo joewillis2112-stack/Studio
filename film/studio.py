@@ -469,9 +469,11 @@ class Film:
         if say: print(f'physics: {len(things)} things, {len(bad)} wrong', *bad[:12], flush=True)
         return bad
 
-    def look_over(self):
+    def look_over(self, ground=None):
         """What a sharp eye would catch, said at every look without being asked (render.py calls it): lights that tell two stories, placed models that hover, are sunk into something or pass through each other, a download that is
-        several things, and, in a photograph, scanned things as clean as they came. Quiet about whatever the film checked itself. Returns what it said."""
+        several things, and, in a photograph, scanned things as clean as they came. Quiet about whatever the film checked itself. Returns what it said.
+        ground: how high the ground is at (x, y), where that is a formula and not a thing (a game's `place.height`)."""
+        self._ground = ground
         bpy.context.view_layer.update(); D = bpy.context.evaluated_depsgraph_get(); say, wrong, n = [], [], 0; eye = np.array(self.scene.camera.matrix_world.translation) if self.scene.camera else np.zeros(3); alive = lambda o: o.name in self.scene.objects and not o.hide_render
         if self._subject is not None and not self._agreed and any(o.type == 'LIGHT' and not o.name.startswith('flash') for o in self.scene.objects):
             self.agree(self._subject, say=False); ok, key, fill, lit, dark = self._story
@@ -531,9 +533,10 @@ class Film:
         wide = [x for x in near if (x[1][:2] < lo[:2] - .02).all() and (x[2][:2] > hi[:2] + .02).all()]; wide_ = {x[0].name for x in wide}; rest = [x for x in near if x[0].name not in wide_]; best = []  # (the ground can be at any height in it; what is smaller may be lying inside: tea in a mug)
         for x, y, z in under:
             h = max((h for h in (self._ray(wide, (x, y, hi[2]), -1, D), self._ray(rest, (x, y, z + up), -1, D)) if h), key=lambda h: h[0], default=None)
+            if getattr(self, '_ground', None) and (h is None or self._ground(x, y) > h[0]): best.append((z - self._ground(x, y), 'the ground')); continue
             if h: best.append((z - h[0], h[1].name.split('.')[0]))
         if not best: return None, 0, ''
-        name, sunk = max(((w, sorted(-g for g, v in best if v == w and g < -max(.03, .12 * tall))) for w in {v for _, v in best}), key=lambda x: len(x[1])); return min(best), sunk[len(sunk) // 2] if len(sunk) > .5 * len(under) else 0, name
+        name, sunk = max(((w, sorted(-g for g, v in best if v == w and g < -max(.03, .22 * tall))) for w in {v for _, v in best}), key=lambda x: len(x[1])); return min(best), sunk[len(sunk) // 2] if len(sunk) > .5 * len(under) else 0, name
 
     def _held(self, P, near, strings=()):
         """Does anything touch it anywhere: a hook, a rope, a wall?"""

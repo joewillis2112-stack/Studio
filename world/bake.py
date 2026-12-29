@@ -155,7 +155,7 @@ def unwrap(objs):
 
 
 if {'set', 'light', 'ground'} & set(steps):
-    film = new_film(); place.build(film); bpy.context.view_layer.update()
+    film = new_film(); place.build(film); bpy.context.view_layer.update(); film.look_over(getattr(place, 'height', None))  # (what hovers, is sunk or passes through something, before an hour of light is spent on it)
     objs = meshes(film)
     for o in objs:                                                                  # a material that does nothing special stands in for a missing one
         if not o.data.materials: o.data.materials.append(film.paint((.3, .3, .3)))

@@ -42,7 +42,7 @@ Next, in the order I'd do it:
 
 Built 2026-12-28 for any number of instances; lights up by itself and is locked since 2026-12-29 (`library/README.md`). Tried on new instances: `node studio.mjs know fresh-1`. Next:
 
-1. **More that the tools do by themselves.** That reached the work far more than anything written down. The film kit and the screens look themselves over. The 3D and 2-bit kits only report errors, words that don't fit and black frames.
+1. **More that the tools do by themselves.** That reached the work far more than anything written down. Films, screens and a game's place look themselves over. A running game doesn't: a creature nobody can hit goes by unsaid.
 2. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.
 3. **What they leave behind** after a day of real work.
 

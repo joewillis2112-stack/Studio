@@ -13,6 +13,7 @@ python film/render.py film/films/x.py --still 1 --clay --size 50 --samples 16   
 python film/render.py develop raw.exr out.jpg ev=.4      the camera step alone, in seconds
 python film/patch.py film/films/x.py 950,555,1290,800    one corner of a finished picture again
 python real/measure.py picture.jpg --of lineup           where it sits among 60 snapshots (fetched by `lineup.py look`); ! marks what few of them do
+python real/close.py picture.jpg --beside lineup         its busiest places at full size, over real ones. Before anybody else sees it
 python real/lineup.py look | make | answer               the blind test
 ```
 (`python` here means `node studio.mjs py`.)

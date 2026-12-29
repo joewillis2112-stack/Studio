@@ -1,8 +1,8 @@
 ---
 for: library/pieces/drawn.md
-by: frank
+by: claude
 session: session_01LdP5x7NHdwaHg95R5xN2md
-made: 2026-12-29 frank
+made: 2026-12-29 claude
 about: Four prompts drawn by a machine and made as they came: a sweatband hidden on a gnome (doorbell camera, one candle), a dusty choker on a bust (museum catalogue, party lights), a stool buried on a beach (museum catalogue, streetlight), a grocery bag with its tag on (black and white film, curtains nearly shut)
 files: film/films/drawn.py tools/draw.py
 cost: 9,000 tokens for the four scenes; bands, lint, two cameras and the fisheye are reusable

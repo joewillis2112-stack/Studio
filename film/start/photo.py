@@ -13,7 +13,7 @@ def build(film):
     film.sky('lythwood_room', lux=120, turn=None, cap=4)                # turn=None: it turns itself to agree with the main light
     film.window((-1.4, -.3, TOP + .8), (0, 0, TOP), (.7, .9), color='overcast')      # or film.lamp(at, color='bulb'), film.sun(38, -62, color='low_sun'), film.softbox(...)
     # What things stand on.
-    top, feel = film.slab('oak_veneer_01', (1.4, .8), at=(0, 0, TOP), thick=.03, deep=.0003, step=.004)      # deep: its grain in metres (veneer .0003, old planks .003). `feel` is its light twin, for things to land on
+    top, feel = film.slab('oak_veneer_01', (1.4, .8), at=(0, 0, TOP), thick=.03, step=.004)      # `feel` is its light twin, for things to land on
     # The things. Scanned ones: film.model(id) (node studio.mjs find WORDS). Your own: film.lathe, film.box, film.tube, film.mesh.
     main = film.box((.09, .09, .11), (0, 0, TOP + .06), (0, 0, 20), film.paint((.5, .5, .5)), name='start_block')
     small = [film.box((.03, .02, .01), (x, y, TOP + .06), (20, 10, t), film.paint((.4, .4, .4)), name='start_block') for x, y, t in ((.13, -.05, 10), (.17, .03, 70), (-.12, -.08, 140))]

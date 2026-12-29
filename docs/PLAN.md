@@ -40,11 +40,12 @@ Next, in the order I'd do it:
 
 ## The library
 
-Lights up by itself and is locked since 2026-12-29 (`library/README.md`); tried on new instances (`know fresh-1`). Next:
+Lights up by itself, locked, and since 2026-12-29 the repo decides what gets in (`studio.mjs gate`) and any session can keep it on the user's word (`library/HANDOFF.md`). Next:
 
 1. **More that the tools do by themselves.** That reached the work far more than anything written down. Films, screens and a game's place look themselves over. A running game doesn't: a creature nobody can hit goes by unsaid.
 2. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.
 3. **What they leave behind** after a day of real work.
+4. **Do new sessions start with `studio.mjs new`,** and are their pictures better for it?
 
 ## Piece 6: is it really Claude's studio?
 

@@ -358,9 +358,10 @@ class Film:
             l(h, b.inputs['Height']); l(b.outputs[0], bsdf.inputs['Normal'])
         return m
 
-    def slab(self, id, size, at=(0, 0, 0), thick=.04, tile=1.0, deep=.006, step=.001, res='4k', shift=(0, 0), **material):
-        """A flat surface with its cracks and gaps really cut into it, so they hold shadow (a bump map only paints them: "plasticky", the user, 2026-12-24). size: metres. deep: from the highest point to the lowest.
+    def slab(self, id, size, at=(0, 0, 0), thick=.04, tile=1.0, deep=None, step=.001, res='4k', shift=(0, 0), **material):
+        """A flat surface with its cracks and gaps really cut into it, so they hold shadow (a bump map only paints them: "plasticky", the user, 2026-12-24). size: metres. deep: from the highest point to the lowest; left out, 6 mm for planks and stone and a third of a millimetre for what is smooth (veneer, laminate, marble): at 6 mm a veneered table is torn to splinters.
         Returns (what is seen, a coarser copy that is never drawn, for things to fall on)."""
+        deep = deep if deep is not None else .0003 if re.search('veneer|laminate|marble|linoleum|plaster|granite_tile|leather|terrazzo', id) else .006
         mat = self.material(id, 1.0, res, space='UV', bump=material.pop('bump', .5), **material); f = _files(id); maps = next(f[k] for k in f if k.lower() == 'displacement'); r = _size(maps, res); ext = 'jpg' if 'jpg' in maps[r] else 'png'; i = bpy.data.images.load(_get(maps[r][ext]['url'], os.path.join(CACHE, id, f'displacement_{r}.{ext}')), check_existing=True); i.colorspace_settings.name = 'Non-Color'
         w, h = i.size; a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)[..., 0]; a = (a + np.roll(a, 1, 0) + np.roll(a, 1, 1) + np.roll(a, (1, 1), (0, 1))) / 4; lo, hi = np.percentile(a, [.2, 99.8]); a = (np.clip((a - lo) / (hi - lo), 0, 1.05) - 1) * deep; out = []
         for st, seen in ((step, True), (max(step, .006), False)):

@@ -12,7 +12,9 @@ import json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import library as L
 
-CLEAR = 14  # how far a lesson has to stand above its neighbours to light up. Loudness alone doesn't tell a cue from chatter, standing out does: at 14 the right lesson lit in 72% of 209 situations told by strangers, and something lit in 11% of 79 sentences of plain chat (tools/test_library.py)
+# How far a lesson has to stand above its neighbours to light up: alone, or together with another from the same corner of the library. Loudness doesn't tell a cue from chatter, standing out does.
+# Measured 2026-12-29: the right lesson lit in 74% of 209 situations told by strangers, and something lit in 10% of 87 sentences of plain chat.
+ALONE, TOGETHER = 14, 10
 RULE = 'It proposes; what is in front of you decides.'
 
 
@@ -63,7 +65,9 @@ def caught(where, text): return [(n, m[0]) for n, w, need, no in catches() if w 
 
 # ---------------------------------------------------------------- a request comes in
 
-def sentences(text): return [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+|(?<=\w),? but ', text) if len(s.split()) > 2][:24]
+def sentences(text):
+    """What a message says, one thing at a time: its sentences, and the halves of the ones with a "but" in them."""
+    out = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', text) if len(s.split()) > 2][:24]; return out + [h.strip() for s in out for h in re.split(r'(?<=\w),? but ', s) if ' but ' in s and len(h.split()) > 2][:12]
 
 
 ASKING = re.compile(r"\b(?:(?:make|create|build|generate|render|draw|animate|film|photograph|give|show|get|do|try)(?: me| us| it| a| an| the| one| some| something| another|\b(?= \w+ (?:of|in|on|with|that)))|design|have it be|go ahead (?:on|with)|i(?:'d| would)? (?:want|like|need) (?:a|an|some|to see|it to)|let'?s (?:make|do|build|try)|can (?:you|we) (?:make|do|build|create|render|draw|get)|could you (?:make|do|build|create|render|draw))\b", re.I)
@@ -113,13 +117,13 @@ def unknown(text):
     return list(dict.fromkeys(out))[:5]
 
 
-def touched(text, clear=CLEAR):
-    """[(how clearly, lesson)] that something in the text touches. Each sentence for itself: a lesson has to stand out from the ones around it."""
-    out = {}
+def touched(text):
+    """[(how clearly, lesson)] that something in the text touches, each sentence for itself."""
+    out = {}; corner = lambda n: n.rsplit('/', 1)[0]
     for s in sentences(text) or [text]:
-        R = [(k, e[1]) for k, e in L.find(s, 40) if e[0] == 'lesson' and not e[1].startswith(SELFTALK)]; rest = [k for k, _ in R[5:15]] or [0]; floor = sum(rest) / len(rest)
-        for k, n in R[:5]:
-            if k - floor > clear: out[n] = max(k - floor, out.get(n, 0))
+        R = [(k, e[1]) for k, e in L.find(s, 40) if e[0] == 'lesson' and not e[1].startswith(SELFTALK)]; rest = [k for k, _ in R[5:15]] or [0]; floor = sum(rest) / len(rest); R = [(k - floor, n) for k, n in R[:5]]
+        for k, n in R:
+            if k > ALONE or k > TOGETHER and any(m != n and j > TOGETHER and corner(m) == corner(n) for j, m in R): out[n] = max(k, out.get(n, 0))
     return sorted(((k, by_id()[L.last(n)]) for n, k in out.items()), key=lambda x: -x[0])
 
 

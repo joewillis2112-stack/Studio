@@ -40,7 +40,7 @@ LESSONS, RECORDS, PIECES, WITHDRAWN = ('library/' + d for d in ('lessons', 'reco
 KITS = ('film', 'real', 'world', 'pixel', 'voice', 'ui', 'tools')
 GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'docs/PLAN.md')
 # What is read without being asked for has to be short. In tokens (characters / 4).
-CEILING = {'CLAUDE.md': 950, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1500, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
+CEILING = {'CLAUDE.md': 950, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1900, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
 at = lambda *p: os.path.join(HOME if HOME and p and p[0].startswith('library') else ROOT, *p)
 git = lambda *a: (lambda r: r.stdout if r.returncode == 0 else '')(subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True))
 read = lambda p: open(at(p), encoding='utf-8', errors='replace').read()

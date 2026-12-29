@@ -23,7 +23,7 @@ The studio is "done" when all six exist, finished and seen by the user.
 | 3 | A film with something alive in it | **Made.** *Regret*, a mule comes back to the fire, 12.5 s (`film/films/regret.mp4`). "A good start"; the close-up "definitely was lacking" |
 | 4 | A small 3D game with high-end looks | **Made.** *The Long Dusk: First Watch* (`world/games/long_dusk`). 60 frames a second on the user's iPhone. "Incredibly well made for the time being" |
 | 5 | A designed piece | **Made.** Both games' screens (`ui/README.md`) |
-| 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Not started.** This repo is what makes it testable. See below |
+| 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Begun.** Twelve scenes, nine screens, one sentence each: all worked at once. To come: a whole film, a whole game |
 
 ## Now: pictures people take for photographs
 
@@ -40,11 +40,15 @@ Next, in the order I'd do it:
 
 ## The library
 
-Built 2026-12-28 for any number of instances (`library/README.md`). What it still needs is somebody who didn't build it: a fresh instance, one sentence of real work, and a look at what it asked, what it found and what it left behind. A question `know` couldn't answer goes into `tools/test_library.py` the same day.
+Built 2026-12-28 for any number of instances; lights up by itself and is locked since 2026-12-29 (`library/README.md`). Tried on new instances: `node studio.mjs know fresh-1`. Next, best first:
+
+1. **More that the tools do by themselves.** That reached the work far more than anything written down. The film kit and the screens look themselves over. The 3D and 2-bit kits only report errors, words that don't fit and black frames.
+2. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.
+3. **What they leave behind** after a day of real work.
 
 ## Piece 6: is it really Claude's studio?
 
-A new session opens this repo and gets one sentence, such as "make me ten seconds of a lighthouse in a storm" or "make a small game about a night train". No help from the user or from an earlier session. Whatever it stumbles on is a fault in the studio: fix it here. The best moment is the first session that starts in this repo.
+A new session gets one sentence, such as "make me ten seconds of a lighthouse in a storm", and no help from the user or an earlier session. Whatever it stumbles on is a fault in the studio: fix it here.
 
 ## Ideas, not promises
 

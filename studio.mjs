@@ -24,6 +24,7 @@ const HELP = `node studio.mjs ...
   pixel NAME build | bots [games] | look SCRIPT.js [out.png]     2-bit games (pixel/README.md)
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
+const WORTH = /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/;  // everything but Blender's own chatter. (A list of what to let through once hid what the lights, the physics and the camera had to say: 2026-12-29)
 // Runs a tool and passes on only the lines worth reading, as they come; when it fails, the end of everything it said.
 const run = (bin, args, keep) => new Promise(done => {
   const p = spawn(bin, args, { cwd: here, stdio: ['inherit', 'pipe', 'pipe'] }), all = [];
@@ -40,7 +41,7 @@ try { if (!/hooksPath/.test(fs.readFileSync(path.join(here, '.git/config'), 'utf
 
 if (cmd === 'test') { await needPackages(); process.exit(spawnSync('node', ['tools/check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status); }
 else if (cmd === 'setup') { await needPackages(); await run('bash', ['film/setup.sh'], /ready/); }
-else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/); }
+else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], WORTH); }
 else if (cmd === 'know' && name) await run('python3', ['tools/library.py', name, ...rest]);
 else if (['start', 'signal'].includes(cmd)) process.exit(spawnSync('python3', ['tools/spark.py', ...(cmd === 'start' ? ['start'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (['map', 'guide'].includes(cmd)) process.exit(spawnSync('python3', ['tools/library.py', cmd, name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
@@ -51,7 +52,7 @@ else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py
 else if (cmd === 'film' && name) {
   await needBlender(); const film = `film/films/${name}.py`, dir = path.join(build, 'film', name), frames = () => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^frame_\d+\.png$/.test(f)) : [];
   const pass = ['size', 'samples', 'frames'].flatMap(k => opt(k) ? ['--' + k, opt(k)] : []);
-  if (opt('still')) await run(py, ['film/render.py', film, '--still', opt('still'), ...pass], /^(still|built|simulating)/);
+  if (opt('still')) await run(py, ['film/render.py', film, '--still', opt('still'), ...pass], WORTH);
   else if (has('render')) { fs.mkdirSync(dir, { recursive: true }); const log = fs.openSync(path.join(dir, 'log.txt'), 'w'); spawn('nice', ['-n', '10', py, 'film/render.py', film, ...pass], { cwd: here, detached: true, stdio: ['ignore', log, log] }).unref(); console.log(`rendering in the background: studio.mjs film ${name} --status`); }
   else if (has('status')) { const f = frames(), t = f.map(x => fs.statSync(path.join(dir, x)).mtimeMs).sort((a, b) => a - b), n = Math.min(10, t.length - 1); console.log(`${f.length} frames` + (n > 0 ? `, ${((t.at(-1) - t.at(-1 - n)) / n / 1000).toFixed(0)} s each lately` : '')); }
   else if (has('cut')) {

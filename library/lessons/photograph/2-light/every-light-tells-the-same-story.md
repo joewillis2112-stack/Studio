@@ -2,7 +2,7 @@
 claim: Every light tells the same story
 known: eye bench-6
 known: held three-2
-uses: film.agree@0137f6, film.sky@2527a6
+uses: film.agree@0137f6, film.sky@73f6f3
 asks: shadow on the wrong side, two suns, lights disagree, lit from both sides, fill light
 catches: film /film\.sky\(/ with /film\.photo\(/ with /film\.(?:window|softbox|sun)\(/ without /cap\s*=/
 cue: Room has a lamp but the windows still light it from a different side

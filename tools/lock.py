@@ -1,5 +1,5 @@
 """Who may change the library, and which version of it counts.
-Nobody changes it but the sessions in library/KEEPERS.md and the user. Words alone don't hold (a rule in plain view is broken a third of the time), so it is checked twice: at the door, before a push, and by everybody who reads, so that a change without permission has no effect on anyone. Inside Claude Code the platform helps: .claude/settings.json refuses edits to library/ and asks the user about the rest.
+Nobody changes it but the user and the session that is its bookkeeper (library/KEEPERS.md; the role passes on the user's word, library/HANDOFF.md). Words alone don't hold (a rule in plain view is broken a third of the time), so it is checked twice: at the door, before a push, and by everybody who reads, so that a change without permission has no effect on anyone. Inside Claude Code the platform helps: .claude/settings.json refuses edits to library/ and asks the user about the rest.
 
   lock.py door     before a push; tools/hooks/pre-push hands over git's lines
   lock.py          the version that counts here, and anything that came in without permission
@@ -8,9 +8,10 @@ A session is known by the `Claude-Session:` line its commits carry; a commit mad
 import json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PROGRAMS = tuple('tools/' + p for p in ('library.py', 'learn.py', 'lock.py', 'spark.py', 'meaning.py', 'meaning.bin'))
-GUARDED = ('library', *PROGRAMS, 'tools/test_library.py', 'tools/test_lock.py', 'tools/strangers.tsv', 'tools/hooks', 'CLAUDE.md', '.claude')
+PROGRAMS = tuple('tools/' + p for p in ('library.py', 'learn.py', 'gate.py', 'lock.py', 'spark.py', 'meaning.py', 'meaning.bin'))
+GUARDED = ('library', *PROGRAMS, 'tools/test_library.py', 'tools/test_lock.py', 'tools/test_gate.py', 'tools/strangers.tsv', 'tools/hooks', 'CLAUDE.md', '.claude')
 KEEPERS, SHARED = 'library/KEEPERS.md', ('refs/heads/main', 'refs/heads/library')
+KEEP = set()  # who keeps it now, once truth() has looked
 guarded = lambda p: any(p == g or p.startswith(g + '/') for g in GUARDED)
 
 
@@ -41,26 +42,35 @@ def look(commits):
     return {c: tuple(x if len(x) == 40 else '' for x in r[i * n:i * n + n]) for i, c in enumerate(commits)}
 
 
+def handover(c, was, who):
+    """One session takes the bookkeeper's role on the user's word: nothing guarded changes but the table, and in it only this: its own row, with what the user said, in place of the one that was there."""
+    if len(who) != 1 or git('diff', '--name-only', was, c, '--', *GUARDED).split('\n') != [KEEPERS]: return False
+    d = [l for l in git('diff', '-U0', was, c, '--', KEEPERS).split('\n') if re.match(r'[+-](?![+-]{2} )', l)]; new = [l for l in d if l.startswith('+|')]
+    return len(new) == 1 and ids(new[0]) == who and bool(re.search(r'\| "[^"]+\s[^"]+" \(the user\) \|$', new[0])) and keepers(c) == who and all(re.match(r'\+\||-\| (?:session|cse)_|\+- (?:session|cse)_\w+, |[+-]$', l) for l in d)
+
+
 def judge(ref):
-    """(the newest version that counts, [changes without permission that nobody has dealt with]).
+    """(the newest version that counts, [changes without permission that nobody has dealt with], who keeps it now).
     What is judged is what the library looks like after each commit, not only what a commit says it touched: a merge can put an older library back, or drop one side's words, without a line of its own to show for it."""
     seals = git('log', '--full-history', '--diff-filter=A', '--format=%H', ref, '--', KEEPERS).split('\n'); seal = next((x for x in reversed(seals) if x), '')
-    if not seal: return ref, []
+    if not seal: return ref, [], set()
     L = [l.split('\t') + [''] * 5 for l in git('log', '--topo-order', '--reverse', '--format=%H%x09%P%x09%ce%x09%(trailers:key=Claude-Session,valueonly,separator=%x2C)%x09%s', f'{seal}..{ref}').split('\n') if l]
-    S = look([seal, *(l[0] for l in L), *{p for l in L for p in l[1].split()}]); right, dirt, age, law, made = {seal: seal}, {seal: {}}, {seal: 0}, {seal: keepers(seal)}, {}
+    S = look([seal, *(l[0] for l in L), *{p for l in L for p in l[1].split()}]); right, dirt, age, law = {seal: seal}, {seal: {}}, {seal: 0}, {seal: keepers(seal)}; turn = {}
     for i, (c, parents, mail, who, what, *_) in enumerate(L, 1):
         P = [p for p in parents.split() if p in right]
         if not P: continue  # beside the lock, from before it was there: nobody needed permission yet. Whoever merges it in answers for it
-        best = max((right[p] for p in P), key=age.get); bad = {k: v for p in P for k, v in dirt[p].items()}; now = S[c]
+        best = max((right[p] for p in P), key=age.get); law[c] = law[max(P, key=lambda p: (age[right[p]], turn.get(p, 0)))]; turn[c] = max(turn.get(p, 0) for p in P); bad = {k: v for p in P for k, v in dirt[p].items()}; now = S[c]
         if now == S[best]: right[c], dirt[c] = best, {}; continue  # everything is as it should be, whoever saw to that
         if any(now == S[p] and right[p] == best for p in P): right[c], dirt[c] = best, bad; continue  # it leaves things as they were
         who, user, what = signed(c, mail, who, what); kept = {k: v for k, v in bad.items() if not any(k.startswith(d) for d in dealt(c))}
-        if user or who & law[best]: made[c] = 1
+        one = next((p for p in P if right[p] == best), P[0])
+        if user or who & law[c]: law[c] = keepers(c) if KEEPERS in git('diff', '--name-only', one, c, '--', KEEPERS) else law[c]
+        elif len(P) == 1 and handover(c, one, who): law[c], turn[c] = who, i  # (also when something is out of order: that may be why somebody new is needed)
         else: kept[c] = (who, what)
-        if not kept: right[c], age[c], law[c] = c, i, keepers(c)
+        if not kept: right[c], age[c] = c, i
         else: right[c] = best
         dirt[c] = kept
-    end = git('rev-parse', ref); return (right[end], [(k, *v) for k, v in dirt[end].items()]) if end in right else (seal, [])
+    end = git('rev-parse', ref); return (right[end], [(k, *v) for k, v in dirt[end].items()], law[end]) if end in right else (seal, [], law[seal])
 
 
 def ref():
@@ -71,7 +81,7 @@ def ref():
 
 
 def me(): return ids(os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID', ''))  # set by Claude Code in cloud sessions, for links back to the session
-def keeper(): return bool(me() & keepers(truth()[0]))  # by the list that counts, not by the list as somebody may have left it
+def keeper(): truth(); return bool(me() & KEEP)  # by the list that counts, not by the list as somebody may have left it
 
 
 def truth():
@@ -79,8 +89,9 @@ def truth():
     now = ' '.join(git('rev-parse', '--verify', '-q', r) or '-' for r in ('origin/main', 'origin/library', 'HEAD')); f = os.path.join(ROOT, git('rev-parse', '--git-path', 'studio-truth') or '.git/studio-truth')
     try: old = json.load(open(f))
     except (OSError, ValueError): old = {}
-    if old.get('at') == now: return old['truth'], old['bad']
-    r = ref(); t, bad = judge(r); was = old.get('truth')
+    global KEEP
+    if old.get('at') == now and 'law' in old: KEEP = set(old['law']); return old['truth'], old['bad']
+    r = ref(); t, bad, KEEP = judge(r); was = old.get('truth')
     for o in ('origin/main', 'origin/library'):
         if o != r and has(o): bad += [x for x in judge(o)[1] if x[0] not in {y[0] for y in bad}]
         elif o != r and git('log', '-1', '--full-history', '--format=%H', o, '--', KEEPERS): bad.append((git('rev-parse', o), [], f'{o[7:]} has lost the library: somebody merged and kept only their own side'))
@@ -88,7 +99,7 @@ def truth():
     for o, now_ in tips.items():
         if (then := (old.get('tips') or {}).get(o)) and now_ and run('cat-file', '-e', then).returncode == 0 and not before(then, now_): bad.append((now_, [], f'{o[7:]} was rewritten: what was there last time ({then[:7]}) is no longer part of it'))
     if was and run('cat-file', '-e', was).returncode == 0 and not any(before(was, o) for o in ([o for o in tips if tips[o]] or ['HEAD'])): t = was
-    try: json.dump(dict(at=now, tips=tips, truth=t, bad=[(b[0], sorted(b[1]), b[2]) for b in bad]), open(f, 'w'))
+    try: json.dump(dict(at=now, law=sorted(KEEP), tips=tips, truth=t, bad=[(b[0], sorted(b[1]), b[2]) for b in bad]), open(f, 'w'))
     except OSError: pass
     return t, bad
 
@@ -122,7 +133,7 @@ def door(lines):
         if not has(here):
             if to in SHARED and not zero(there) and has(there): no.append(f'This would take the library off {name}. A merge that kept only your side does that: git merge --abort, or git reset --hard to before it, then git merge again, and keep theirs for library/, tools/, CLAUDE.md and .claude/.')
             continue  # nothing is locked there yet
-        known = {b[0] for r in {there, 'origin/main', 'origin/library'} if not zero(r) and has(r) for b in judge(r)[1]}; law = next((r for r in (there, 'origin/main', 'origin/library') if not zero(r) and has(r)), None); ok = keepers(judge(law)[0]) if law else keepers(here); t, bad = judge(here)
+        known = {b[0] for r in {there, 'origin/main', 'origin/library'} if not zero(r) and has(r) for b in judge(r)[1]}; law = next((r for r in (there, 'origin/main', 'origin/library') if not zero(r) and has(r)), None); ok = judge(law)[2] if law else keepers(here); _, bad, ok2 = judge(here); ok = ok | ok2
         fresh = set(git('rev-list', here, '--not', '--remotes').split()); guests |= not me() & ok
         for c, who, what in bad:
             if c not in known: no.append(f'{c[:7]} "{what}" changes the library ({", ".join(sorted({p for p in git("show", "--format=", "--name-only", "-m", "--first-parent", c).split(chr(10)) if guarded(p)})[:3]) or "an older one than there is"}) and {"its session is not a keeper" if who else "does not say which session made it"}.' + (' It is a merge: what you want in library/, tools/, CLAUDE.md and .claude/ is theirs, not yours.' if len(git('rev-list', '--parents', '-1', c).split()) > 2 else ''))

@@ -102,11 +102,11 @@ class Film:
     # -- light
 
     def sky(self, id, res='4k', strength=1.0, turn=0.0, seen=1.0, tint=(1, 1, 1), cap=0.0, lux=None):
-        """A photographed sky that lights the scene. turn: degrees. seen: how bright the camera sees it, against its light.
+        """A photographed sky that lights the scene. turn: degrees; None: a room turns itself, once the camera is there, so that its bright side is on the main light's side. seen: how bright the camera sees it, against its light.
         cap: its own lamps and windows, held down to this many times its middle tone (4 is good), so it only fills. Always give it when something else (`window`, `sun`, `lamp`) is the main light: a photographed room has
         lamps of its own, and they light the wrong side of things ("the shadows, but still lit up as if they are in the light", the user, 2026-12-24). `agree()` checks.
         lux: how much light it gives, in place of strength: a room by day 100 to 500, an office 400, what comes back off the walls of a lamp-lit room 20 to 60, a dark room under 1."""
-        f = _files(id)['hdri']
+        self._free = turn is None; turn = turn or 0.0; f = _files(id)['hdri']
         r = _size(f, res)
         path = _get(f[r]['hdr']['url'], os.path.join(CACHE, id, f'{id}_{r}.hdr'))
         w = self.scene.world
@@ -136,6 +136,18 @@ class Film:
         """How much light a photographed sky puts on a surface facing each way."""
         w, h = image.size; a = np.empty(w * h * 4, np.float32); image.pixels.foreach_get(a); k = max(1, h // 256); a = a.reshape(h, w, 4)[..., :3][:h // k * k, :w // k * k].reshape(h // k, k, w // k, k, 3).mean((1, 3)) @ [.2126, .7152, .0722]; H, W = a.shape; mid = float(np.median(a)); a = np.minimum(a, cap * mid) if cap else a
         el = (np.arange(H) + .5) / H * np.pi - np.pi / 2; az = (.5 - (np.arange(W) + .5) / W) * 2 * np.pi - math.radians(turn); D = np.stack([np.cos(el)[:, None] * np.cos(az), np.cos(el)[:, None] * np.sin(az), np.repeat(np.sin(el)[:, None], W, 1)], 2); q = np.where(D[..., 2] > -.02, a * (np.cos(el) * np.pi / H * 2 * np.pi / W)[:, None], 0) * strength; self._sky = dict(image=image, turn=turn, strength=strength, cap=cap); return dict(middle=mid, falls=lambda n: float((q * np.maximum(D @ np.asarray(n, float), 0)).sum()))
+
+    def _turn(self, at):
+        """Turns the photographed room so that it lights the side the main light does: the bright side of the one is the bright side of the other, whatever room it is."""
+        bpy.context.view_layer.update(); way = np.zeros(3)
+        for o in self.scene.objects:
+            if o.type != 'LIGHT' or o.name.startswith('flash'): continue
+            M = np.array(o.matrix_world); r = M[:3, 2] if o.data.type == 'SUN' else M[:3, 3] - np.asarray(at, float); q = np.linalg.norm(r); way += r / q * o.data.energy / (1 if o.data.type == 'SUN' else 4 * math.pi * q * q)
+        self._free = False; way[2] = 0; q = np.linalg.norm(way)
+        if q < 1e-9: return
+        way /= q; k = dict(self._sky); falls = self._room(**{**k, 'turn': 0.0})['falls']; rot = lambda v, d: (v[0] * math.cos(d) - v[1] * math.sin(d), v[0] * math.sin(d) + v[1] * math.cos(d), 0)
+        best = max(range(0, 360, 15), key=lambda t: falls(rot(way, math.radians(t))) - falls(rot(-way, math.radians(t))))  # (turning the room one way is turning what it lights the other)
+        self._sky = {**k, 'turn': float(best)}; next(n for n in self.scene.world.node_tree.nodes if n.type == 'MAPPING').inputs['Rotation'].default_value[2] = math.radians(best)
 
     def agree(self, at=(0, 0, 0), say=True):
         """Do the lights tell one story? Adds up what reaches each side of a small thing at `at`, main lights and photographed room apart. The side away from the shadow must be the bright one. Returns True if it holds."""
@@ -530,6 +542,7 @@ class Film:
         if getattr(self, 'camera_faults', None) is not None:
             clean = list(dict.fromkeys(r.name.split('.')[0] for r in things if not any(m.material and m.material.get('worn') for x in self._parts(r) for m in x.material_slots)))
             if clean: say.append('as clean as they were downloaded: ' + ', '.join(clean[:8]) + '. `film.weather([...])`, by how each has lived')
+        if (k := sum(o.name.startswith('start_block') and not o.hide_render for o in self.scene.objects)): say.append(f'{k} grey starting blocks are still in it (tools/new.py): your own things go there')
         print('look over: ' + ('\nlook over: '.join(say) if say else f'nothing wrong ({n} things looked at)'), flush=True); return say
 
     def _ray(self, those, at, way, D):
@@ -771,6 +784,7 @@ class Film:
             d.type = 'PANO'; c = d if hasattr(d, 'panorama_type') else d.cycles; c.panorama_type = 'FISHEYE_EQUISOLID'; c.fisheye_fov = math.radians(min(360, fisheye * 1.3)); w, h = self.size; c.fisheye_lens = 36 * math.hypot(1, h / w) / 2 / (2 * math.sin(math.radians(fisheye) / 4))
         d.clip_end = 20000
         if self._subject is None: self._subject = Vector(focus if focus is not None else keys[0][2])
+        if getattr(self, '_free', False) and getattr(self, '_sky', None): self._turn(self._subject)
         if focus is not None:
             d.dof.use_dof, d.dof.aperture_fstop = True, fstop
             self._focus = Vector(focus)

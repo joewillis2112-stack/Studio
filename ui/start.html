@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>START: its name</title>
+<!-- ASKED FOR
+     1. Whose hand made this screen?   2. What is it, as an object?   3. What does each number look like if you can't write the number?   4. What does it say when nothing is happening?
+     A generic answer makes a generic screen. What came to mind first came to everybody first. Then: node studio.mjs py ui/type.py "Family, Family" "your words", and put two typefaces of that hand in here. -->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --back: #1d2126; --ink: #f1ece2; --press: #d9d2c3; --press-ink: #1d2126; }
+  html, body { margin: 0; height: 100%; background: var(--back); color: var(--ink); font: 18px/1.35 serif; overflow: hidden; }
+  main { min-height: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+  h1 { margin: 0; font-size: clamp(28px, 9vmin, 48px); line-height: 1.05; }
+  nav { display: grid; gap: 10px; }
+  button { min-height: 52px; padding: 8px 16px; border: 0; background: var(--press); color: var(--press-ink); font: inherit; font-size: 20px; text-align: left; }
+  @media (orientation: landscape) and (max-height: 500px) { main { flex-direction: row; align-items: center; } nav { width: 44%; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<main>
+  <header><h1>START: its name</h1><p id="idle" aria-live="polite">What it says when nothing happens.</p></header>
+  <nav><button>The first thing to press</button><button>The second</button></nav>
+</main>
+<script>
+  // Lines worth reading once. One seen five times needs four others.
+  const LINES = ['What it says when nothing happens.', 'And a while later.', 'And later still.'];
+  let i = 0; setInterval(() => { document.getElementById('idle').textContent = LINES[i = (i + 1) % LINES.length]; }, 9000);
+  document.fonts.addEventListener?.('loadingdone', () => { /* sizes change when a typeface arrives: lay out again here if anything is measured */ });
+</script>
+</html>

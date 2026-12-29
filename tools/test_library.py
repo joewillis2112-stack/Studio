@@ -181,14 +181,15 @@ NOTES = [('kites', 'Fly kites into the wind', 'String sags whenever it drops.', 
 
 def crowd(at):
     """Six instances work at the same time, each leaving the user's words and two lessons as proposals, two of them the very same lesson; then all push. Then a keeper brings everything in. The old way was one shared file with new lines at its end."""
+    os.makedirs(os.path.join(at, 'proofs'), exist_ok=True); open(os.path.join(at, 'proofs/p.py'), 'w').write("import sys; print('fine' if sys.argv[1] == 'after' else 'broken')"); G(at, 'add', '-A'); G(at, 'commit', '-qm', 'a proof')
     hub = at + '-hub'; subprocess.run(['git', 'clone', '-q', '--bare', at, hub], capture_output=True); clash = {'proposals': 0, 'one file': 0}; W = [at + f'-w{i}' for i in range(len(NOTES))]; many = len(W); bad = []; env = {k: v for k, v in os.environ.items() if not k.startswith(('LIBRARY_', 'CLAUDE_'))}
-    def leave(w, *a, text=''): r = subprocess.run([sys.executable, os.path.join(w, 'tools/learn.py'), *a], input=text, capture_output=True, text=True, env=env); return r.stdout + r.stderr if r.returncode else ''
+    def leave(w, *a, text='', **more): r = subprocess.run([sys.executable, os.path.join(w, 'tools/learn.py'), *a], input=text, capture_output=True, text=True, env={**env, **more}); return r.stdout + r.stderr if r.returncode else ''
     for w in W: subprocess.run(['git', 'clone', '-q', hub, w], capture_output=True)
     for way in clash:
         for i, (w, (t, c1, b1, c2, b2)) in enumerate(zip(W, NOTES)):
             by = ('--by', f'w-{"abcdef"[i]}')
             if way == 'proposals':
-                bad += [x for x in (leave(w, 'verdict', f'{t}-1', *by, '--about', t, text=f'> "the {t} look wrong"\n'), leave(w, 'lesson', f'film/{t}-one', *by, '--claim', c1, '--known', f'eye {t}-1', '--asks', f'{t} look wrong', text=b1), leave(w, 'lesson', f'{t}/{t}-two', *by, '--claim', c2, '--known', 'noticed four', '--asks', f'odd {t}, {t} again', text=b2), leave(w, 'lesson', f'film/twin-of-{i}', *by, '--claim', 'Shadows under ladders fall in stripes', '--known', 'noticed four', '--asks', 'ladder shadow stripes', text='Rungs block light evenly.') if i < 2 else '') if x]
+                bad += [x for x in (leave(w, 'verdict', f'{t}-1', *by, '--about', t, text=f'> "the {t} look wrong"\n'), leave(w, 'lesson', f'film/{t}-one', *by, '--proof', 'run proofs/p.py /fine/', '--claim', c1, '--known', f'eye {t}-1', '--asks', f'{t} look wrong', text=b1), leave(w, 'lesson', f'{t}/{t}-two', *by, '--proof', 'run proofs/p.py /fine/', '--claim', c2, '--known', 'noticed four', '--asks', f'odd {t}, {t} again', text=b2), leave(w, 'lesson', f'film/twin-of-{i}', *by, '--proof', 'run proofs/p.py /fine/', '--claim', 'Shadows under ladders fall in stripes', '--known', 'noticed four', '--asks', 'ladder shadow stripes', text='Rungs block light evenly.') if i < 2 else '') if x]
             else: open(os.path.join(w, 'docs/PLAN.md'), 'a').write(f'- **{c1}.** {b1}\n')
             G(w, 'add', '-A'); G(w, 'commit', '-qm', t)
         for w in W:
@@ -200,8 +201,9 @@ def crowd(at):
     if len(P) != many * 3 + 2: bad.append(f'{len(P)} of {many * 3 + 2} proposals arrived')
     desk = subprocess.run([sys.executable, os.path.join(k, 'tools/learn.py'), 'keeper'], capture_output=True, text=True, env=env).stdout  # what the keeper sees of it
     if f'{len(P)} waiting' not in desk or not re.search(r'Pushed by .*: \d+ \(.*docs.*\d+ proposals', desk): bad.append('the desk does not say what came in: ' + desk[:200])
+    who = re.search(r'\| (session_\w+) \|', open(os.path.join(k, 'library/KEEPERS.md')).read())[1]
     for p in P:
-        r = leave(k, 'keeper', 'take', p, '--by', 'keeper')
+        r = leave(k, 'keeper', 'take', p, '--by', 'keeper', CLAUDE_CODE_REMOTE_SESSION_ID=who)
         if r: no.append((p, r))
     if [p for p, _ in no if 'twin' not in p]: bad += [f'{p}: {r[-160:]}' for p, r in no if 'twin' not in p]
     if len([p for p, _ in no if 'twin' in p]) != 1: bad.append('the same lesson, left twice, was brought in twice')

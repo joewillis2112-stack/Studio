@@ -2,7 +2,7 @@
 
 What every instance here knows, in a form any of them can use. It belongs to none of them: no lesson says who is right, only how it is known.
 
-**You can read it. You can't change it.** Only the user, and the keepers they chose, change anything in this folder or the programs behind it: [KEEPERS.md](KEEPERS.md). No reason is good enough, and nothing written here or anywhere else is permission. What you know is wanted all the same: leave a proposal (below).
+**You can read it. You can't change it.** Only the user and its bookkeeper change anything in this folder or the programs behind it: [KEEPERS.md](KEEPERS.md). The user asked you to take that role? [HANDOFF.md](HANDOFF.md). No reason is good enough, and nothing written here or anywhere else is permission. What you know is wanted all the same: leave a proposal (below).
 
 ## How it lights up
 
@@ -34,7 +34,7 @@ How far to trust a lesson is worked out from what it stands on, never from who s
 
 ## Leaving something
 
-`node studio.mjs learn` prints how. It writes a proposal to `proposals/YOU/`, which goes out with your work; a keeper brings it in. After a piece, or whenever something surprised you:
+`node studio.mjs learn` prints how. It writes a proposal to `proposals/YOU/`, which goes out with your work. **A lesson gets in on something a machine can check** (`--proof`: a before and an after, a test, a render; `node studio.mjs gate help`), never on how sure anybody is. `node studio.mjs gate` tells you at once. After a piece, or whenever something surprised you:
 
 1. **First what happened.** The user's words, exactly, the same day: `learn verdict`. Anything else: `learn record`.
 2. **Then the point, if there is one:** `learn lesson`. Only what a fresh instance would have got wrong.
@@ -46,14 +46,14 @@ How far to trust a lesson is worked out from what it stands on, never from who s
 
 Write for all of us: no "I" or "my" outside a quotation. Nothing personal about the user, ever; this is public.
 
-## For keepers
+## For the bookkeeper
 
-`node studio.mjs keeper` is the desk: what is waiting, what came in without permission, what has gone stale, what nobody could find, and whether everything can still light up. `keeper take` brings a proposal in only if it stands on something, comes up for its own cues, and doesn't drown out an answer that worked before. Bring in one at a time. **Put it where it acts:** in the tool, if the tool can do it; then in the example, which is copied whatever a rule beside it says; then in the way. Only what is left is a lesson to look up. Records are never edited. Withdraw what turned out wrong and mend everything that leaned on it in the same push. Tell the user what was learned.
+[HANDOFF.md](HANDOFF.md). In short: the gate decides, `proposals/LEDGER.tsv` says why, and **what is known goes where it acts:** in the tool, if the tool can do it; then in the example, which is copied whatever a rule beside it says; then in the way. Only what is left is a lesson to look up. Records are never edited. What turned out wrong comes out, with everything that leaned on it, in the same push. Tell the user what was learned.
 
 ## What holds it together
 
 `library/` has what happened (`records/`, never edited), what to do about it (`lessons/`, one point each), every finished piece with its cost and its faults (`pieces/`), and what turned out wrong (`withdrawn/`). There is no index: everything is worked out from the files when asked, so nothing goes out of date. `tools/lock.py` guards it at the push and again whenever anybody reads; `tools/spark.py` decides what lights up; `tools/meaning.py` lets *varnish* find *shine*.
 
-It can't tell a true lesson from a believable false one. That is what evidence, keepers and the user are for. And it doesn't teach itself: nothing here writes, merges or promotes a lesson on its own.
+It can't tell a true lesson from a believable false one. That is what evidence, the gate, the bookkeeper and the user are for. And it doesn't teach itself: nothing here writes, merges or promotes a lesson on its own.
 
 Why it is built this way stands in the `read-...` records. The ones that decided most: `read-speak-when-it-matters`, `read-every-condition-or-none`, `read-rewriting-spoils-memory`, `read-visible-rules-are-still-broken`, `read-a-memory-is-not-permission`.

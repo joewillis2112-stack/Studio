@@ -1,6 +1,6 @@
 # Film
 
-Realistic stills and video with Blender's Cycles, on a plain CPU, free. A film is `films/NAME.py`: a `FILM` dict and `build(film)`. This is the smallest one, and how one is built now (`test_film.py`): copy it, then make it yours.
+Realistic stills and video with Blender's Cycles, on a plain CPU, free. **Start: `node studio.mjs new photo|film NAME "what was asked"`.** Camera, light, falling and wear are right in it. The whole shape (`test_film.py`):
 
 ```python
 FILM = dict(size=(960, 540), fps=24, seconds=1, samples=10, exposure=.3)

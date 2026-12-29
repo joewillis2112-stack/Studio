@@ -6,18 +6,21 @@
       --known   "eye VERDICT" a fault they saw | "held VERDICT" they saw it work | "user RECORD" they said so | "test FILE" | "measured WHAT AGAINST WHAT" | "source WHERE" | "noticed PIECE"
       --asks "how somebody would put it, who doesn't know"   --when "only if ..."   --uses film.sky,film.window (tools it leans on: when they change, it is questioned)
       --replaces | --narrows | --beside | --disputes NAME     needed when something close is already there
+      --proof "shape BEFORE -> AFTER" ...    what a machine can check. Without one a lesson doesn't get in: `node studio.mjs gate help` has the kinds. --catches "film /re/ without /re/" is the shape of the mistake
   learn piece NAME about="..." files=... cost=... speed=... weak="what you expect them to find"      before you show it; add lines later the same way
   learn wrong NAME --because "..."        a lesson that led you astray
-  learn still NAME --because "..."        a tool it leans on has changed; you tried, and it still holds
+  learn still NAME --because "..."        a tool it leans on has changed; you tried, and it still holds (the gate tries it too)
 Say who you are once: --by NAME, a short one for yourself.
 
-Each becomes a file in proposals/NAME/ that goes out with your work. A keeper brings it into the library; nobody else changes that (library/KEEPERS.md).
+Each becomes a file in proposals/NAME/ that goes out with your work. `node studio.mjs gate` says at once whether it passes. What passes, the bookkeeper brings in (library/HANDOFF.md).
 """
 KEEPER = """The keeper's desk (library/KEEPERS.md says who).
   keeper                          what is waiting, what came in without permission, what needs looking after
-  keeper take FILE | refuse FILE --because "..."                bring a proposal in, or say why not
+  gate                            decides about every proposal, and brings in what passes. Nothing gets in another way
+  keeper begin --name NAME --words "the user's own line"         take the role (library/HANDOFF.md). The user is asked to allow it
+  keeper refuse FILE --because "..."                            out, for a reason a machine can't see
   keeper undo COMMIT | keep COMMIT --because "..."              a change that came in without permission
-  keeper lesson|verdict|record|piece ...                        like learn, straight in
+  keeper lesson|verdict|record|piece ...                        like learn, and through the gate at once
   keeper withdraw NAME --because "..." | confirm NAME           it was wrong; or its tool changed and it still holds
   keeper cue NAME "words people use"                            so that it lights up for them"""
 import datetime, os, re, subprocess, sys
@@ -78,7 +81,7 @@ def make(what, a):
             q = L.lookup(u)
             if len(q) != 1: sys.exit(f'{u}: ' + ('no such tool' if not q else 'which one? ' + ', '.join(q)))
             U.append(q[0] + ('@' + C[q[0]]['print'] if C[q[0]]['print'] else ''))
-        return f'{L.LESSONS}/{name}.md', [('claim', claim), ('when', o('when')), *[('known', k + (f' by {by}' if k.startswith('noticed') and ' by ' not in k else '')) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *rel.items(), ('since', f'{day()} {by}')], text
+        return f'{L.LESSONS}/{name}.md', [('claim', claim), ('when', o('when')), *[('known', k + (f' by {by}' if k.startswith('noticed') and ' by ' not in k else '')) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *[('catches', x) for x in opt.get('catches', [])], *[('proof', x) for x in opt.get('proof', [])], *rel.items(), ('since', f'{day()} {by}')], text
     if what == 'piece': return f'{L.PIECES}/{name}.md', [('made', f'{day()} {by}'), *[(p.partition('=')[0], p.partition('=')[2]) for p in pos[1:]]], text
     sys.exit(__doc__)
 
@@ -91,7 +94,7 @@ def propose(what, a):
     link = [('session', 'session_' + next(iter(lock.me())))] if lock.me() else []
     if what in ('wrong', 'still'):
         n = next((x for x in L.lessons() if pos and L.last(pos[0]) == x.id), None) or sys.exit('No lesson of that name'); why = opt.get('because', [''])[0] or sys.exit('Say why: --because')
-        path, head, text = f'{day()}-{what}-{n.id}.md', [('for', ('withdraw ' if what == 'wrong' else 'confirm ') + n.name), ('by', by), ('date', now())], why
+        path, head, text = f'{day()}-{what}-{n.id}.md', [('for', ('withdraw ' if what == 'wrong' else 'confirm ') + n.name), ('by', by), ('date', now()), *[('proof', x) for x in opt.get('proof', [])]], why
     else:
         to, head, text = make(what, a); path = os.path.basename(to); head = [('for', to), *([] if any(k == 'by' for k, _ in head) else [('by', by)]), *head]
     path = f'proposals/{by}/{path}'; mine = os.path.exists(at(path)); bad = []
@@ -100,7 +103,7 @@ def propose(what, a):
     if what == 'lesson': bad = L.faults(L.Note(path), [w for w in L.notes('proposals') if w.get('kind') == 'verdict'])
     if bad: os.remove(at(path)); sys.exit('Not left yet:\n  ' + '\n  '.join(bad))
     if os.path.exists(asked): os.remove(asked)
-    print(f'{path}\nIt goes out with your work: git add proposals && git commit. A keeper brings it into the library.')
+    print(f'{path}\nDoes it pass? node studio.mjs gate {path}   Then it goes out with your work: git add proposals && git commit.'); return path
 
 
 # ---------------------------------------------------------------- the desk
@@ -181,28 +184,42 @@ def desk():
     faults = L.check(); out.append(f'{len(faults)} faults: know --check' if faults else 'Sound.'); print('\n'.join(out))
 
 
+def begin(opt):
+    """This session takes the role, on the user's word. One line changes, in a commit of its own, and everybody who starts a session is told."""
+    words = re.sub(r'\s+', ' ', opt.get('words', [''])[0]).strip().strip('"').replace('"', "'").replace('|', '/'); me = next(iter(lock.me()), ''); by = who({'by': opt.get('name', [''])})
+    if not me: sys.exit('Nothing here says which session you are (CLAUDE_CODE_REMOTE_SESSION_ID). Only a session with a name of its own can take the role.')
+    if len(words.split()) < 2: sys.exit('What did the user say? --words "their own line, exactly". Without it nobody can take the role, and nobody can say it for them.')
+    if L.git('status', '--porcelain', '--', lock.KEEPERS).strip(): sys.exit(f'{lock.KEEPERS} has changes of its own. Take them out first: git checkout -- {lock.KEEPERS}')
+    s = read(lock.KEEPERS); rows = [l for l in s.split('\n') if l.startswith(('| session_', '| cse_'))]
+    if any(me in r for r in rows): sys.exit('You have the role already: node studio.mjs keeper')
+    new = f'| session_{me} | {by} | {day()} | "{words}" (the user) |'; s = s.replace(rows[0], new); s = '\n'.join(l for l in s.split('\n') if l not in rows[1:])
+    old = '\n'.join('- ' + r.strip('| ').split(' | ')[0] + ', ' + r.strip('| ').split(' | ')[1] + f', until {day()}' for r in rows); s = s.replace('## Before\n', '## Before\n\n' + old, 1) if '## Before\n\n-' not in s else s.replace('## Before\n\n', '## Before\n\n' + old + '\n', 1)
+    open(at(lock.KEEPERS), 'w', encoding='utf-8').write(s)
+    r = subprocess.run(['git', '-C', L.ROOT, 'commit', '-q', '--only', '-m', f'{by} keeps the library now', '-m', f'> "{words}" (the user)', '-m', f'Claude-Session: https://claude.ai/code/session_{me}', '--', lock.KEEPERS], capture_output=True, text=True)
+    if r.returncode: sys.exit('Not committed: ' + (r.stdout + r.stderr).strip()[-300:])
+    print('You keep the library now, once this is on main: git push origin HEAD:main\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
+
+
 def keeper(a):
     if not a: return desk()
     what, a = a[0], a[1:]; opt, pos = options(a); why = opt.get('because', [''])[0]
-    if what in ('lesson', 'verdict', 'record'): return bring(*make(what, a))
-    if what == 'piece':
-        to, head, text = make(what, a); return (add_lines(to, head[1:]), print('added to', to)) if os.path.exists(at(to)) else bring(to, head, text)
+    if what == 'begin': return begin(opt)
+    import gate
+    if what in ('lesson', 'verdict', 'record', 'piece'): p = propose(what, a); got, _ = gate.run([p]); sys.exit(0 if got else 1)
     by = who(opt); x = pos[0] if pos else sys.exit(KEEPER)
     if what == 'cue': n = next((n for n in L.lessons() if x in (n.id, n.name)), None) or sys.exit('No such lesson'); s = read(n.path); new = pos[1]; open(at(n.path), 'w', encoding='utf-8').write(re.sub(r'(?m)^asks: (.*)$', lambda m: f'asks: {m[1]}, {new}', s, count=1) if re.search(r'(?m)^asks: ', s) else s.replace('\nsince: ', f'\nasks: {new}\nsince: ', 1)); L._memo.clear(); print('lights up for it now' if n.name in [e[1] for _, e in L.find(new)] else f'still does not come up for "{new}"')
-    elif what == 'confirm': confirm(x, by)
-    elif what == 'withdraw': take_out(x, why or sys.exit('Say why: --because'), by)
+    elif what in ('confirm', 'withdraw'):
+        n = next((n for n in L.lessons() if L.last(x) == n.id), None) or sys.exit(f'No lesson called {x}'); n.meta['for'], n.meta['by'] = [f'{what} {n.name}'], [by]
+        if what == 'confirm':
+            ok, seen = gate.same(n)
+            if not ok: gate.log(n, 'out', seen, ''); sys.exit(f'{seen}\nIt may still hold: show it with learn still {n.id} --because "..." --proof "..."')
+            confirm(n.name, by); gate.log(n, 'in', seen, '')
+        else: take_out(n.id, why or sys.exit('Say why: --because'), by); gate.log(n, 'in', why, '')
     elif what in ('undo', 'keep'): deal(x, 'undone' if what == 'undo' else 'kept', why or sys.exit('Say why: --because'), by)
     elif what in ('take', 'refuse'):
-        n = L.Note(x) if os.path.exists(at(x)) else sys.exit(f'No such proposal: {x}'); to = n.get('for')
-        if what == 'take':
-            if to.startswith('withdraw '): take_out(to[9:], n.body, n.get('by'))
-            elif to.startswith('confirm '): confirm(to[8:], n.get('by'))
-            else:
-                head = [(k, v) for k, vs in n.meta.items() if k not in ('for', 'session', 'unanswered') and not (k == 'by' and to.startswith(L.LESSONS)) for v in vs]
-                if os.path.exists(at(to)) and to.startswith(L.PIECES): add_lines(to, [h for h in head if h[0] not in ('made', 'by')]); print('added to', to)
-                else: bring(to, head, n.body)
-        else: print(f'refused: {why or sys.exit("Say why: --because")}')
-        os.remove(at(x)); L._memo.clear()
+        n = L.Note(x) if os.path.exists(at(x)) else sys.exit(f'No such proposal: {x}')
+        if what == 'take': got, _ = gate.run([x]); sys.exit(0 if got else 1)
+        gate.log(n, 'out', why or sys.exit('Say why: --because'), gate.digest(n)); os.remove(at(x)); L._memo.clear(); print(f'out: {why}')
     else: sys.exit(KEEPER)
 
 

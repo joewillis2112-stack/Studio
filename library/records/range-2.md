@@ -1,7 +1,5 @@
 ---
-for: library/records/range-2.md
 kind: verdict
-session: session_01LdP5x7NHdwaHg95R5xN2md
 date: 2026-12-29 12:39
 by: frank
 piece: cakes

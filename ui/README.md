@@ -8,7 +8,7 @@ They were right. Those screens had good fonts and spacing, but they were web-pag
 
 ## Start here, before any layout
 
-Write these four lines first. If one is hard to answer, the screen will come out generic.
+`node studio.mjs new screen NAME` makes a page that holds on every phone. Write these four lines first. If one is hard to answer, the screen will come out generic.
 
 1. **Whose hand made this screen?** Someone in the world: a watchman filling in a log, a shopkeeper, whoever painted the wagon. Give them an opinion.
 2. **What is it, as an object?** A page, a sign, a tag, a chalkboard, a dial, a tattoo. Buttons are things you'd touch there: strike a match, turn a page.

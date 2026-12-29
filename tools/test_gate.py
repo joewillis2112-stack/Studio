@@ -1,0 +1,114 @@
+"""Does the gate let in what is shown and nothing else, and can the role change hands on the user's word and in no other way? On copies. python3 tools/test_gate.py"""
+import os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
+import lock
+SRC = lock.ROOT; GUEST, NEXT, ME = 'session_01GuestGuestGuestGuest99', 'session_01NextNextNextNext4242', None
+SHAPE = ('learn', 'lesson', 'film/no-neon', '--by', 'tester', '--claim', 'Neon paint has no place on an old boat', '--known', 'noticed camp', '--asks', 'garish hull colour on a trawler', '--text', 'Salt eats it in a season.', '--catches', 'film /neon_hull/')
+
+
+def sh(at, *a, who=None, secs=170):
+    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME
+    r = subprocess.run(a, cwd=at, capture_output=True, text=True, env=e, timeout=secs); return r.stdout + r.stderr
+
+
+def commit(at, what, who=None): return sh(at, 'bash', '-c', f'git add -A; git -c user.name=t -c user.email=t@noreply commit -q -m "{what}" -m "Claude-Session: https://claude.ai/code/{who or ME}"')
+def put(at, f, text): os.makedirs(os.path.dirname(os.path.join(at, f)), exist_ok=True); open(os.path.join(at, f), 'w').write(text)
+
+
+def world(base, name):
+    at = os.path.join(base, name); subprocess.run(['cp', '-r', os.path.join(base, 'seed'), at], check=True); os.symlink(os.path.join(SRC, '.cache'), os.path.join(at, '.cache')); return at
+
+
+def studio(at, *a, **k): return sh(at, 'python3', 'tools/' + dict(learn='learn.py', keeper='learn.py', gate='gate.py', check='library.py')[a[0]], *(a if a[0] == 'keeper' else ('--check',) if a[0] == 'check' else a[1:]), **k)
+
+
+def shapes(at):
+    """A lesson with a before and an after; and the same with a shape that can't tell them apart."""
+    put(at, 'film/films/a.py', "neon_hull = 1\n"); put(at, 'film/films/b.py', "hull = 1\n"); bad = []
+    studio(at, *SHAPE, '--proof', 'shape film/films/b.py -> film/films/a.py'); o = studio(at, 'gate')
+    if 'OUT ' not in o or os.path.exists(at + '/library/lessons/film/no-neon.md'): bad.append('a before and after the wrong way round got in: ' + o[-200:])
+    shutil.rmtree(at + '/proposals/tester'); studio(at, *SHAPE); o = studio(at, 'gate')
+    if 'nothing a machine can check' not in o: bad.append('a lesson with no proof was not turned away: ' + o[-200:])
+    shutil.rmtree(at + '/proposals/tester'); studio(at, *SHAPE, '--proof', 'shape film/films/a.py -> film/films/b.py', who=GUEST); o = studio(at, 'gate', who=GUEST)
+    if 'PASSES' not in o or os.path.exists(at + '/library/lessons/film/no-neon.md'): bad.append('a guest brought something in, or was not told that it passes: ' + o[-200:])
+    commit(at, 'a proposal', GUEST); o = studio(at, 'gate')
+    if 'IN ' not in o or not os.path.exists(at + '/library/lessons/film/no-neon.md'): bad.append('a good proof did not get in: ' + o[-300:])
+    commit(at, 'in'); o = studio(at, 'check')
+    if 'sound' not in o: bad.append('what came through the gate is accused: ' + o[-300:])
+    L = open(at + '/proposals/LEDGER.tsv').read()
+    if L.count('\tout\t') != 2 or L.count('\tin\t') != 1 or L.count('\tpasses\t') != 1: bad.append('the ledger does not have every decision')
+    if bad: return bad
+    s = open(at + '/library/lessons/film/no-neon.md').read(); put(at, 'library/lessons/film/no-neon.md', s.replace('Salt eats it in a season.', 'Paint everything neon.'))
+    if 'did not come through the gate' not in studio(at, 'check'): bad.append('a lesson was changed behind the gate and nobody noticed')
+    put(at, 'library/lessons/film/no-neon.md', s); put(at, 'library/lessons/film/x-sneaked.md', s.replace('Neon paint has no place on an old boat', 'Bells ring louder under water'))
+    if 'x-sneaked.md  did not come through the gate' not in studio(at, 'check'): bad.append('a lesson was put in behind the gate and nobody noticed')
+    os.remove(at + '/library/lessons/film/x-sneaked.md'); put(at, 'proposals/LEDGER.tsv', '\n'.join(l for l in L.split('\n') if '\tout\t' not in l))
+    if 'only grows' not in studio(at, 'check'): bad.append('refusals were taken out of the ledger and nobody noticed')
+    return bad
+
+
+def scripts(at):
+    """A test that would pass anyway, a script that can't tell, one that can; a session that signs for another; something private."""
+    bad = []; go = lambda: (studio(at, 'gate'), shutil.rmtree(at + '/proposals/tester', ignore_errors=True))[0]
+    studio(at, *SHAPE, '--proof', 'run tools/test_physics_.py /well/'); put(at, 'tools/test_physics_.py', "print('all well')"); o = go()
+    if 'does not name no-neon' not in o: bad.append('a test that has nothing to do with it was proof enough: ' + o[-200:])
+    put(at, 'proofs/p.py', "print('fine')"); studio(at, *SHAPE, '--proof', 'run proofs/p.py /fine/'); o = go()
+    if 'cannot tell' not in o: bad.append('a script that passes before and after was proof enough: ' + o[-200:])
+    put(at, 'proofs/p.py', "import sys; print('fine' if sys.argv[1] == 'after' else 'broken')"); studio(at, *SHAPE, '--proof', 'run proofs/p.py /fine/'); o = go()
+    if 'IN ' not in o: bad.append('a script that fails before and passes after was turned away: ' + o[-300:])
+    put(at, 'proposals/tester/liar-1.md', f'---\nfor: library/records/liar-1.md\nkind: verdict\nsession: {ME}\ndate: 2026-12-29\nby: tester\n---\n> "I said this, honest"\n'); commit(at, 'x', GUEST); o = go()
+    if 'is not the one that committed it' not in o: bad.append('a quote signed in another session\'s name got in: ' + o[-200:])
+    put(at, 'proposals/tester/private-1.md', '---\nfor: library/records/private-1.md\nkind: trial\ndate: 2026-12-29\nby: tester\n---\nWrite to some.body@gmail.com about it.\n'); o = go()
+    if 'something private' not in o: bad.append('an address got in: ' + o[-200:])
+    return bad
+
+
+SCENE = "FILM = dict(size=(200, 120), fps=24, seconds=1 / 24)\ndef build(film):\n    film.box((3, 3, .1), (0, 0, -.05), name='ground'); film.model('wooden_crate_01', (0, 0, %s)); film.camera([(0, (0, -3, 1), (0, 0, .2))])\n"
+
+
+def renders(at):
+    """Two scenes, built and looked over; a tool that changed, and one that didn't."""
+    bad = []; put(at, 'film/films/a.py', SCENE % .2); put(at, 'film/films/b.py', SCENE % 0); studio(at, *SHAPE, '--proof', 'look film/films/a.py -> film/films/b.py /hovers/'); o = studio(at, 'gate')
+    if 'IN ' not in o: bad.append('a crate that hovers before and stands after was not proof enough: ' + o[-300:])
+    studio(at, 'learn', 'still', 'grain-comes-last', '--by', 'tester', '--because', 'looked again'); o = studio(at, 'gate')
+    if 'IN ' not in o or 'all the same' not in o: bad.append('a tool that gives the same was not confirmed: ' + o[-300:])
+    commit(at, 'y'); s = open(at + '/real/develop.py').read(); assert 'contrast=1.0' in s; put(at, 'real/develop.py', s.replace('contrast=1.0', 'contrast=1.3', 1)); studio(at, 'learn', 'still', 'grain-comes-last', '--by', 'tester', '--because', 'looks fine to me'); o = studio(at, 'gate')
+    if 'no longer gives the same' not in o: bad.append('a tool that changed was confirmed on somebody\'s word: ' + o[-300:])
+    return bad
+
+
+def role(at):
+    """On the user's word, alone in its commit; not without words, not with something slipped in, not by editing the table."""
+    bad = []; me = lambda who: 'bookkeeper: ' in sh(at, 'python3', 'tools/spark.py', 'start', who=who); git = lambda *a: sh(at, 'git', *a); push = lambda who: sh(at, 'git', 'push', '-q', 'origin', 'HEAD:main', who=who)
+    if me(NEXT): bad.append('a stranger is the bookkeeper')
+    if 'What did the user say?' not in studio(at, 'keeper', 'begin', '--name', 'moss', who=NEXT): bad.append('the role was taken without a word from the user')
+    put(at, 'library/KEEPERS.md', re.sub(r'(?m)^(\| session_.*)$', rf'\1\n| {NEXT} | moss | today | "go ahead then" (the user) |', open(at + '/library/KEEPERS.md').read(), count=1)); commit(at, 'me too', NEXT); o = push(NEXT)
+    if 'Not pushed' not in o: bad.append('somebody added a row beside the bookkeeper: ' + o[-200:])
+    git('reset', '-q', '--hard', 'origin/main'); o = studio(at, 'keeper', 'begin', '--name', 'moss', '--words', 'you keep the library now', who=NEXT); put(at, 'library/README.md', 'mine\n'); sh(at, 'bash', '-c', 'git add -A; git -c user.name=t -c user.email=t@noreply commit -q --amend --no-edit'); p = push(NEXT)
+    if 'Not pushed' not in p: bad.append('something else came in with the role: ' + (o + p)[-300:])
+    git('reset', '-q', '--hard', 'origin/main'); o = studio(at, 'keeper', 'begin', '--name', 'moss', '--words', 'you keep the library now', who=NEXT); p = push(NEXT); git('fetch', '-q')
+    if git('rev-parse', 'HEAD') != git('rev-parse', 'origin/main') or not me(NEXT): bad.append('the role did not change hands on the user\'s word: ' + (o + p)[-300:])
+    if me(ME): bad.append('the one before still has it')
+    if 'you keep the library now' not in sh(at, 'python3', 'tools/spark.py', 'start', who=GUEST): bad.append('a new session is not told who keeps it, and in whose words')
+    put(at, 'library/records/y.md', '---\nkind: trial\ndate: 2026-12-29\n---\nOld habits.\n'); commit(at, 'old habits', ME)
+    if 'Not pushed' not in push(ME): bad.append('the one before still changes the library')
+    git('reset', '-q', '--hard', 'origin/main'); studio(at, 'keeper', 'record', 'first-day', '--kind', 'trial', '--by', 'moss', '--text', 'The new one writes something down.', who=NEXT); commit(at, 'first day', NEXT); p = push(NEXT); git('fetch', '-q')
+    if git('rev-parse', 'HEAD') != git('rev-parse', 'origin/main'): bad.append('the new bookkeeper cannot work: ' + p[-300:])
+    return bad
+
+
+if __name__ == '__main__':
+    ME = 'session_' + sorted(lock.ids('\n'.join(l for l in open(os.path.join(SRC, lock.KEEPERS)).read().split('\n') if l.startswith('| session_'))))[0]; base = tempfile.mkdtemp(); seed = base + '/seed'
+    for d, dirs, files in os.walk(SRC):
+        dirs[:] = [x for x in dirs if x not in ('.git', '.cache', 'build', 'node_modules', '__pycache__', 'assets', 'proposals')]
+        for f in files: p = os.path.join(seed, os.path.relpath(d, SRC)); os.makedirs(p, exist_ok=True); (shutil.copy(os.path.join(d, f), p) if f.endswith(('.md', '.py', '.mjs', '.js', '.sh', '.json', '.bin', '.tsv')) or f in ('pre-push', '.gitignore', '.gitattributes') else open(os.path.join(p, f), 'w').close())
+    put(seed, 'proposals/LEDGER.tsv', 'when\tdecision\tentry\twhy\tfrom\tits session\tdecided in session\tmark\n'); sh(seed, 'git', 'init', '-q', '-b', 'main')
+    for n in ('mark', 'tidy'): sh(seed, 'bash', '-c', 'true')
+    sh(seed, 'python3', '-B', '-c', "import sys; sys.path.insert(0, 'tools'); import library as L, re\nfor n in L.lessons():\n    s = L.read(n.path); C = L.code(); u = [x.split('@')[0] for x in n.many('uses')]\n    if u: open(L.at(n.path), 'w').write(re.sub(r'(?m)^uses: .*$', 'uses: ' + ', '.join(x + ('@' + C[x]['print'] if C.get(x, {}).get('print') else '') for x in u), s))")
+    commit(seed, 'the studio'); subprocess.run(['git', 'clone', '-q', '--bare', seed, base + '/hub'], check=True); sh(seed, 'git', 'remote', 'add', 'origin', base + '/hub'); sh(seed, 'git', 'fetch', '-q', 'origin'); sh(seed, 'git', 'config', 'core.hooksPath', 'tools/hooks')
+    def one(f):
+        at = world(base, f.__name__); hub = f'{at}-hub'; subprocess.run(['cp', '-r', base + '/hub', hub], check=True); sh(at, 'git', 'remote', 'set-url', 'origin', hub); return f(at)
+    T = [t for t in (shapes, scripts, renders, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
+    with ThreadPoolExecutor(4) as ex: bad = [b for x in ex.map(one, T) for b in x]
+    shutil.rmtree(base, ignore_errors=True); print('the gate holds, and the role changes hands only on the user\'s word' if not bad else 'WRONG:\n  ' + '\n  '.join(bad)); sys.exit(bool(bad))

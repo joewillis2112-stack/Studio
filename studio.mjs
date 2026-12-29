@@ -13,10 +13,12 @@ const HELP = `node studio.mjs ...
   know WORDS | NAME NAME | --check   what is already known: a fault, a tool, a thing, what the user said
   map [SUBJECT] | guide SUBJECT      what there is to know, by name; everything about one subject, in order
   learn ...                          leave what you found out, as a proposal; alone, it says how
-  keeper ...                         for the library's keepers only (library/KEEPERS.md)
+  gate [FILE]                        does a proposal get into the library? It decides, and says why. Anybody can ask
+  keeper ...                         the bookkeeper's desk (library/HANDOFF.md: how a session takes that role)
   test [film pixel world voice real ui library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
+  new photo|film|screen NAME "WHAT WAS ASKED"               a file to start from: camera, lights, room, falling and wear are right in it already
   film NAME --still 40[,80] [--size 60] [--samples 10]     look before you render
   film NAME --render [--frames 1-120]                      in the background; carries on where it stopped
   film NAME --status
@@ -46,6 +48,8 @@ else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...re
 else if (cmd === 'know' && name) await run('python3', ['tools/library.py', name, ...rest]);
 else if (['start', 'signal'].includes(cmd)) process.exit(spawnSync('python3', ['tools/spark.py', ...(cmd === 'start' ? ['start'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (['map', 'guide'].includes(cmd)) process.exit(spawnSync('python3', ['tools/library.py', cmd, name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (cmd === 'new') process.exit(spawnSync('python3', ['tools/new.py', name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (cmd === 'gate') process.exit(spawnSync('python3', ['tools/gate.py', name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['tools/learn.py', ...(cmd === 'keeper' ? ['keeper'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }

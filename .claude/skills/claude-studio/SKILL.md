@@ -16,7 +16,7 @@ One command, run from the repo root: `node studio.mjs` prints its usage. First t
 | Someone who speaks, in any of these | voice: `studio.mjs say "..."` | the top of `voice/voice.py` | the shopkeepers in `pixel/games/long_dusk/` |
 | Any screen, menu, HUD or label | your own idea first, then the ink kit if it suits | `ui/README.md`; look with `studio.mjs screen FILE.html` | nobody's: answer its four questions |
 
-The library lights up what matters as you go (`library/README.md`). It is read-only for everyone but its keepers; what you learn goes in as a proposal.
+The library lights up what matters as you go (`library/README.md`). It is read-only for everyone but its bookkeeper; what you learn goes in as a proposal, and `node studio.mjs gate` says at once whether it passes.
 
 Read the kit's guide, not its source. Copy how an example is built, never how it looks: that comes from the request.
 

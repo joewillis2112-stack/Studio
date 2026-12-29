@@ -13,7 +13,8 @@
       "Edit(/tools/spark.py)",
       "Edit(/tools/meaning.py)",
       "Edit(/tools/test_library.py)",
-      "Edit(/tools/test_lock.py)"
+      "Edit(/tools/test_lock.py)",
+      "Edit(/tools/gate.py)"
     ]
   },
   "hooks": {
@@ -65,6 +66,18 @@
     ],
     "Stop": [
       {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/spark.py hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",

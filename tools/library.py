@@ -38,7 +38,7 @@ ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.di
 HOME = os.path.abspath(os.environ['LIBRARY_HOME']) if os.environ.get('LIBRARY_HOME') else None  # the library, when the one here is not the one that counts (tools/lock.py)
 LESSONS, RECORDS, PIECES, WITHDRAWN = ('library/' + d for d in ('lessons', 'records', 'pieces', 'withdrawn'))
 KITS = ('film', 'real', 'world', 'pixel', 'voice', 'ui', 'tools')
-GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'docs/PLAN.md')
+GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'library/HANDOFF.md', 'docs/PLAN.md')
 # What is read without being asked for has to be short. In tokens (characters / 4).
 CEILING = {'CLAUDE.md': 950, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1900, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
 at = lambda *p: os.path.join(HOME if HOME and p and p[0].startswith('library') else ROOT, *p)
@@ -443,11 +443,39 @@ def faults(n, more=()):
     return out + untrue(txt, n.path)
 
 
+LEDGER = 'proposals/LEDGER.tsv'
+
+
+def ledger():
+    """Every decision of the gate: [when, decision, entry, why, from, its session, decided in session, mark]"""
+    return [(l.split('\t') + [''] * 8)[:8] for l in read(LEDGER).split('\n')[1:] if l.strip()] if os.path.exists(at(LEDGER)) else []
+
+
+def past_the_gate():
+    """[(file, why)] for what is new or changed in the library since there is a gate, and has no line in its ledger."""
+    since = [x for x in git('log', '--diff-filter=A', '--format=%H', '--', LEDGER).split('\n') if x]; out = []
+    if not since or not os.path.exists(at(LEDGER)): return [(LEDGER, 'the ledger is gone. It is the only record of what was let in and why: git checkout origin/main -- ' + LEDGER)] if since else []
+    now_ = set(read(LEDGER).split('\n')); had = [l[1:] for l in (git('log', '-p', '-U0', '--format=', '--', LEDGER) + '\n' + git('diff', '-U0', 'HEAD', '--', LEDGER)).split('\n') if re.match(r'-\d{4}-\d\d-\d\d ', l)]  # every line that was ever taken away
+    if any(l not in now_ for l in had): out.append((LEDGER, 'lines were taken out of the ledger, and it only grows'))
+    ok = {(r[2], r[7]) for r in ledger() if r[1] in ('in', 'begun')}; paths = {p for p, _ in ok}
+    for l in git('diff', '--name-status', '--no-renames', since[-1], '--', LESSONS, RECORDS, PIECES).split('\n') + ['A\t' + f for f in git('ls-files', '--others', '--exclude-standard', '--', LESSONS, RECORDS, PIECES).split('\n') if f]:
+        k, _, p = l.partition('\t')
+        if k not in ('A', 'M') or not p.endswith('.md') or not os.path.exists(at(p)): continue
+        if p.startswith(LESSONS):
+            n = Note(p); mark = lambda n: hashlib.sha1('|'.join([n.get('claim'), n.get('when'), n.body]).encode()).hexdigest()[:10]
+            if k == 'M' and (o := git('show', f'{since[-1]}:{p}')) and (m := re.match(r'---\n(.*?)\n---\n?(.*)', o, re.S)):
+                h = dict(reversed([(x.partition(':')[0].strip(), x.partition(':')[2].strip()) for x in m[1].split('\n')])); 
+                if (h.get('claim', ''), h.get('when', ''), m[2].strip()) == (n.get('claim'), n.get('when'), n.body): continue  # only a cue, a mark or a date
+            if (p, mark(n)) not in ok: out.append((p, 'did not come through the gate as it is now: node studio.mjs learn, then gate'))
+        elif k == 'A' and p not in paths: out.append((p, 'did not come through the gate: node studio.mjs learn, then gate'))
+    return out
+
+
 def front_door():
     """Anyone may add tools to studio.mjs, but the words that lead to the library lead there and nowhere else."""
     if not os.path.exists(at('studio.mjs')): return []
     doors = [l for l in read('studio.mjs').split('\n') if re.search(r'\bcmd\b', l)]; out = []
-    for word, prog in dict(know='library', map='library', guide='library', signal='spark', start='spark', learn='learn', keeper='learn').items():
+    for word, prog in dict(know='library', map='library', guide='library', signal='spark', start='spark', learn='learn', keeper='learn', gate='gate').items():
         l = next((l for l in doors if re.search(rf"['\"`]{word}['\"`]", l)), '')
         if f"'tools/{prog}.py'" not in l or len(re.findall(r'\.(?:py|mjs|js|sh)\b', l)) > 1: out.append(f'no longer sends `{word}` to tools/{prog}.py and nowhere else. Only the user and the keepers change what leads to the library')
     return out
@@ -479,6 +507,7 @@ def check():
             if size > CEILING.get(p, 9999): say(p, f'is {size} tokens, over its ceiling of {CEILING[p]}. What was learned belongs in the library, where it costs nothing until it is asked for')
             for why in untrue(text, p): say(p, why)
     for why in front_door(): say('studio.mjs', why)
+    for p, why in past_the_gate(): say(p, why)
     for folder in ('library', 'docs', 'proposals'):
         for d, _, files in os.walk(at(folder)):
             for f in files:

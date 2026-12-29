@@ -1,7 +1,7 @@
 ---
 claim: One picture, one camera
 known: eye four-1
-uses: film.photo@4261cb, film.camera@089ffa, develop.CAMERAS@c9ffd8
+uses: film.photo@4261cb, film.camera@01722c, develop.CAMERAS@35febc
 asks: lens, depth of field, background blur, phone, which camera, fstop
 catches: film /film\.photo\([^\n;]*camera\s*=\s*.(?:phone|compact|old|ds)/ with /film\.camera\([^\n;]*\b(?:lens|fstop)\s*=/ without /camera\s*=\s*.studio/
 cue: Picture has blur and sharpness from two different lenses at once

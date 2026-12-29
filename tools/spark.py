@@ -49,18 +49,24 @@ def says(n):
 
 # ---------------------------------------------------------------- catches: the shape of a known mistake
 
-@L.once
-def catches():
-    """[(lesson, where, [must be there], [must not be])] from the `catches:` lines, such as: film /sharpen=/ with /film.photo/ without /ds/"""
+def shapes(n):
+    """[(lesson, where, [must be there], [must not be])] from its `catches:` lines, such as: film /sharpen=/ with /film.photo/ without /ds/"""
     out = []
-    for n in L.lessons():
-        for c in n.meta.get('catches', []):
-            where, _, rest = c.partition(' '); parts = re.split(r'(?:^|(?<=/)\s)(with |without )?(?=/)', rest); need, no, kind = [], [], ''
-            for p in parts:
-                if p in ('with ', 'without '): kind = p
-                elif p and p.strip().startswith('/'): (no if kind == 'without ' else need).append(re.compile(p.strip()[1:-1])); kind = ''
-            out.append((n, where, need, no))
+    for c in n.meta.get('catches', []):
+        where, _, rest = c.partition(' '); parts = re.split(r'(?:^|(?<=/)\s)(with |without )?(?=/)', rest); need, no, kind = [], [], ''
+        for p in parts:
+            if p in ('with ', 'without '): kind = p
+            elif p and p.strip().startswith('/'): (no if kind == 'without ' else need).append(re.compile(p.strip()[1:-1])); kind = ''
+        out.append((n, where, need, no))
     return out
+
+
+catches = L.once(lambda: [s for n in L.lessons() for s in shapes(n)])
+
+
+def fires(s, text):
+    """Does this one shape fire on this file?"""
+    _, where, need, no = s; w = bare(text, where); return all(r.search(w) for r in need) and not any(r.search(w) for r in no)
 
 
 def bare(text, where):
@@ -90,7 +96,8 @@ def caught(where, text, whole=None):
 def examples():
     """[(file, its code)] that people copy from: what the ways point to, and the code on the kits' own pages."""
     named = [p for w in ways() for p in re.findall(r'`((?:film|world|pixel|voice|ui|real)/[\w./-]+)`', re.split(r'(?m)^1\. ', w.body)[0])]; named = [q for p in named for q in ([p + f for f in sorted(os.listdir(L.at(p)))] if p.endswith('/') and os.path.isdir(L.at(p)) else [p])]
-    out = [(p, L.read(p)) for p in named if p.endswith(('.py', '.js', '.mjs', '.css')) and os.path.isfile(L.at(p))]
+    named += ['film/start/photo.py', 'film/start/film.py', 'ui/start.html']  # (tools/new.py hands these out)
+    out = [(p, L.read(p)) for p in named if (p.endswith(('.py', '.js', '.mjs', '.css')) or p == 'ui/start.html') and os.path.isfile(L.at(p))]
     return list(dict(out + [(f'{p} (its example)', c) for p in L.GUIDES if os.path.exists(L.at(p)) for c in re.findall(r'(?s)```(?:python|js|css)\n(.*?)```', L.read(p))]).items())
 
 
@@ -166,7 +173,12 @@ def touched(text):
     return sorted(((k, by_id()[L.last(n)]) for n, k in out.items()), key=lambda x: -x[0])
 
 
-def route(w): return f'{w.claim}, with what matters at each step: `node studio.mjs know {w.name}` (once, before starting; {max(1, round(len(L.walk(w)) / 4000))},000 tokens at most). ' + ' > '.join(name for _, name, *_ in L.steps(w))
+STARTS = {'a-picture-that-passes-for-a-photograph': 'photo', 'a-film-or-still': 'film', 'a-screen': 'screen'}
+
+
+def route(w):
+    start = f'Start from `node studio.mjs new {STARTS[w.id]} NAME "their words"`: what goes wrong most is right in that file already. ' if w.id in STARTS else ''
+    return start + f'{w.claim}, with what matters at each step: `node studio.mjs know {w.name}` (once, before starting; {max(1, round(len(L.walk(w)) / 4000))},000 tokens at most). ' + ' > '.join(name for _, name, *_ in L.steps(w))
 
 
 WHO = """accordion maker, accountant, air traffic controller, archivist, baker, barber, beekeeper, bell founder, bookbinder, bouncer, bricklayer, bus driver, butcher, carpet fitter, cartographer, caretaker, chemist, chimney sweep, choir director, cobbler, coroner, courier, crane operator, customs officer, dentist, diver, dog groomer, draughtsman, dressmaker,
@@ -305,8 +317,10 @@ def first(seen, source='startup'):
     out.append(f'The library speaks up when something in it matters for what you are doing. {RULE} `node studio.mjs know NAME NAME` opens what it names, `know WORDS` asks it anything.')
     if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
-        wait, (_, bad) = L.notes('proposals'), L.lock.truth(); out.append(f'You are a keeper of the library: {len(wait)} proposals waiting' + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs keeper` shows them, what others pushed, and what needs looking after.')
-    else: out.append('Only the user and its keepers change the library, CLAUDE.md and the programs behind them (library/KEEPERS.md); a change by anybody else is refused, and ignored by everyone. What you find out goes in as a proposal: `node studio.mjs learn`.')
+        wait, (_, bad) = L.notes('proposals'), L.lock.truth(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')
+    else:
+        row = next((l.strip('| ').split(' | ') for l in L.read(L.lock.KEEPERS).split('\n') if l.startswith(('| session_', '| cse_'))), None)
+        out.append('Only the user and its bookkeeper change the library, CLAUDE.md and the programs behind them; a change by anybody else is refused, and ignored by everyone.' + (f' It is kept by {row[1]} since {row[2]}, on the user\'s word: {L.clip(row[3], 110)}.' if row and len(row) > 3 else '') + ' What you find out goes in as a proposal (`node studio.mjs learn`), and `node studio.mjs gate` says whether it passes.')
     if source == 'compact' and seen.d.get('way') in by_id(): w = by_id()[seen.d['way']]; seen.names.clear(); done = [int(x.split(':')[1]) for x in seen.steps if x.startswith(w.id + ':')]; out.append(f'You were on {route(w)}' + (f', and had reached step {max(done)}' if done else ''))
     return '\n'.join(out)
 
@@ -333,10 +347,20 @@ def hook(d):
     seen.save(); return say
 
 
+def before(d):
+    """Before a command runs. One of them is the user's to allow: a session taking the bookkeeper's role. The card they get quotes their own words back."""
+    c = (d.get('tool_input') or {}).get('command') or ''; m = re.search(r'\bkeeper\s+begin\b', c)
+    if not m: return None
+    w = re.search(r'--words[= ]+("[^"]*"|\'[^\']*\'|\S+)', c); return 'This session wants to become the library\'s bookkeeper, and says you told it to: ' + (w[1] if w else 'nothing at all') + '. Allow only if those are your words.'
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['hook']:
-        try: d = json.load(sys.stdin); say = hook(d); say and print(json.dumps({'decision': 'block', 'reason': say} if d.get('hook_event_name') == 'Stop' else {'hookSpecificOutput': {'hookEventName': d.get('hook_event_name'), 'additionalContext': say}}))
+        try:
+            d = json.load(sys.stdin)
+            if d.get('hook_event_name') == 'PreToolUse': say = before(d); say and print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'ask', 'permissionDecisionReason': say}})); sys.exit()
+            say = hook(d); say and print(json.dumps({'decision': 'block', 'reason': say} if d.get('hook_event_name') == 'Stop' else {'hookSpecificOutput': {'hookEventName': d.get('hook_event_name'), 'additionalContext': say}}))
         except Exception as x:  # never in the way of the work; the keeper sees it
             try: open(os.path.join(L.ROOT, L.git('rev-parse', '--git-path', 'studio-signals.log').strip()), 'a').write(f'{time.strftime("%F %T")} {type(x).__name__}: {x}\n')
             except OSError: pass

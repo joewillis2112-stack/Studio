@@ -45,6 +45,7 @@ if a.still: frames, kind = [int(x) for x in a.still.split(',')], 'still'
 else:
     lo, hi = (int(x) for x in a.frames.split('-')) if a.frames else (1, film.frames)
     frames, kind = range(lo, hi + 1), 'frame'
+if a.still and getattr(mod, 'ASKED', ''): print(f'asked for: {mod.ASKED}\n  (each thing in it: can somebody who was not told see it?)', flush=True)
 if a.still: s.frame_set(frames[0]); film.look_over()  # (what a sharp eye would catch, without being asked)
 for f in frames:
     path = os.path.join(out, f'{kind}_{f:04d}.png')

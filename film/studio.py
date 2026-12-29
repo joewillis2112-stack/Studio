@@ -248,6 +248,19 @@ class Film:
         root['size'] = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]; root['some'] = bool(only); self._placed.append(root)
         return root
 
+    def outside(self, uid, at=(0, 0, 0), turn=0, tilt=(0, 0), size=.3, only=None, still=None):
+        """A thing from the big outside library: find it first with `python film/objaverse.py WORDS`. size: its longest side, in metres. only, still: part of the names to keep; the frame of its own animation to hold it at.
+        Returns its meshes. They're other people's uploads: look at every side, and weather() them."""
+        import objaverse; old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=objaverse.glb(uid)); new = [o for o in bpy.data.objects if o not in old]
+        if still is not None: self.scene.frame_set(still)
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); out = []
+        for o in new:  # baked down to plain meshes: no bones, no parents, no surprises
+            if o.type == 'MESH' and (not only or only in o.name) and len(o.data.polygons) and not o.name.startswith('Icosphere'): me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); out.append(self.add(bpy.data.objects.new(o.name.split('.')[0], me)))
+        for o in new: bpy.data.objects.remove(o)
+        P = np.concatenate([self._points(o) for o in out]); lo, hi = P.min(0), P.max(0); k = size / (hi - lo).max(); root = self.group('outside ' + uid[:6], at, turn, tilt)
+        for o in out: o.data.transform(Matrix.Diagonal((k, k, k, 1)) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))); o.parent = root
+        bpy.context.view_layer.update(); return out
+
     def mesh(self, name, verts, faces, material=None, smooth=False, parent=None, uvs=None):
         m = bpy.data.meshes.new(name)
         m.from_pydata(verts, [], faces)
@@ -750,7 +763,7 @@ class Film:
         cut: the second this camera takes over; call once a shot.
         lens, fstop: as on a full-size camera. Leave both out after photo(camera='phone' | 'compact' | 'old' | 'studio' | 'ds') and they are that camera's own: small ones can't blur a background much, and one camera's blur with
         another's grain is "a $3000 camera ... surrounded by a background that looked like much more like an iPhone image" (the user, 2026-12-28)."""
-        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17), studio=(85, 8), ds=(33, 30), doorbell=(16, 22), bw35=(50, 4)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
+        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17), studio=(85, 8), ds=(33, 30), doorbell=(16, 22), bw35=(50, 4), cheap=(30, 20), instant=(42, 12)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
         if own and wide > 1.7 * own[0] / own[1]: print(f'camera: a {self.body} cannot blur a background this much ({wide / (own[0] / own[1]):.1f} times too much). Leave lens and fstop out', flush=True)
         lens, fstop = lens or (own or (35, 0))[0], fstop or (own or (0, 2.8))[1]; d = bpy.data.cameras.new('camera')
         d.lens, d.sensor_width = lens, 36

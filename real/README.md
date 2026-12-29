@@ -24,10 +24,10 @@ Realistic is not a look. The words of the request set each one, however good or 
 | Dial | From | To |
 |---|---|---|
 | **Light:** what's switched on | three `film.softbox()` flashes, or `film.sun()` through a window wall | one tube, `dim=.12`, and somebody standing in it (`somebody()` in `cakes.py` casts a real person's shadow) |
-| **Camera:** `film.photo(camera=)` | `studio`, then `phone`, `compact`, `old` | `ds`: 640 x 480, noise, a shaking hand. Others: `doorbell` (with `stamp='...'`, and `film.camera(fisheye=110)`), `bw35`, black and white film |
+| **Camera:** `film.photo(camera=)` | `studio`, then `phone`, `compact`, `old` | `ds`: 640 x 480, noise, a shaking hand. Others: `doorbell` (with `stamp='...'`, and `film.camera(fisheye=110)`), `bw35`, black and white film; `cheap`, a phone of 2010; `instant`, in its white frame (`caption='...'`) |
 | **The thing itself** | clean, a few crumbs, set down with care | sunk, mouldy, running (`rot()`, `fuzz()`, `ooze()` in `cakes.py`) |
 
-Can't think of a hard one? `python3 tools/draw.py 4` draws prompts nobody chose; `film/films/drawn.py` is its first four. One set at five settings: `film/render.py film/films/cakes.py --take sun | studio | phone | ds | upload --still 1`.
+Can't think of a hard one? `python3 tools/draw.py 4` draws prompts nobody chose; `film/films/drawn.py` and `drawn2.py` are its first eight. One set at five settings: `film/render.py film/films/cakes.py --take sun | studio | phone | ds | upload --still 1`.
 
 ## The blind test
 

@@ -31,7 +31,7 @@ Four blind rounds so far (`node studio.mjs know blind rounds`). Round two was fo
 
 Next, in the order I'd do it:
 
-1. **Range:** "the ability to make anything with only a prompt" (range-1, range-2). `python3 tools/draw.py 4` draws prompts nobody chose; make the first ones that come out, as they are. Done: `film/films/cakes.py` (one cake, five ways) and `film/films/drawn.py` (four strangers). Not yet drawn or tried: daylight outdoors, rain, fog, snow, anything alive, under water, an instant or slide or tape camera.
+1. **Range:** "the ability to make anything with only a prompt" (range-1, range-2). `python3 tools/draw.py 4` draws prompts nobody chose; make the first ones that come out, as they are. Done: `film/films/cakes.py` (one cake, five ways) and `film/films/drawn.py`, `drawn2.py` (eight strangers). Not yet drawn or tried: full daylight, fog, snow, anything alive, under water, a slide or a tape camera.
    **Round five**, the blind test, comes out of that: whatever the sentence, ours among five real ones of the same kind and quality. In silence.
 2. **Surfaces close up:** cloth with a weave, skin, wet things, glass with water. Each against crops of its own photographs. The mule's eye is the test; it was the weakest thing in *Regret*.
 3. **Outdoors in daylight.** Sun, distance, leaves with light through them. Nothing here has been tried in full day.

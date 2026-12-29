@@ -169,15 +169,34 @@ def touched(text):
 def route(w): return f'{w.claim}, with what matters at each step: `node studio.mjs know {w.name}` (once, before starting; {max(1, round(len(L.walk(w)) / 4000))},000 tokens at most). ' + ' > '.join(name for _, name, *_ in L.steps(w))
 
 
+WHO = """accordion maker, accountant, air traffic controller, archivist, baker, barber, beekeeper, bell founder, bookbinder, bouncer, bricklayer, bus driver, butcher, carpet fitter, cartographer, caretaker, chemist, chimney sweep, choir director, cobbler, coroner, courier, crane operator, customs officer, dentist, diver, dog groomer, draughtsman, dressmaker,
+electrician, elevator inspector, falconer, farmhand, fencing teacher, firefighter, fishmonger, florist, forger, furrier, geologist, glazier, gravedigger, grocer, hairdresser, harbour pilot, horologist, hotel porter, ice cream seller, interpreter, janitor, jockey, judge, knife grinder, lab technician, laundry worker, librarian, lift attendant, lighthouse keeper, locksmith, lorry driver,
+magician's assistant, market trader, midwife, milkman, miner, model railway builder, mountain guide, music teacher, night nurse, notary, optician, organ tuner, paperboy, park ranger, pastry cook, pawnbroker, piano mover, pharmacist, plasterer, plumber, postal clerk, potter, prison cook, projectionist, puppeteer, radio amateur, referee, retired spy, roofer, saddler, schoolchild, scrap dealer,
+seamstress, seed merchant, sexton, sheep shearer, shipwright, sign painter, solicitor, stage manager, station master, stenographer, stonemason, street sweeper, stunt double, surveyor, tailor, tattooist, tax inspector, taxidermist, telephone operator, toy repairer, translator, travelling salesman, tyre fitter, umbrella mender, undertaker, upholsterer, usher, vet, vicar, wallpaper hanger,
+weaver, weather observer, wedding photographer, welder, wig maker, window cleaner, woodcarver, zookeeper"""
+HOW = """who keeps every receipt, who hates waste, who was warned, who counts everything twice, who is proud of the wrong thing, who has done this for forty years, on the first day, who does it left-handed, who is never late, who hums, who can't throw string away, who labels things, who lost a bet, who is saving up, who is being watched, who used to be famous locally, who measures in hands, who mends instead of buying,
+who doesn't trust electricity, who writes to the newspaper, who only likes one colour, who is in a hurry, who has all night, who is hiding something small, who does it for a sister, who learned it from a book, who is allergic to dust, who talks to the tools, who reuses envelopes, who is better at another job, who tidies when worried, who never finished school, who has read everything about it, who sleeps badly,
+who owes a neighbour, who wins raffles, who paints on Sundays, who swears it was better before, who is colour-blind, who forgets names, who sings in a choir, who was told to make it cheaper, who made it twice as strong as it needs to be, who took a photograph of it first, who is moving out tomorrow"""
+
+
+def stranger():
+    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request, drawn at random: somebody, a way of being, a place, a year."""
+    import random, zoneinfo
+    g = random.SystemRandom(); pick = lambda t: g.choice([x.strip() for x in t.replace('\n', ' ').split(',')])
+    places = [z.split('/')[-1].replace('_', ' ') for z in zoneinfo.available_timezones() if z.split('/')[0] in ('Africa', 'America', 'Asia', 'Atlantic', 'Australia', 'Europe', 'Indian', 'Pacific', 'Arctic') and not re.search(r'GMT|UTC|\d|_(?:East|West|North|South|ACT|NSW)$', z)] or ['somewhere cold']
+    return f'{pick(WHO)} {pick(HOW)}, {g.choice(places)}, {g.randint(1895, 2035)}'
+
+
 def request(text, seen):
     """What a message from the user lights up, in a few lines, or nothing."""
     if text.lstrip().startswith(('<', '/', '[Request')): return ''
     lit = touched(text); W = called(text); wrong = [w for n, w in W if w.id == 'from-a-complaint-to-a-cure' and (n > 1 or lit)]; make = [w for n, w in W if w.id != 'from-a-complaint-to-a-cure'][:2]
     if wrong and any(k > 20 for k, _ in lit): make = []
     if not make and not wrong and re.match(r'(?i)\W*an? ', text) and any(n.name.startswith('photograph/') for _, n in lit): make = [by_id()['a-picture-that-passes-for-a-photograph']]  # a thing described, and nothing said about what kind
-    out = [route(w) for w in [*make, *wrong[:1]] if w.id not in seen.names]; seen.add([w.id for w in [*make, *wrong[:1]]])
+    fresh = [w for w in make if w.id not in seen.names and w.name.startswith('path/a-') and w.id != 'a-voice']; out = [route(w) for w in [*make, *wrong[:1]] if w.id not in seen.names]; seen.add([w.id for w in [*make, *wrong[:1]]])
     if make: seen.d['way'] = make[0].id
     new = [n for _, n in lit if n.id not in seen.names][:5]; seen.add([n.id for n in new]); out += [says(n) for n in new]
+    if fresh: out.append(f'Every instance has the same first idea (your-first-idea-is-everybodys). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none; the request wins.')
     if make and (u := unknown(text)): out.append(f'Nobody here has dealt with: {", ".join(u)}. Look at real ones first, and leave what you find out.')
     return '\n'.join(out)
 
@@ -269,7 +288,9 @@ def first(seen, source='startup'):
     if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
     out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 200)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
     out.append(f'The library speaks up when something in it matters for what you are doing. {RULE} `node studio.mjs know NAME NAME` opens what it names, `know WORDS` asks it anything.')
-    out.append('Only the user and its keepers change the library, CLAUDE.md and the programs behind them (library/KEEPERS.md); a change by anybody else is refused, and ignored by everyone. What you find out goes in as a proposal: `node studio.mjs learn`.')
+    if L.lock.keeper():
+        wait, (_, bad) = L.notes('proposals'), L.lock.truth(); out.append(f'You are a keeper of the library: {len(wait)} proposals waiting' + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs keeper` shows them, what others pushed, and what needs looking after.')
+    else: out.append('Only the user and its keepers change the library, CLAUDE.md and the programs behind them (library/KEEPERS.md); a change by anybody else is refused, and ignored by everyone. What you find out goes in as a proposal: `node studio.mjs learn`.')
     if source == 'compact' and seen.d.get('way') in by_id(): w = by_id()[seen.d['way']]; seen.names.clear(); done = [int(x.split(':')[1]) for x in seen.steps if x.startswith(w.id + ':')]; out.append(f'You were on {route(w)}' + (f', and had reached step {max(done)}' if done else ''))
     return '\n'.join(out)
 

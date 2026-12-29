@@ -189,6 +189,8 @@ def crowd(at):
         for w in W: G(w, 'pull', '-q')
     k = W[0]; P = sorted((os.path.relpath(os.path.join(d, f), k) for d, _, F in os.walk(os.path.join(k, 'proposals')) for f in F), key=lambda p: (not p.endswith('-1.md'), p)); no = []
     if len(P) != many * 3 + 2: bad.append(f'{len(P)} of {many * 3 + 2} proposals arrived')
+    desk = subprocess.run([sys.executable, os.path.join(k, 'tools/learn.py'), 'keeper'], capture_output=True, text=True, env=env).stdout  # what the keeper sees of it
+    if f'{len(P)} waiting' not in desk or not re.search(r'Pushed by .*: \d+ \(.*docs.*\d+ proposals', desk): bad.append('the desk does not say what came in: ' + desk[:200])
     for p in P:
         r = leave(k, 'keeper', 'take', p, '--by', 'keeper')
         if r: no.append((p, r))

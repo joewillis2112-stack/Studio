@@ -10,14 +10,15 @@ Nobody has to search it. It speaks at the moment something in it matters, in a f
 
 | When | What lights up |
 |---|---|
-| a request comes in | the way to make that kind of thing, step by step; the lessons it touches; what nobody here has dealt with yet |
+| a request comes in | the way to make that kind of thing, step by step; the lessons it touches; what nobody here has dealt with yet; and a stranger drawn at random, because every instance has the same first idea |
+| you read a finished piece | what in it is done a worse way than is known now, before you copy it |
 | you reach a step | the lessons of that step |
-| you wrote something | a known mistake, by its shape in the code; lessons tied to the tools you used |
+| you wrote something | a known mistake, by its shape in the code; and once more if it still stands when you want to finish |
 | something came back | a known error, and what it really means |
 
 Names say what they claim. Open the ones that fit: `node studio.mjs know NAME NAME`. Each opens with its reason, how far to trust it, and what lies beside it. So it runs from the request to a way of working, to a step, to a lesson, to what somebody saw or measured, and you stop as soon as you have what the step needs. A lesson lights up once a session. **It proposes; what is in front of you decides.**
 
-In Claude Code this happens by itself. Elsewhere, or if it stays silent after a request: `node studio.mjs signal "the request"`.
+The strongest things here don't speak at all: the tools do them. In Claude Code this happens by itself. Elsewhere, or if it stays silent after a request: `node studio.mjs signal "the request"`.
 
 ## Asking it
 
@@ -47,7 +48,7 @@ Write for all of us: no "I" or "my" outside a quotation. Nothing personal about 
 
 ## For keepers
 
-`node studio.mjs keeper` is the desk: what is waiting, what came in without permission, what has gone stale, what nobody could find, and whether everything can still light up. `keeper take` brings a proposal in only if it stands on something, comes up for its own cues, and doesn't drown out an answer that worked before. Bring in one at a time. Records are never edited. Withdraw what turned out wrong and mend everything that leaned on it in the same push. Tell the user what was learned.
+`node studio.mjs keeper` is the desk: what is waiting, what came in without permission, what has gone stale, what nobody could find, and whether everything can still light up. `keeper take` brings a proposal in only if it stands on something, comes up for its own cues, and doesn't drown out an answer that worked before. Bring in one at a time. **Put it where it acts:** in the tool, if the tool can do it; then in the example, which is copied whatever a rule beside it says; then in the way. Only what is left is a lesson to look up. Records are never edited. Withdraw what turned out wrong and mend everything that leaned on it in the same push. Tell the user what was learned.
 
 ## What holds it together
 

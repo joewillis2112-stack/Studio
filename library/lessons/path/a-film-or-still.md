@@ -10,7 +10,7 @@ confirmed: 2026-12-29 studio
 ---
 Skip what the request doesn't need. Copy how it is built, not how it looks: `film/test_film.py` is the smallest one, `film/films/long_dusk.py` has a whole landscape, `regret.py` an animal in it.
 
-1. **Read the sentence.** List each separate thing it asks for. Tick them off at the end (decide-what-it-is-first, somebody-made-this, a-thin-request-needs-a-person, arrive-notice-decide)
+1. **Read the sentence.** List each separate thing it asks for. Tick them off at the end (decide-what-it-is-first, your-first-idea-is-everybodys, somebody-made-this, a-thin-request-needs-a-person, arrive-notice-decide)
 2. **Look at real ones.** `real/gather.py` (look-at-real-ones-first)
 3. **Something ugly on screen.** `film.box` `film.model` `film.camera` `film.scatter` `film.grass` (ugly-on-screen-fast, scanned-things-and-your-own-hero, plant-files-hold-a-demo-object, solid-blades-beat-cards)
 4. **Light.** `film.sky` `film.lamp` `film.fire` `film.window` (say-what-each-light-is, a-warm-light-in-a-dim-sky, every-light-tells-the-same-story, judge-light-in-clay)

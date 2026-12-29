@@ -63,6 +63,8 @@ def make(what, a):
         if not claim or not opt.get('known') or '/' not in name: sys.exit('A lesson needs SUBJECT/NAME, --claim and --known\n\n' + __doc__)
         near = [n for _, n in L.alike(claim, text) if n.id not in short][:3]
         if near: sys.exit('Something close is already there. Read it, then say how yours stands to it (--replaces, --narrows, --beside, --disputes), or leave it:\n\n' + '\n\n'.join(L.full(n) for n in near))
+        ids = [n.id for n in [*L.records(), *L.notes('proposals')]]; dated = lambda w: w if w in ids else next((i for i in ids if re.fullmatch(r'\d{4}-\d\d-\d\d-' + re.escape(w), i)), w)  # (a record's name may be given without its date)
+        opt['known'] = [re.sub(r'[\w-]+', lambda m: dated(m[0]), k) if k.startswith(('eye ', 'held ', 'user ')) else k for k in opt['known']]
         C, U = L.code(), []
         for u in [x.strip() for v in opt.get('uses', []) for x in v.split(',') if x.strip()]:
             q = L.lookup(u)
@@ -147,6 +149,15 @@ def deal(commit, word, why, by):
     open(at(p), 'w', encoding='utf-8').write(s + f'\n- `{c[:10]}` {word}, {day()} {by}: {why}\n'); print(f'{word}: {c[:10]}. Commit it and it counts.')
 
 
+def pushed():
+    """What others pushed since the library was last changed, and what they left of what it taught them: [(name, [their commits], [their proposals])]."""
+    since = L.git('log', '-1', '--format=%H', lock.ref(), '--', 'library').strip(); by = {}
+    for l in L.git('log', '--no-merges', '--format=%h%x09%ar%x09%s%x09%(trailers:key=Claude-Session,valueonly,separator=%x2C)', f'{since}..{lock.ref()}' if since else lock.ref()).split('\n'):
+        h, when, what, whose = (l.split('\t') + ['', '', ''])[:4]
+        if h and not lock.ids(whose) & lock.me(): whose = whose.rsplit('/', 1)[-1].strip(); files = [f.split('/')[0] for f in L.git('show', '--format=', '--name-only', h).split() if '/' in f]; by.setdefault(whose or 'the user', []).append((h, when, what, sorted(set(files)), [f for f in L.git('show', '--format=', '--name-only', '--diff-filter=A', h).split() if f.startswith('proposals/')]))
+    return by
+
+
 def desk():
     import spark
     W = L.notes('proposals'); _, bad = lock.truth(); out = [f'{len(W)} waiting' + (':' if W else '')]
@@ -156,6 +167,8 @@ def desk():
     for n in L.lessons():
         for q in L.stale(n): out.append(f'{n.name}: {q} has changed. Try it, then keeper confirm or withdraw')
         if n.many('disputes'): out.append(f'{n.name} disputes {n.get("disputes")}: can anything settle it yet?')
+    for who_, C in pushed().items():
+        left = sum(len(c[4]) for c in C); out.append(f'Pushed by {who_} since the library last changed: {len(C)} ({", ".join(sorted({f for c in C for f in c[3]}))}), and {f"{left} proposals" if left else "nothing left of what it taught"}'); out += [f'  {h} {when}: {L.clip(what, 100)}' for h, when, what, *_ in C[:6]]
     dark = spark.dark(); out += [f'{len(dark)} that nothing lights up: ' + ', '.join(dark[:8])] if dark else ['Everything here can light up.']
     faults = L.check(); out.append(f'{len(faults)} faults: know --check' if faults else 'Sound.'); print('\n'.join(out))
 

@@ -6,6 +6,6 @@ asks: repeating balls, odd bushes, scatter
 cue: Grass scatter shows the same giant ball repeating all over the place
 cue: strange repeating balls in scattered vegetation
 since: 2026-12-22 studio
-confirmed: 2026-12-29 frank
+confirmed: 2026-12-29 claude
 ---
 A whole ball of grass, for example. `load` drops it; if something looks like repeating balls, print the scattered names.

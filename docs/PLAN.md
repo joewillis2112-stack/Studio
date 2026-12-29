@@ -25,20 +25,7 @@ The studio is "done" when all six exist, finished and seen by the user.
 | 5 | A designed piece | **Made.** Both games' screens (`ui/README.md`) |
 | 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Begun.** A photograph (`film/films/sink.jpg`): one sentence, 31 minutes, alone. To come: a whole film, a whole game |
 
-## Now: pictures people take for photographs
-
-Four blind rounds so far (`node studio.mjs know blind rounds`). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
-
-Next, in the order I'd do it:
-
-1. **Range:** "the ability to make anything with only a prompt" (range-1, range-2). `python3 tools/draw.py 4` draws prompts nobody chose; make the first ones that come out, as they are. Done: `film/films/cakes.py` (one cake, five ways) and `film/films/drawn.py`, `drawn2.py` (eight strangers). Not yet drawn or tried: full daylight, fog, snow, anything alive, under water, a slide or a tape camera.
-   **Round five**, the blind test, comes out of that: whatever the sentence, ours among five real ones of the same kind and quality. In silence.
-2. **Surfaces close up:** cloth with a weave, skin, wet things, glass with water. Each against crops of its own photographs. The mule's eye is the test; it was the weakest thing in *Regret*.
-3. **Outdoors in daylight.** Sun, distance, leaves with light through them. Nothing here has been tried in full day.
-4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).
-5. **A face that can speak.** The hardest thing there is to do this way. `voice.mouth()` is ready for it. Start with someone at a distance, or turned away, or in a film where a stylised face is right, and be honest about how it looks.
-
-## The library
+## Now: the library
 
 Lights up by itself, locked, and since 2026-12-29 the repo decides what gets in (`studio.mjs gate`), any session can keep it on the user's word (`library/HANDOFF.md`), and versions that work are kept on the branch `backup` (`keeper backups`). Next, in this order:
 
@@ -46,6 +33,19 @@ Lights up by itself, locked, and since 2026-12-29 the repo decides what gets in 
 2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned, could it take over from HANDOFF.md?
 3. **A running game that looks itself over,** as films, screens and places do: a creature nobody can hit goes by unsaid.
 4. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.
+
+## Resting: pictures people take for photographs
+
+"We are good on image generation for now" (the user, 2026-12-29). What comes after, when they want it again:
+
+Four blind rounds so far (`node studio.mjs know blind rounds`). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
+
+1. **Range:** "the ability to make anything with only a prompt" (range-1, range-2). `python3 tools/draw.py 4` draws prompts nobody chose; make the first ones that come out, as they are. Done: `film/films/cakes.py` (one cake, five ways) and `film/films/drawn.py`, `drawn2.py` (eight strangers). Not yet drawn or tried: full daylight, fog, snow, anything alive, under water, a slide or a tape camera.
+   **Round five**, the blind test, comes out of that: whatever the sentence, ours among five real ones of the same kind and quality. In silence.
+2. **Surfaces close up:** cloth with a weave, skin, wet things, glass with water. Each against crops of its own photographs. The mule's eye is the test; it was the weakest thing in *Regret*.
+3. **Outdoors in daylight.** Sun, distance, leaves with light through them. Nothing here has been tried in full day.
+4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).
+5. **A face that can speak.** The hardest thing there is to do this way. `voice.mouth()` is ready for it. Start with someone at a distance, or turned away, or in a film where a stylised face is right, and be honest about how it looks.
 
 ## Piece 6: is it really Claude's studio?
 

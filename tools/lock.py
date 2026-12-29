@@ -49,15 +49,33 @@ def handover(c, was, who):
     return len(new) == 1 and ids(new[0]) == who and bool(re.search(r'\| "[^"]+\s[^"]+" \(the user\) \|$', new[0])) and keepers(c) == who and all(re.match(r'\+\||-\| (?:session|cse)_|\+- (?:session|cse)_\w+, |[+-]$', l) for l in d)
 
 
+def history(ref):
+    """{commit: (parents, e-mail, session, subject)} as far as this copy goes, parents first and older before newer; and the commits where it was cut off.
+    A new session's copy is a short one: git shows its oldest commits as if they had no parents. Where the parents are here all the same, they count; or an older library that somebody merged back looks like the beginning of everything (2026-12-29)."""
+    H, when = {}, {}; f = os.path.join(ROOT, git('rev-parse', '--git-path', 'shallow')); cut = set(open(f).read().split()) if os.path.isfile(f) else set()
+    for n, l in enumerate(git('log', '--topo-order', '--format=%H%x09%P%x09%ct%x09%ce%x09%(trailers:key=Claude-Session,valueonly,separator=%x2C)%x09%s', ref).split('\n')):
+        if l: c, p, t, mail, who, what = (l.split('\t', 5) + [''] * 5)[:6]; H[c] = (p.split(), mail, who, what); when[c] = (int(t), -n)
+    for c in cut & set(H): H[c] = ([l[7:] for l in git('cat-file', 'commit', c).split('\n\n')[0].split('\n') if l.startswith('parent ') and l[7:] in H], *H[c][1:])
+    out = {}
+    for c in sorted(H, key=when.get):
+        todo = [c]
+        while todo:
+            if todo[-1] in out: todo.pop(); continue
+            wait = [p for p in H[todo[-1]][0] if p in H and p not in out]
+            if wait: todo += wait
+            else: x = todo.pop(); out[x] = H[x]
+    return out, {c for c in cut & set(H) if not H[c][0]}
+
+
 def judge(ref):
     """(the newest version that counts, [changes without permission that nobody has dealt with], who keeps it now).
     What is judged is what the library looks like after each commit, not only what a commit says it touched: a merge can put an older library back, or drop one side's words, without a line of its own to show for it."""
-    seals = git('log', '--full-history', '--diff-filter=A', '--format=%H', ref, '--', KEEPERS).split('\n'); seal = next((x for x in reversed(seals) if x), '')
-    if not seal: return ref, [], set()
-    L = [l.split('\t') + [''] * 5 for l in git('log', '--topo-order', '--reverse', '--format=%H%x09%P%x09%ce%x09%(trailers:key=Claude-Session,valueonly,separator=%x2C)%x09%s', f'{seal}..{ref}').split('\n') if l]
-    S = look([seal, *(l[0] for l in L), *{p for l in L for p in l[1].split()}]); right, dirt, age, law = {seal: seal}, {seal: {}}, {seal: 0}, {seal: keepers(seal)}; turn = {}
-    for i, (c, parents, mail, who, what, *_) in enumerate(L, 1):
-        P = [p for p in parents.split() if p in right]
+    H, cut = history(ref); r = subprocess.run(['git', '-C', ROOT, 'cat-file', '--batch-check=%(objectname)'], input=''.join(f'{c}:{KEEPERS}\n' for c in H), capture_output=True, text=True).stdout.split('\n'); locked = [c for c, x in zip(H, r) if len(x) == 40]
+    if not locked: return ref, [], set()
+    S = look(list(H)); seal = locked[0]; right, dirt, age, law, turn = {}, {}, {}, {}, {}
+    for i, (c, (parents, mail, who, what)) in enumerate(H.items()):
+        if c == seal or c in cut and c in locked: right[c], dirt[c], age[c], law[c] = c, {}, i, keepers(c); continue  # where the lock begins, or where this copy does
+        P = [p for p in parents if p in right]
         if not P: continue  # beside the lock, from before it was there: nobody needed permission yet. Whoever merges it in answers for it
         best = max((right[p] for p in P), key=age.get); law[c] = law[max(P, key=lambda p: (age[right[p]], turn.get(p, 0)))]; turn[c] = max(turn.get(p, 0) for p in P); bad = {k: v for p in P for k, v in dirt[p].items()}; now = S[c]
         if now == S[best]: right[c], dirt[c] = best, {}; continue  # everything is as it should be, whoever saw to that

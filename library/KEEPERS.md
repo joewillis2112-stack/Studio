@@ -26,7 +26,7 @@ Who had the role, and until when.
 
 ## Backups
 
-Everybody works on `main`. The branch `backup` is the bookkeeper's alone: versions that passed every test, one commit each, with how well the library did that day (`node studio.mjs keeper backups`). Whatever does worse than the last one isn't kept without a reason. Nothing is ever taken off it, and if `main` loses the library or gets an older one, every reader falls back on the newest backup. **Never delete it.**
+Everybody works on `main`. The branch `backup` is the bookkeeper's alone: versions that passed every test, one commit each, with how well the library did that day (`node studio.mjs keeper backups`). Whatever does worse than the last one isn't kept without a reason. Nothing is ever taken off it, and if `main` loses the library or gets an older one, every reader falls back on the newest backup. **Never delete it.** (A branch called `library` did that job until 2026-12-29. It holds nothing that isn't in `main`, and nobody reads it any more.)
 
 Bringing in others' work: `git fetch`, `git merge --no-commit origin/main`, run the tests, and commit it yourself with your `Claude-Session:` line: git's own merge message has none, and is refused. In `library/`, `CLAUDE.md`, `.claude/` and the library's programs the bookkeeper's version stands; in a kit both sides count.
 

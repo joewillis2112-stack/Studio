@@ -65,7 +65,7 @@ def keep(why=''):
     if git('status', '--porcelain', '-uno'): sys.exit('Commit first: what is kept is what is on main.')
     if head != git('rev-parse', 'origin/main'): sys.exit('What is kept is what everybody has: bring this and origin/main together first, and push.')
     if (bad := lock.truth()[1]): sys.exit(f'Something came in without permission: {bad[0][2]}. Deal with it first (keeper undo, or keep).')
-    B = every(); print('trying everything, about a minute ...', flush=True); wrong = L.check(); fails, said = tests()
+    B = every(); print('trying everything, about a minute ...', flush=True); wrong = L.check(); fails, said = tests(); import gate; fails += gate.again(True, lambda s: None)  # (afterwards: one of them needs the machine to itself)
     if wrong or fails: sys.exit('Not kept. A backup is a version that works:\n' + '\n'.join([*[' '.join(map(str, w)) if isinstance(w, tuple) else str(w) for w in wrong], *fails]))
     now = health(said); less = worse(B[0][3], now) if B else []
     if less and not why: sys.exit('Not kept. It works, but it does worse than the last one:\n  ' + '\n  '.join(less) + '\nMend it, or say why that is right: --because "..."')

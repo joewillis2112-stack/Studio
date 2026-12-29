@@ -6,7 +6,7 @@ SAID = "209 questions by strangers: the right lesson first {}%, in the first thr
 GUEST, NEXT = T.GUEST, T.NEXT
 
 
-def backup(at, first=84, why='', fail='', who=None): return T.sh(at, 'python3', '-c', f"import sys; sys.path.insert(0, 'tools'); sys.dont_write_bytecode = True; import backup; backup.tests = lambda: ({[fail] if fail else []!r}, '{SAID.format(first)}'); backup.keep({why!r})", who=who)
+def backup(at, first=84, why='', fail='', who=None): return T.sh(at, 'python3', '-c', f"import sys; sys.path.insert(0, 'tools'); sys.dont_write_bytecode = True; import backup, gate; gate.again = lambda *a: []; backup.tests = lambda: ({[fail] if fail else []!r}, '{SAID.format(first)}'); backup.keep({why!r})", who=who)
 def keeper(at, *a, who=None): return T.studio(at, 'keeper', *a, who=who)
 
 

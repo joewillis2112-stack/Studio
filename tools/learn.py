@@ -117,14 +117,14 @@ def lights(n):
     return [q for q in qs if n.name not in [e[1] for _, e in L.find(q)]]
 
 
-def bring(path, head, text):
-    """Put something new in the library, if it stands on something, isn't there already, can be found, and makes nothing else harder to find."""
+def bring(path, head, text, deaf=()):
+    """Put something new in the library, if it stands on something, isn't there already, can be found, and makes nothing else harder to find. deaf: what the version before it did not come up for either."""
     import test_library as T
     M = L.meaning; words = set(L.words(' '.join(v for _, v in head) + ' ' + text)); m = M.meaning(' '.join(v for k, v in head if k in ('claim', 'asks', 'about')) + ' ' + text)
     close = {q: want for q, want in T.ASK.items() if set(L.words(q)) & words or M.near(M.meaning(q), m) > .2}  # only these could be drowned out by it
     p = write(path, head, text); lost = [q for q, want in close.items() if not T.answers(q, want)]; bad = []
     if path.startswith(L.LESSONS):
-        n = L.Note(p); bad = L.faults(n) + [f'does not come up for "{q}"' for q in lights(n)]
+        n = L.Note(p); bad = L.faults(n) + [f'does not come up for "{q}"' for q in lights(n) if q not in deaf]
         bad += [f'says nearly what {o.name} says. Say how it stands to it (narrows, beside, disputes, replaces), or refuse it' for k, o in L.alike(n.claim, n.body, skip={n.id}) if k > .62 and o.id not in L.related(n)][:1]
     if path.startswith(L.LESSONS) and n.meta.get('catches'):
         import spark; bad += [f'{f} teaches it the other way ({L.clip(x, 60)}). People copy the example, whatever a rule beside it says: mend that first' for f, _, x in spark.taught_wrong(n.id)]

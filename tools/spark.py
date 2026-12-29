@@ -17,7 +17,7 @@ import library as L
 
 # How far a lesson has to stand above its neighbours to light up: alone, or together with another from the same corner of the library. Loudness doesn't tell a cue from chatter, standing out does.
 # Measured 2026-12-29: the right lesson lit in 74% of 209 situations told by strangers, and something lit in 10% of 87 sentences of plain chat.
-ALONE, TOGETHER = 14, 10
+ALONE, TOGETHER = 16, 10
 RULE = 'It proposes; what is in front of you decides.'
 
 

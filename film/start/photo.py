@@ -20,4 +20,4 @@ def build(film):
     film.drop([main, *small], [feel])                         # everything falls, all together; nobody sets it down
     film.physical([main, *small], [feel])                     # must say 0 wrong
     film.weather([top, main, *small], dust=.15, specks=.2, scuffs=.4, chips=0)                 # how each has lived: new things less, old ones more, metal=1 where metal shows through
-    film.camera([(0, (.02, -.42, TOP + .34), (0, 0, TOP + .04))], focus=(0, 0, TOP + .06), roll=1.5)     # a person's height and hand
+    film.camera([(0, (.02, -.24, TOP + .22), (0, 0, TOP + .05))], focus=(0, 0, TOP + .06), roll=1.5)     # close: the thing fills two thirds of a real snapshot

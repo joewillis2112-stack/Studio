@@ -445,7 +445,8 @@ def faults(n, more=()):
         elif not d: say(f'says "{k}" without saying what')
         elif k in ('eye', 'held') and (d not in R or '> "' not in R[d].body): say(f'stands on "{d}", and there is no record of that name with the user\'s own words')
         elif k == 'test' and not os.path.exists(at(d)): say(f'names a test that is not there: {d}')
-        elif k == 'test' and os.path.basename(d) not in tests and d != 'tools/check.mjs': say(f'names a test the self-test never runs: {d}')
+        elif k == 'test' and os.path.basename(d) not in tests and d != 'tools/check.mjs' and not (d.startswith('library/proofs/') and os.path.exists(at(d))):  # (gate again runs those)
+             say(f'names a test the self-test never runs: {d}')
         elif k in ('user', 'source') and re.fullmatch(r'[a-z]+(-[a-z0-9]+)+', d) and d not in R: say(f'names a record that is not there: {d}')
         elif k == 'noticed' and ' by ' not in d: say('was noticed, but not by whom')
     for u in n.many('uses'):

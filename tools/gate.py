@@ -2,6 +2,7 @@
 
   node studio.mjs gate              every proposal that waits: in or out, and why
   node studio.mjs gate FILE ...     only these
+  node studio.mjs gate again [all]  does everything that got in on a proof still hold?
 
 Anybody can run it. When the bookkeeper runs it (library/HANDOFF.md), what passes goes in; for anybody else it only says. Every decision is one line in proposals/LEDGER.tsv, with its reason.
 
@@ -9,6 +10,7 @@ A lesson gets in on something a machine can check, given as `--proof` (more than
   shape BEFORE -> AFTER          its own `--catches` fires on the file before and not on the file after. A file is a path, or COMMIT:PATH
   look BEFORE.py -> AFTER.py /what the look-over says/       both scenes are built; it says so about the first and not about the second
   run SCRIPT /what it prints/    a script in the repo. A self-test (test_*) must name the lesson. Any other is run twice, as `SCRIPT before` and `SCRIPT after`: the first has to fail, the second to pass
+  way                            for a way of working (path/...): every step says something, all it names is there, and it is read in one go
   same                           for `learn still`: the tool gives the same as when the lesson was last confirmed (tried by itself when there is no other proof)
 Then it must also be found by its own questions, say nothing that is there already, and drown nothing out.
 A piece gets in when its scenes still build and draw, in every take, and its `weak` line owns up to whatever the look-over finds wrong in them. A record gets in when it is whole and signed by the session that left it; the user's words are evidence, and nothing here can check that they were said."""
@@ -126,7 +128,23 @@ else:  # the smallest film, as it was then: every thing, light and lens in it
         f = studio.Film('c', size=(80, 60), fps=24, seconds=1 / 24); f.photo(samples=1, camera=b); c = f.camera([(0, (0, -1, 1), (0, 0, 0))]); print('= body', b, round(c.data.lens, 3), round(c.data.dof.aperture_fstop, 3))
 '''
 TRIED = {}
-PROOFS = dict(shape=shape, look=look, run=script, same=same)
+
+
+def way(n, rest=''):
+    """A way of working (path/...) claims nothing. It has to be whole: every step says or names something, everything it names is there, and all of it is read in one go."""
+    if not n.get('for', n.name).split('lessons/')[-1].startswith('path/'): return False, 'only a way of working (path/...) is proven by being whole'
+    S = L.steps(n); ids = {x.id for x in L.lessons()}; code = {*L.code(), *(k.split('.')[-1] for k in L.code())}; front = L.read('studio.mjs'); files = {f.split('/')[-1] for f in L.git('ls-files').split('\n')}; bad = []
+    for i, name, what, tools, on in S:
+        said = re.sub(r'`[^`]*`', '', what).strip(' .,'); bad += [f'step {i} names {x}, which is not there' for x in on if x not in ids] + ([] if said or on or tools else [f'step {i} says nothing'])
+        for t in tools:
+            if os.path.exists(at(t)) or t in files or t in code or t.split('(')[0] in code or all(w in front or any(w in L.read(k) for k in ('film/render.py', 'world/bake.py', 'tools/learn.py', 'world/look.mjs')) for w in re.findall(r'[\w-]{3,}', t) if not w.isupper()): continue
+            bad.append(f'step {i} names `{t}`, which is not there')
+    size = round(len(L.walk(n)) / 4)
+    if size > 2600: bad.append(f'{size} tokens is more than anybody should read before starting (2600)')
+    return (not bad and len(S) > 2), '; '.join(bad[:4]) or f'{len(S)} steps, everything it names is there, {size} tokens to read'
+
+
+PROOFS = dict(shape=shape, look=look, run=script, same=same, way=way)
 
 
 def prove(n):
@@ -212,8 +230,9 @@ def decide(n, book):
         with contextlib.redirect_stdout(quiet):
             if there and to.startswith(L.PIECES): learn.add_lines(to, [h for h in head if h[0] not in ('made', 'by')])
             else:
+                deaf = learn.lights(L.Note(to)) if there and to.startswith(L.LESSONS) else ()
                 if there: os.remove(at(to)); L._memo.clear()
-                learn.bring(to, head, n.body)
+                learn.bring(to, head, n.body, deaf)
     except SystemExit as x:
         if there: open(at(to), 'w', encoding='utf-8').write(old)
         L._memo.clear(); return False, re.sub(r'\s+', ' ', str(x)).replace('Not brought in: ', '')
@@ -253,8 +272,27 @@ def run(paths=None, say=print):
     return got, lost
 
 
+ALONE = ('two-at-once',)  # its clock is worth nothing while something else is running
+
+
+def again(all_=False, say=print):
+    """Does everything that got in on a proof still hold? What a lesson says can stop being true when a tool or the machine changes. [what no longer does]"""
+    N = [n for n in L.lessons() if n.meta.get('proof')]; quick = [n for n in N if n.id not in ALONE]; bad = []
+    with concurrent.futures.ThreadPoolExecutor(3) as x: R = list(zip(quick, x.map(lambda n: held(n), quick)))
+    for n, (ok, seen) in R + [(n, held(n)) for n in N if all_ and n.id in ALONE]:
+        if ok is False: bad.append(f'{n.name}: {seen}')
+        elif ok is None: say(f'LATER  {n.name}: {seen}')
+    say('\n'.join(f'NO LONGER  {b}' for b in bad) or f'every proof still holds: {len(R) + (len(N) - len(quick) if all_ else 0)} of {len(N)} tried'); return bad
+
+
+def held(n):
+    try: return prove(n)
+    except Later as x: return None, str(x)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if a[:1] == ['again']: sys.exit(bool(again('all' in a)))
     if a[:1] in (['-h'], ['--help'], ['help']): print(__doc__); sys.exit()
     for p in a:
         if not os.path.isfile(at(p)): sys.exit(f'No such proposal: {p}')

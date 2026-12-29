@@ -542,9 +542,18 @@ class Film:
         if several: say.append(', '.join(f'{a} is {k} separate things side by side' for a, k in dict(several).items()) + ': `only=` keeps some of them')
         if getattr(self, 'camera_faults', None) is not None:
             clean = list(dict.fromkeys(r.name.split('.')[0] for r in things if not any(m.material and m.material.get('worn') for x in self._parts(r) for m in x.material_slots)))
+            whole = [(r.name.split('.')[0], self._points(r)) for r in things] + [(max(g, key=lambda x: (x[2] - x[1]).max())[0].name.split('.')[0], np.vstack([self._points(o) for o, *_ in g])) for h in set(heap) if (g := [x for x, k in zip(mine, heap) if k == h and x[0].type == 'MESH'])]
+            if self._subject is not None and self.scene.camera and (near_it := self._in_focus(whole)) and near_it[1] < .29: say.append(f'{near_it[0]}, which the camera is on, fills {100 * near_it[1]:.0f}% of the picture. In 38,000 real snapshots the thing photographed fills about two thirds, and three in four fill over 29%: go closer, unless the place is what the picture is of')
             if clean: say.append('as clean as they were downloaded: ' + ', '.join(clean[:8]) + '. `film.weather([...])`, by how each has lived')
         if (k := sum(o.name.startswith('start_block') and not o.hide_render for o in self.scene.objects)): say.append(f'{k} grey starting blocks are still in it (tools/new.py): your own things go there')
         print('look over: ' + ('\nlook over: '.join(say) if say else f'nothing wrong ({n} things looked at)'), flush=True); return say
+
+    def _in_focus(self, whole):
+        """(the thing the camera is focused on, how much of the picture it fills: the square root of its box's share, as real snapshots were measured), or None when that is a surface or a whole place. whole: [(name, its points)]."""
+        from bpy_extras.object_utils import world_to_camera_view as see
+        at = np.array(self._subject); hit = [(np.prod(np.ptp(P, 0) + .002), n, P) for n, P in whole if not re.match('slab|ground|floor|wall|table|tile', n) and .02 < np.ptp(P, 0).max() < 1.2 and (at > P.min(0) - .02).all() and (at < P.max(0) + .02).all()]
+        if not hit: return None
+        _, name, P = max(hit, key=lambda h: h[0]); q = np.array([tuple(see(self.scene, self.scene.camera, Vector(p)))[:2] for p in P[::max(1, len(P) // 600)]]).clip(0, 1); w, h = np.ptp(q, 0); return name, float(math.sqrt(w * h))
 
     def _ray(self, those, at, way, D):
         """The first of `those` straight up (1) or down (-1) from a point: (height, object), or None."""

@@ -102,7 +102,7 @@ def standing(n):
     where, who = set(), set()
     for k, d in K:
         if k == 'noticed': a, _, b = d.partition(' by '); where |= {x.strip() for x in a.split(',') if x.strip()}; who |= {x.strip() for x in b.split(',') if x.strip()}
-    return 'a hunch' if len(where) < 2 else 'held for two instances' if len(who) > 1 else 'held twice, for one instance'
+    return 'a check shows it' if n.meta.get('proof') and len(where) < 2 else 'a hunch' if len(where) < 2 else 'held for two instances' if len(who) > 1 else 'held twice, for one instance'
 
 
 def flags(n):

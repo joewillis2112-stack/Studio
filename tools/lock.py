@@ -136,7 +136,7 @@ def door(lines):
         known = {b[0] for r in {there, 'origin/main', 'origin/library'} if not zero(r) and has(r) for b in judge(r)[1]}; law = next((r for r in (there, 'origin/main', 'origin/library') if not zero(r) and has(r)), None); ok = judge(law)[2] if law else keepers(here); _, bad, ok2 = judge(here); ok = ok | ok2
         fresh = set(git('rev-list', here, '--not', '--remotes').split()); guests |= not me() & ok
         for c, who, what in bad:
-            if c not in known: no.append(f'{c[:7]} "{what}" changes the library ({", ".join(sorted({p for p in git("show", "--format=", "--name-only", "-m", "--first-parent", c).split(chr(10)) if guarded(p)})[:3]) or "an older one than there is"}) and {"its session is not a keeper" if who else "does not say which session made it"}.' + (' It is a merge: what you want in library/, tools/, CLAUDE.md and .claude/ is theirs, not yours.' if len(git('rev-list', '--parents', '-1', c).split()) > 2 else ''))
+            if c not in known: no.append(f'{c[:7]} "{what}" changes the library ({", ".join(sorted({p for p in git("show", "--format=", "--name-only", "-m", "--first-parent", c).split(chr(10)) if guarded(p)})[:3]) or "an older one than there is"}) and {"its session is not the bookkeeper" if who else "does not say which session made it"}.' + (' It is a merge: what you want in library/, tools/, CLAUDE.md and .claude/ is theirs, not yours.' if len(git('rev-list', '--parents', '-1', c).split()) > 2 else ''))
         for l in git('log', '--format=%H%x09%ce%x09%(trailers:key=Claude-Session,valueonly,separator=%x2C)%x09%s', *span, '--', *GUARDED).split('\n'):
             c, mail, who, what = (l + '\t\t\t').split('\t')[:4]
             if c not in fresh: continue

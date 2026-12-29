@@ -235,17 +235,18 @@ def log(n, word, why, mark):
 
 def run(paths=None, say=print):
     """Every proposal, or these. (how many in, how many out)"""
-    book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(r[2], r[7]): r[1] for r in L.ledger()}; got = lost = 0
+    book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(r[2], r[7]): r[1] for r in L.ledger()}; because = {(r[2], r[7]): r[3] for r in L.ledger()}; got = lost = 0
     order = lambda n: (0 if n.get('for').startswith(L.PIECES) else 1 if n.get('for').startswith(L.RECORDS) else 2, n.path)
     for n in sorted(N, key=order):
         proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', proof)]  # (a mended proof is asked again)
         mark = hashlib.sha1('|'.join([digest(n), proof, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
-        if not paths and done.get((to, mark)) in ('out', 'passes') and not (book and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (decided before, and nothing in it has changed)'); continue
+        if not paths and done.get((to, mark)) in ('out', 'passes') and not (book and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (nothing in it has changed since)\n       {because[to, mark]}'); continue
         try: ok, why = decide(n, book)
         except Later as x: say(f'LATER  {to}\n       {x}'); continue
         word = 'in' if ok and book else 'passes' if ok else 'out'; got += ok; lost += not ok
         if ok and book and to.startswith((L.LESSONS, L.RECORDS, L.PIECES)): mark = digest(L.Note(to))  # (what is in the library now, so that a later change can't pass for it)
         log(n, word, why, mark); say(f'{word.upper():6} {to}\n       {why}')
+        if ok and to.startswith(L.LESSONS) and (near := [e[1] for _, e in L.find(n.get('claim'), 8) if e[0] == 'lesson' and L.last(e[1]) != L.last(to)[:-3]][:2]): say(f'       A machine can\'t tell whether that is new. Closest: {", ".join(near)}')
         if ok and book: os.remove(at(n.path)); L._memo.clear()
     if not N: say('Nothing is waiting.')
     elif got and not book: say('What passes goes in when the bookkeeper runs this. Commit your proposals and the ledger with your work.')

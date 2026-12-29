@@ -193,7 +193,7 @@ def begin(opt):
     s = read(lock.KEEPERS); rows = [l for l in s.split('\n') if l.startswith(('| session_', '| cse_'))]
     if any(me in r for r in rows): sys.exit('You have the role already: node studio.mjs keeper')
     new = f'| session_{me} | {by} | {day()} | "{words}" (the user) |'; s = s.replace(rows[0], new); s = '\n'.join(l for l in s.split('\n') if l not in rows[1:])
-    old = '\n'.join('- ' + r.strip('| ').split(' | ')[0] + ', ' + r.strip('| ').split(' | ')[1] + f', until {day()}' for r in rows); s = s.replace('## Before\n', '## Before\n\n' + old, 1) if '## Before\n\n-' not in s else s.replace('## Before\n\n', '## Before\n\n' + old + '\n', 1)
+    old = '\n'.join('- ' + r.strip('| ').split(' | ')[0] + ', ' + r.strip('| ').split(' | ')[1] + f', until {day()}' for r in rows); s = s.replace('\n\n## Two branches', ('\n' if re.search(r'(?m)^- session_.*\n\n## Two branches', s) else '\n\n') + old + '\n\n## Two branches', 1)
     open(at(lock.KEEPERS), 'w', encoding='utf-8').write(s)
     nobody = [] if L.git('config', 'user.email').strip() else ['-c', 'user.name=Claude', '-c', 'user.email=noreply@anthropic.com']  # (a new machine)
     r = subprocess.run(['git', '-C', L.ROOT, *nobody, 'commit', '-q', '--only', '-m', f'{by} keeps the library now', '-m', f'> "{words}" (the user)', '-m', f'Claude-Session: https://claude.ai/code/session_{me}', '--', lock.KEEPERS], capture_output=True, text=True)

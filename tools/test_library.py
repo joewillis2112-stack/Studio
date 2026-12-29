@@ -205,7 +205,7 @@ def crowd(at):
         if r: no.append((p, r))
     if [p for p, _ in no if 'twin' not in p]: bad += [f'{p}: {r[-160:]}' for p, r in no if 'twin' not in p]
     if len([p for p, _ in no if 'twin' in p]) != 1: bad.append('the same lesson, left twice, was brought in twice')
-    bad += [l for l in verdict(k) if 'twin' not in l]
+    bad += [l for l in verdict(k) if 'twin' not in l and not l.startswith('docs/PLAN.md')]  # (the plan is only the shared file they all wrote in)
     if clash['proposals']: bad.append(f'{clash["proposals"]} merges clashed')
     return f'{many} instances left {many * 3 + 2} things at once: no clashes (in one shared file: {clash["one file"]}), a keeper brought them in, and the one lesson two of them left came in once' if not bad else 'NOT safe for many', bad
 

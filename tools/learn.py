@@ -195,9 +195,10 @@ def begin(opt):
     new = f'| session_{me} | {by} | {day()} | "{words}" (the user) |'; s = s.replace(rows[0], new); s = '\n'.join(l for l in s.split('\n') if l not in rows[1:])
     old = '\n'.join('- ' + r.strip('| ').split(' | ')[0] + ', ' + r.strip('| ').split(' | ')[1] + f', until {day()}' for r in rows); s = s.replace('## Before\n', '## Before\n\n' + old, 1) if '## Before\n\n-' not in s else s.replace('## Before\n\n', '## Before\n\n' + old + '\n', 1)
     open(at(lock.KEEPERS), 'w', encoding='utf-8').write(s)
-    r = subprocess.run(['git', '-C', L.ROOT, 'commit', '-q', '--only', '-m', f'{by} keeps the library now', '-m', f'> "{words}" (the user)', '-m', f'Claude-Session: https://claude.ai/code/session_{me}', '--', lock.KEEPERS], capture_output=True, text=True)
-    if r.returncode: sys.exit('Not committed: ' + (r.stdout + r.stderr).strip()[-300:])
-    print('You keep the library now, once this is on main: git push origin HEAD:main\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
+    nobody = [] if L.git('config', 'user.email').strip() else ['-c', 'user.name=Claude', '-c', 'user.email=noreply@anthropic.com']  # (a new machine)
+    r = subprocess.run(['git', '-C', L.ROOT, *nobody, 'commit', '-q', '--only', '-m', f'{by} keeps the library now', '-m', f'> "{words}" (the user)', '-m', f'Claude-Session: https://claude.ai/code/session_{me}', '--', lock.KEEPERS], capture_output=True, text=True)
+    if r.returncode: subprocess.run(['git', '-C', L.ROOT, 'checkout', '-q', '--', lock.KEEPERS]); sys.exit('Nothing has changed hands. Git said: ' + (r.stdout + r.stderr).strip()[-300:])
+    print('You keep the library now, once this is on main: git push origin HEAD:main HEAD:library\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
 
 
 def keeper(a):

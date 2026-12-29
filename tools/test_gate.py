@@ -8,7 +8,7 @@ SHAPE = ('learn', 'lesson', 'film/no-neon', '--by', 'tester', '--claim', 'Neon p
 
 
 def sh(at, *a, who=None, secs=170):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME
+    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME; e['GIT_CONFIG_GLOBAL'] = os.devnull  # (a new machine: git knows nobody)
     r = subprocess.run(a, cwd=at, capture_output=True, text=True, env=e, timeout=secs); return r.stdout + r.stderr
 
 

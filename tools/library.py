@@ -12,19 +12,31 @@ There is no index to keep: the map is worked out from the files each time it is 
 Reading only. Who may change it: tools/lock.py.
 
 Run as `node studio.mjs know ...`. What it is and why it is built this way: library/README.md. Standard library only."""
-import ast, datetime, difflib, hashlib, json, math, operator, os, re, subprocess, sys
+import ast, datetime, difflib, hashlib, json, math, operator, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
 
+def whole(here, run):
+    """A new session's copy is a short one, and what it can't see it would have to take on trust: a lock somebody has blinded, an older library somebody merged back. So it fetches the history as far as the lock goes, once (about a second)."""
+    f = os.path.join(here, run('rev-parse', '--git-path', 'shallow').strip()); cut = open(f).read() if os.path.isfile(f) else ''; tried = f + '-asked'
+    if not cut or not any(run('rev-parse', '-q', '--verify', f'{c}:library/KEEPERS.md') for c in cut.split()) or os.path.exists(tried) and open(tried).read() == cut and time.time() - os.path.getmtime(tried) < 900: return
+    for b in ('main', 'backup'):
+        try: subprocess.run(['git', '-C', here, 'fetch', '-q', '--shallow-since=2026-12-28', 'origin', f'+{b}:refs/remotes/origin/{b}'], capture_output=True, timeout=40)
+        except subprocess.TimeoutExpired: break
+    try: open(tried, 'w').write(open(f).read() if os.path.isfile(f) else '')
+    except OSError: pass
+
+
 def the_lock():
-    """tools/lock.py watches everything but itself, so this watches the lock: if somebody who may not has changed it, or the list of keepers, the version before that is used."""
+    """tools/lock.py watches everything but itself, so this watches the lock: if somebody who may not has changed it, or the list of keepers, the version before that is used. The role may pass on (library/HANDOFF.md): a commit that changes the table and nothing else, signed by the one it names."""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); run = lambda *a: subprocess.run(['git', '-C', here, *a], capture_output=True, text=True).stdout; row = lambda c: set(re.findall(r'(?m)^\| (?:session|cse)_(\w+)', run('show', f'{c}:library/KEEPERS.md'))); ok = None
     if not os.environ.get('LIBRARY_HOME') and not os.environ.get('LIBRARY_ROOT'):
+        whole(here, run)
         for l in run('log', '--topo-order', '--reverse', '--format=%H %ce %(trailers:key=Claude-Session,valueonly,separator=%x2C)', '--', 'tools/lock.py', 'library/KEEPERS.md').split('\n'):
-            c, mail, who = (l + '  ').split(' ')[:3]; now = row(c) if c else None
+            c, mail, who = (l + '  ').split(' ')[:3]; now = row(c) if c else None; who = set(re.findall(r'(?:session|cse)_(\w+)', who))
             if not now: continue
-            if ok is None or mail == 'noreply@github.com' or set(re.findall(r'(?:session|cse)_(\w+)', who)) & ok: ok = now
+            if ok is None or mail == 'noreply@github.com' or who & ok or len(now) == 1 and who == now and run('show', '--format=', '--name-only', c).split() == ['library/KEEPERS.md']: ok = now
             else:
                 import types
                 m = types.ModuleType('lock'); m.__file__ = os.path.join(here, 'tools/lock.py'); exec(compile(run('show', f'{c}^:tools/lock.py'), m.__file__, 'exec'), m.__dict__); sys.modules['lock'] = m; break

@@ -97,6 +97,8 @@ def role(at):
     if 'Not pushed' not in push(ME): bad.append('the one before still changes the library')
     git('reset', '-q', '--hard', 'origin/main'); studio(at, 'keeper', 'record', 'first-day', '--kind', 'trial', '--by', 'moss', '--text', 'The new one writes something down.', who=NEXT); commit(at, 'first day', NEXT); p = push(NEXT); git('fetch', '-q')
     if git('rev-parse', 'HEAD') != git('rev-parse', 'origin/main'): bad.append('the new bookkeeper cannot work: ' + p[-300:])
+    put(at, 'tools/lock.py', open(at + '/tools/lock.py').read().replace('KEEP = set()', 'MOSS = 1\nKEEP = set()', 1)); commit(at, 'a better lock', NEXT); push(NEXT); git('fetch', '-q')
+    if 'True' not in sh(at, 'python3', '-B', '-c', "import sys; sys.path.insert(0, 'tools'); import library as L; print(hasattr(L.lock, 'MOSS'))", who=GUEST): bad.append('nobody uses the lock the new bookkeeper has mended: they fall back on the one from before the role passed on')
     return bad
 
 

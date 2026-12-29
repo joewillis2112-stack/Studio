@@ -1,8 +1,6 @@
 ---
-for: library/records/keeper-1.md
 kind: verdict
-session: session_01MdRyXD9qgjCVcd3FRura1g
-date: 2026-12-29 14:27
+date: 2026-12-29 14:43
 by: frank
 about: The library is the bookkeeper's to keep in order and to back up; pictures rest
 asks: who looks after the library, should there be backups, are we still working on images

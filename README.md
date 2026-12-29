@@ -50,26 +50,15 @@ node studio.mjs                # the other commands
 
 | Asked for | Read | Start from | How long it takes here |
 |---|---|---|---|
-| A film, a shot, a still | [film/](film/README.md) | [`films/long_dusk.py`](film/films/long_dusk.py) | a look 5 to 35 s; finished, 10 to 40 s a frame |
+| A film, a shot, a still | [film/](film/README.md) | [`test_film.py`](film/test_film.py), then [`films/long_dusk.py`](film/films/long_dusk.py) | a look 5 to 35 s; finished, 10 to 40 s a frame |
 | A picture that passes for a photograph | [real/](real/README.md), and `guide photograph` | [`films/four.py`](film/films/four.py) | a look 35 s; finished, 11 to 15 min |
-| An animal, or anything alive | [film/, "Something alive"](film/README.md) | [`films/regret.py`](film/films/regret.py) | as a film, plus a few seconds a frame |
+| An animal, or anything alive | top of [beast.py](film/beast.py) | [`films/regret.py`](film/films/regret.py) | as a film, plus a few seconds a frame |
 | A 3D game | [world/](world/README.md), [LOOKS](world/LOOKS.md) | [`games/long_dusk/`](world/games/long_dusk) | rough light 4 min; finished light up to an hour, once |
 | A 2-bit or text game, pixel art | [pixel/](pixel/README.md) | [`games/long_dusk/`](pixel/games/long_dusk) | seconds |
 | Someone who speaks | top of [voice.py](voice/voice.py) | `node studio.mjs say "You came back."` | seconds; the first time fetches the voice |
-| Any menu, HUD or screen | [ui/](ui/README.md) | your own idea first | |
+| Any menu, HUD or screen | [ui/](ui/README.md) | your own idea first | a look at four phone sizes, 5 s |
 
-**The smallest film.** Save as `film/films/hello.py`, then `node studio.mjs film hello --still 1 --size 60`:
-
-```python
-FILM = dict(size=(1280, 536), fps=24, seconds=2, samples=10, exposure=.3)
-
-def build(film):
-    film.sky('belfast_sunset_puresky', '4k', strength=.3, turn=-115)
-    film.box((4, 4, .1), (0, 0, -.05), (0, 0, 0), film.material('weathered_planks', 1.5))
-    film.model('Lantern_01', (0, 0, 0), turn=25)
-    film.lamp((.35, -.3, .35), 9, (1, .55, .25), .04, flicker=.3)
-    film.camera([(0, (.9, -1.6, .55), (0, 0, .2)), (2, (.8, -1.4, .5), (0, 0, .2))], lens=40, fstop=2.8, focus=(0, 0, .2))
-```
+**The smallest film** is [`film/test_film.py`](film/test_film.py), built the way one is built now. Copy it to `film/films/hello.py`, then `node studio.mjs film hello --still 1 --size 60`.
 
 **The smallest game.** Two files in `pixel/games/hello/`, two typefaces, build, look:
 

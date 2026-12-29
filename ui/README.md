@@ -19,7 +19,7 @@ Write these four lines first. If one is hard to answer, the screen will come out
 
 **Choosing a typeface:** `node studio.mjs py ui/type.py "Family, Family, Family" "Words from the screen"` gets free ones from Google Fonts and draws your own words in each. Choose by looking, for the person whose hand it is.
 
-**What to check** (clarity, lettering, faces, text that fits): `node studio.mjs guide screen`.
+**Look at it:** `node studio.mjs screen FILE.html` shows four phone sizes in one picture and says what is too small, off the edge, on top of something or hard to read; `--tap "Settings"` looks behind a button. The rest (clarity, faces, a voice): `guide screen`.
 
 ## `ink.js`: things drawn by a hand
 

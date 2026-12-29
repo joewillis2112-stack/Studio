@@ -9,12 +9,12 @@ One command, run from the repo root: `node studio.mjs` prints its usage. First t
 
 | Asked for | Kit | How to use it | Copy the shape of |
 |---|---|---|---|
-| Realistic video, a still, a product or place shot | film | `film/README.md` | `film/films/long_dusk.py`; an animal: `regret.py` |
+| Realistic video, a still, a product or place shot | film | `film/README.md` | `film/test_film.py`; a whole landscape: `films/long_dusk.py`; an animal: `regret.py` |
 | A picture or shot meant to pass for a real photograph, by any camera from a studio's to a Nintendo DS's | film, with `film.photo()` | `real/README.md` | `film/films/cakes.py`, `four.py` |
 | 3D game, first person, high-end look, on a phone or PC | world | `world/README.md`; how others get their look: `world/LOOKS.md` | `world/games/long_dusk/` |
 | 2-bit game, pixel art, a text or menu game | pixel | `pixel/README.md` | `pixel/games/long_dusk/` |
 | Someone who speaks, in any of these | voice: `studio.mjs say "..."` | the top of `voice/voice.py` | the shopkeepers in `pixel/games/long_dusk/` |
-| Any screen, menu, HUD or label | your own idea first, then the ink kit if it suits | `ui/README.md` | nobody's: answer its four questions |
+| Any screen, menu, HUD or label | your own idea first, then the ink kit if it suits | `ui/README.md`; look with `studio.mjs screen FILE.html` | nobody's: answer its four questions |
 
 The library lights up what matters as you go (`library/README.md`). It is read-only for everyone but its keepers; what you learn goes in as a proposal.
 

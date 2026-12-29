@@ -15,5 +15,5 @@ Skip what the request doesn't need.
 2. **A typeface for that hand.** `ui/type.py` (fonts, what-must-be-read-is-plain, personality-in-words-not-lettering)
 3. **Draw it.** `ui/ink.js` if a hand drew it, something else if not (clarity-before-personality, decoration-that-answers, every-person-has-a-face, each-line-is-worth-reading-once)
 4. **In play.**  (a-tenth-of-the-screen, show-what-is-being-asked)
-5. **On a phone.** with the real fonts, the longest name, the largest number (44-pixels, check-these-sizes, text-fits, fonts-change-size-late, tap-highlight)
+5. **On a phone.** `studio.mjs screen` with the longest name and the largest number in it (44-pixels, check-these-sizes, text-fits, fonts-change-size-late, tap-highlight)
 6. **Before showing it.**  (cover-the-title, say-what-you-expect-first, show-it-plainly)

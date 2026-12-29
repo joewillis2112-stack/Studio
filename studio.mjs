@@ -13,13 +13,14 @@ const HELP = `node studio.mjs ...
   map [SUBJECT] | guide SUBJECT      what there is to know, by name; everything about one subject, in order
   learn ...                          leave what you found out, as a proposal; alone, it says how
   keeper ...                         for the library's keepers only (library/KEEPERS.md)
-  test [film pixel world voice real library] is everything in working order?
+  test [film pixel world voice real ui library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
   film NAME --still 40[,80] [--size 60] [--samples 10]     look before you render
   film NAME --render [--frames 1-120]                      in the background; carries on where it stopped
   film NAME --status
   film NAME --cut [--sound "wind=.4 fire=.8 crickets=.3"] [--frames 1-120]    frames to build/film/NAME.mp4
+  screen FILE.html [out.png] [--tap "WORDS"]               a menu, HUD or page at four phone sizes in one picture, and what is wrong with it (ui/README.md)
   pixel NAME build | bots [games] | look SCRIPT.js [out.png]     2-bit games (pixel/README.md)
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
@@ -61,6 +62,7 @@ else if (cmd === 'film' && name) {
     await run('ffmpeg', ['-y', '-v', 'error', '-framerate', String(fps), '-start_number', String(lo), '-i', path.join(dir, 'frame_%04d.png'), ...(opt('sound') ? ['-i', wav, '-c:a', 'aac', '-b:a', '160k'] : []), '-frames:v', String(hi - lo + 1), '-filter_complex', `[0:v]format=gbrp,${look}[v]`, '-map', '[v]', ...(opt('sound') ? ['-map', '1:a'] : []), '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart', out]);
     console.log(`${out}  ${secs.toFixed(1)} s, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB`);
   } else console.log(HELP);
+} else if (cmd === 'screen' && name) { await needPackages(); await run('node', ['ui/screen.mjs', path.resolve(process.cwd(), name), ...rest]);
 } else if (cmd === 'pixel' && name) {
   await needPackages();
   const [what, ...more] = rest;

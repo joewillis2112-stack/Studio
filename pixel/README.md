@@ -27,10 +27,4 @@ A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pict
 
 `look.mjs` plays with keys and puts screenshots in one sheet; `--start='{"start":{"stop":3}}'` starts partway (the game reads `data.start`).
 
-## Learned
-
-- **Weather goes behind the actors,** with a wisp in front. Fog drawn last hid the mules completely. [once]
-- **A walk needs feet that stay on the ground** and slide back with it. Legs that only swing look like scissors. [once]
-- **Text under 10 pixels tall is too small on a phone.** Dark things need a mid-tone behind them. [once]
-- **Draw creatures at 1x, look at them enlarged.** The first moths looked like angry faces. [once]
-- **Pictures come from small film scenes,** baked to two bits: better than drawing them, and ten lines each. [seen camp, dusk]
+**What was learned:** `node studio.mjs guide pixel`, `guide game`, `guide phone`.

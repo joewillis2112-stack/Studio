@@ -1,0 +1,10 @@
+#!/bin/sh
+# The door to the library: only a keeper or the user changes it (library/KEEPERS.md), nothing others pushed gets wiped out, and what goes out is sound. About two seconds.
+root=$(git rev-parse --show-toplevel); lines=$(cat)
+if command -v python3 >/dev/null 2>&1; then printf '%s\n' "$lines" | python3 "$root/tools/lock.py" door; exit $?; fi
+# No python here: nobody can be recognised, so nothing that touches the library goes out.
+printf '%s\n' "$lines" | while read -r _ here _ there; do
+  case $here in *[!0]*) ;; *) continue ;; esac
+  case $there in *[!0]*) span="$there..$here" ;; *) span="$here --not --remotes" ;; esac
+  if [ -n "$(git log --format=%h $span -- library CLAUDE.md .claude tools/hooks tools/library.py tools/learn.py tools/lock.py tools/spark.py tools/meaning.py tools/meaning.bin tools/test_library.py tools/test_lock.py tools/strangers.tsv)" ]; then echo 'This changes the library, and without python3 it cannot be checked. Not pushed.'; exit 1; fi
+done

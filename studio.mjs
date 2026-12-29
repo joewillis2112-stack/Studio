@@ -4,20 +4,28 @@ import { spawnSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname), py = path.join(here, '.cache/film/venv/bin/python'), build = path.join(here, 'build');
+process.stdout.on('error', () => process.exit(0));  // somebody only wanted the first lines (| head)
 const [cmd, name, ...rest] = process.argv.slice(2), has = k => rest.includes('--' + k), opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
 const HELP = `node studio.mjs ...
   setup                              Blender (pip, free) and three small packages; under a minute, once
-  know WORDS | VERDICT | --check     what is already known about something, instead of reading every guide
-  test [film pixel world voice real library] is everything in working order?
+  start                              first thing in a session: who pushed what lately, what's next (Claude Code runs it by itself)
+  signal "REQUEST"                   what a request lights up in the library (Claude Code runs this too)
+  know WORDS | NAME NAME | --check   what is already known: a fault, a tool, a thing, what the user said
+  map [SUBJECT] | guide SUBJECT      what there is to know, by name; everything about one subject, in order
+  learn ...                          leave what you found out, as a proposal; alone, it says how
+  keeper ...                         for the library's keepers only (library/KEEPERS.md)
+  test [film pixel world voice real ui library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
   film NAME --still 40[,80] [--size 60] [--samples 10]     look before you render
   film NAME --render [--frames 1-120]                      in the background; carries on where it stopped
   film NAME --status
   film NAME --cut [--sound "wind=.4 fire=.8 crickets=.3"] [--frames 1-120]    frames to build/film/NAME.mp4
+  screen FILE.html [out.png] [--tap "WORDS"]               a menu, HUD or page at four phone sizes in one picture, and what is wrong with it (ui/README.md)
   pixel NAME build | bots [games] | look SCRIPT.js [out.png]     2-bit games (pixel/README.md)
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
+const WORTH = /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/;  // everything but Blender's own chatter. (A list of what to let through once hid what the lights, the physics and the camera had to say: 2026-12-29)
 // Runs a tool and passes on only the lines worth reading, as they come; when it fails, the end of everything it said.
 const run = (bin, args, keep) => new Promise(done => {
   const p = spawn(bin, args, { cwd: here, stdio: ['inherit', 'pipe', 'pipe'] }), all = [];
@@ -29,17 +37,23 @@ const run = (bin, args, keep) => new Promise(done => {
 const needPackages = async () => { if (!fs.existsSync(path.join(here, 'node_modules/three'))) await run('npm', ['install', '--no-audit', '--no-fund'], /added|ready/); };
 const needBlender = async () => { if (!fs.existsSync(py)) await run('bash', ['film/setup.sh'], /ready/); };
 
+// Whoever uses the studio at all has the check that runs before a push.
+try { if (!/hooksPath/.test(fs.readFileSync(path.join(here, '.git/config'), 'utf8'))) spawnSync('git', ['-C', here, 'config', 'core.hooksPath', 'tools/hooks']); } catch {}
+
 if (cmd === 'test') { await needPackages(); process.exit(spawnSync('node', ['tools/check.mjs', name, ...rest].filter(Boolean), { cwd: here, stdio: 'inherit' }).status); }
 else if (cmd === 'setup') { await needPackages(); await run('bash', ['film/setup.sh'], /ready/); }
-else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/); }
+else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...rest], WORTH); }
 else if (cmd === 'know' && name) await run('python3', ['tools/library.py', name, ...rest]);
+else if (['start', 'signal'].includes(cmd)) process.exit(spawnSync('python3', ['tools/spark.py', ...(cmd === 'start' ? ['start'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (['map', 'guide'].includes(cmd)) process.exit(spawnSync('python3', ['tools/library.py', cmd, name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['tools/learn.py', ...(cmd === 'keeper' ? ['keeper'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }
 else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py', 'voices']); }
 else if (cmd === 'film' && name) {
   await needBlender(); const film = `film/films/${name}.py`, dir = path.join(build, 'film', name), frames = () => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^frame_\d+\.png$/.test(f)) : [];
   const pass = ['size', 'samples', 'frames'].flatMap(k => opt(k) ? ['--' + k, opt(k)] : []);
-  if (opt('still')) await run(py, ['film/render.py', film, '--still', opt('still'), ...pass], /^(still|built|simulating)/);
+  if (opt('still')) await run(py, ['film/render.py', film, '--still', opt('still'), ...pass], WORTH);
   else if (has('render')) { fs.mkdirSync(dir, { recursive: true }); const log = fs.openSync(path.join(dir, 'log.txt'), 'w'); spawn('nice', ['-n', '10', py, 'film/render.py', film, ...pass], { cwd: here, detached: true, stdio: ['ignore', log, log] }).unref(); console.log(`rendering in the background: studio.mjs film ${name} --status`); }
   else if (has('status')) { const f = frames(), t = f.map(x => fs.statSync(path.join(dir, x)).mtimeMs).sort((a, b) => a - b), n = Math.min(10, t.length - 1); console.log(`${f.length} frames` + (n > 0 ? `, ${((t.at(-1) - t.at(-1 - n)) / n / 1000).toFixed(0)} s each lately` : '')); }
   else if (has('cut')) {
@@ -50,6 +64,7 @@ else if (cmd === 'film' && name) {
     await run('ffmpeg', ['-y', '-v', 'error', '-framerate', String(fps), '-start_number', String(lo), '-i', path.join(dir, 'frame_%04d.png'), ...(opt('sound') ? ['-i', wav, '-c:a', 'aac', '-b:a', '160k'] : []), '-frames:v', String(hi - lo + 1), '-filter_complex', `[0:v]format=gbrp,${look}[v]`, '-map', '[v]', ...(opt('sound') ? ['-map', '1:a'] : []), '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart', out]);
     console.log(`${out}  ${secs.toFixed(1)} s, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB`);
   } else console.log(HELP);
+} else if (cmd === 'screen' && name) { await needPackages(); await run('node', ['ui/screen.mjs', path.resolve(process.cwd(), name), ...rest]);
 } else if (cmd === 'pixel' && name) {
   await needPackages();
   const [what, ...more] = rest;
@@ -57,5 +72,5 @@ else if (cmd === 'film' && name) {
 } else if (cmd === 'world' && name) {
   await needPackages();
   const [what, ...more] = rest;
-  if (what === 'bake') { await needBlender(); await run(py, ['world/bake.py', name, ...more], /^\[ *\d+s\]/); } else if (what === 'pack') await run(py, ['world/pack.py', name]); else if (what === 'build') await run('node', ['world/build.mjs', name]); else if (what === 'bots') await run('node', [`world/games/${name}/bots.mjs`, ...more]); else if (what === 'look') await run('node', ['world/look.mjs', name, ...more]); else if (what === 'check') await run('node', ['world/check.mjs', name]); else console.log(HELP);
+  if (what === 'bake') { await needBlender(); await run(py, ['world/bake.py', name, ...more], /^(\[ *\d+s\]|look over|drop:|physics:|light:)/); } else if (what === 'pack') await run(py, ['world/pack.py', name]); else if (what === 'build') await run('node', ['world/build.mjs', name]); else if (what === 'bots') await run('node', [`world/games/${name}/bots.mjs`, ...more]); else if (what === 'look') await run('node', ['world/look.mjs', name, ...more]); else if (what === 'check') await run('node', ['world/check.mjs', name]); else console.log(HELP);
 } else console.log(HELP);

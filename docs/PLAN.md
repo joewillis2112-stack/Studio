@@ -23,11 +23,11 @@ The studio is "done" when all six exist, finished and seen by the user.
 | 3 | A film with something alive in it | **Made.** *Regret*, a mule comes back to the fire, 12.5 s (`film/films/regret.mp4`). "A good start"; the close-up "definitely was lacking" |
 | 4 | A small 3D game with high-end looks | **Made.** *The Long Dusk: First Watch* (`world/games/long_dusk`). 60 frames a second on the user's iPhone. "Incredibly well made for the time being" |
 | 5 | A designed piece | **Made.** Both games' screens (`ui/README.md`) |
-| 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Not started.** This repo is what makes it testable. See below |
+| 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Begun.** A photograph (`film/films/sink.jpg`): one sentence, 31 minutes, alone. To come: a whole film, a whole game |
 
 ## Now: pictures people take for photographs
 
-Four blind rounds so far (`real/README.md`, "The blind test"). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
+Four blind rounds so far (`node studio.mjs know blind rounds`). Round two was found at once for four plain reasons. **Round three was found too, but it was "the first time I've actually had to zoom in and take time to find the ai photo."** That's the measure: how long it takes them, and what gave it away.
 
 Next, in the order I'd do it:
 
@@ -38,9 +38,17 @@ Next, in the order I'd do it:
 4. **The same quality moving.** A hand-held shot, a few seconds, grain that changes every frame. A frame costs 5 to 9 minutes at round three's quality, so 100 frames is a night: find what can be cut first (samples, wear, reusing still parts of the frame).
 5. **A face that can speak.** The hardest thing there is to do this way. `voice.mouth()` is ready for it. Start with someone at a distance, or turned away, or in a film where a stylised face is right, and be honest about how it looks.
 
+## The library
+
+Lights up by itself and is locked since 2026-12-29 (`library/README.md`); tried on new instances (`know fresh-1`). Next:
+
+1. **More that the tools do by themselves.** That reached the work far more than anything written down. Films, screens and a game's place look themselves over. A running game doesn't: a creature nobody can hit goes by unsaid.
+2. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.
+3. **What they leave behind** after a day of real work.
+
 ## Piece 6: is it really Claude's studio?
 
-A new session opens this repo and gets one sentence, such as "make me ten seconds of a lighthouse in a storm" or "make a small game about a night train". No help from the user or from an earlier session. Whatever it stumbles on is a fault in the studio: fix it here. The best moment is the first session that starts in this repo.
+A new session gets one sentence, such as "make me ten seconds of a lighthouse in a storm", and no help from the user or an earlier session. Whatever it stumbles on is a fault in the studio: fix it here.
 
 ## Ideas, not promises
 
@@ -55,7 +63,7 @@ A new session opens this repo and gets one sentence, such as "make me ten second
 - Every session ends with something to watch, play or look at.
 - A tool gets built when a piece needs it, never because another product has it.
 - If two sessions in a row finish nothing, stop and tell the user.
-- Score each finished piece in `BENCH.md`, and beat the last of its kind on tokens, speed or looks.
+- Each finished piece leaves its cost, speed and weak points (`node studio.mjs learn piece`), and beats the last of its kind on tokens, speed or looks (`know` its name).
 
 ## Limits, said plainly
 

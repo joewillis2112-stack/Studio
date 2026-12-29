@@ -13,5 +13,7 @@
 "glass": {"searches": [["glass water table", 7, ""], ["bottle window", 7, ""]], "avoid": ["text"], "drop": []},
 "fire": {"searches": [["campfire", 7, ""], ["candle table", 7, ""]], "avoid": ["text"], "drop": []},
 "snap_table": {"searches": [["mug,table", 9, "snap"], ["coffee cup,saucer", 9, "snap"], ["croissant", 9, "snap"], ["kitchen & dining room table,plate", 9, "snap"]], "avoid": ["person", "man", "woman", "girl", "boy"], "drop": []},
-"snap_room": {"searches": [["couch,window", 9, "snap"], ["kitchen appliance,countertop", 9, "snap"], ["bed,window", 9, "snap"], ["desk,chair", 9, "snap"]], "avoid": ["person", "man", "woman", "girl", "boy"], "drop": [18, 25]}
+"snap_room": {"searches": [["couch,window", 9, "snap"], ["kitchen appliance,countertop", 9, "snap"], ["bed,window", 9, "snap"], ["desk,chair", 9, "snap"]], "avoid": ["person", "man", "woman", "girl", "boy"], "drop": [18, 25]},
+"sink": {"searches": [["kitchen sink", 12, ""], ["sink dishes", 12, ""]], "avoid": [], "drop": []},
+"sinksnap": {"searches": [["sink", 16, "snap"]], "avoid": [], "drop": []}
 }

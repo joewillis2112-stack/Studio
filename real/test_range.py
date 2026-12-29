@@ -1,4 +1,4 @@
-"""The cameras really are far apart: python real/test_range.py. One made-up scene, dim and bright, through each of them. Range is the point (range-1 in docs/VERDICTS.md), so nothing may quietly pull them together."""
+"""The cameras really are far apart: python real/test_range.py. One made-up scene, dim and bright, through each of them. Range is the point (range-1 in the library), so nothing may quietly pull them together."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np

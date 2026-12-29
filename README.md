@@ -11,6 +11,10 @@ Claude has no camera and no image or video model. So it builds a scene the way a
 | ![The Long Dusk](showcase/long-dusk.png) | ![A cake on a kitchen counter](film/films/four.jpg) |
 | **[The Long Dusk](pixel/games/long_dusk/long_dusk.html)**: a journey in four colours, with shopkeepers who talk back | **[Four](film/films/four.jpg)**: made to pass for a photograph. An earlier take of it, among five real ones, couldn't be told from one of them for certain. The same cake as three requests: [sunshine and a dim lamp](film/films/cakes_sun.jpg), [a studio](film/films/cakes_studio.jpg), [rotten, on a Nintendo DS](film/films/cakes_ds.jpg). Before it: [Found](film/films/found.jpg), [Three](film/films/three.jpg) |
 
+![Eight pictures nobody chose](showcase/drawn.jpg)
+
+**Eight sentences drawn by a machine**, made as they came, such as *a teddy bear, for sale, on a rooftop, in studio light, taken by a cheap phone from 2010* ([the first four](film/films/drawn.py), [the second](film/films/drawn2.py)).
+
 Each game is one file: download it and open it in a browser. **If you're a person,** start a Claude Code session on this repo and say what you want in a sentence, like *"make me ten seconds of a lighthouse in a storm"*. The rest of this page is for whoever answers.
 
 ---

@@ -20,7 +20,7 @@ Only the user, or a keeper the user has told to. The user can do it from a phone
 
 The branch `library` is where keepers work; `main` is what every new session opens, so nothing counts for anybody until it is on `main`. After each round both point at the same commit. **Never delete `library`:** it is the original, and every reader falls back on it if `main` loses its copy or gets an older one.
 
-To bring them together: `git fetch`, merge `origin/main` into `library` there, run `node studio.mjs test library`, then push the same commit to both (`git push origin library library:main`). In a conflict:
+To bring them together: `git fetch`, then on `library` `git merge --no-commit origin/main`. Sort out what collided, run `node studio.mjs test library`, and commit it yourself, with your `Claude-Session:` line: git's own merge message has none, and is refused. Then push the same commit to both (`git push origin library library:main`). Best when nobody is in the middle of something. What collides:
 
 - **In `library/`, `CLAUDE.md`, `.claude/` and the library's programs,** the branch's version stands. Something new from the user in main's `CLAUDE.md` gets a place in it.
 - **`docs/VERDICTS`, `KNOWLEDGE`, `WORKFLOW`, `LOG` and `BENCH` stay gone.** What main added to them since comes in first (`keeper verdict`, `lesson`, `record`, `piece`), the user's words exactly, and only then are they deleted.

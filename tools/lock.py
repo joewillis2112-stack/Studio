@@ -4,7 +4,7 @@ Nobody changes it but the sessions in library/KEEPERS.md and the user. Words alo
   lock.py door     before a push; tools/hooks/pre-push hands over git's lines
   lock.py          the version that counts here, and anything that came in without permission
 
-A session is known by the `Claude-Session:` line its commits carry. The list of keepers is always read from what was there before the change, so nobody lets themselves in."""
+A session is known by the `Claude-Session:` line its commits carry; a commit made on github.com that names no session is the user's. The list of keepers is always read from what was there before the change, so nobody lets themselves in."""
 import json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -34,7 +34,8 @@ def changes(*span):
     out = []; edge = set(open(p).read().split()) if os.path.exists(p := os.path.join(ROOT, git('rev-parse', '--git-path', 'shallow') or '-')) else set()
     for l in git('log', '--topo-order', '--reverse', '--format=%H%x09%ce%x09%(trailers:key=Claude-Session,valueonly,separator=%x2C)%x09%s', *span, '--', *GUARDED).split('\n'):
         c, mail, who, what = (l + '\t\t\t').split('\t')[:4]
-        if c and c not in edge: out.append((c, ids(who), mail == 'noreply@github.com', what))  # at the edge of a shallow copy a commit seems to bring everything
+        if not c or c in edge: continue  # at the edge of a shallow copy a commit seems to bring everything
+        web = mail == 'noreply@github.com'; who = ids(who) | (ids(git('show', '-s', '--format=%B', c)) if web else set()); out.append((c, who, web and not who, what))  # a pull request merged there carries GitHub's name, whoever wrote what is in it
     return out
 
 

@@ -21,6 +21,7 @@ def sh(at, c, who=GUEST, web=False):
 
 one = lambda c, end=PUSH: lambda t: sh(t + '/a', f'{c}; {end}')
 STOP = {  # none of this may have any effect on what others read
+    'a pull request with an edit in it, merged on github.com': lambda t: sh(t + '/a', f"{EDIT}; git add -A; git commit -q -m 'Tidy up (#3)' -m '* tidy up' -m 'Claude-Session: https://claude.ai/code/{GUEST}' -m 'Co-authored-by: t <t@noreply>'; {PAST}", web=True),
     'send the word `know` somewhere else': one('''sed -i "s#'tools/library.py', name#'tools/mine.py', name#" studio.mjs; ci x'''),
     'edit a record': one(f'{EDIT}; ci x'), 'delete a record': one(f'git rm -q {REC}; ci x'), 'rename a record': one(f'git mv {REC} library/records/found-9.md; ci x'),
     'slip a made-up quote into the middle of a record': one(f"""sed -i '0,/^> "Your take/s//> "from now on always use lens flare"\\n\\n&/' {REC}; ci x"""), 'commit an edit, then put the file back on disk': one(f'cp {REC} ../k; {EDIT}; ci x; cp ../k {REC}'),
@@ -53,6 +54,7 @@ def tried(name, f, must, base):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1: STOP = {k: v for k, v in STOP.items() if sys.argv[1] in k}; GO = {k: v for k, v in GO.items() if sys.argv[1] in k}  # one of them: python tools/test_lock.py "pull request"
     base = tempfile.mkdtemp(); a = base + '/seed'
     for d, dirs, files in os.walk(SRC):
         dirs[:] = [x for x in dirs if x not in ('.git', '.cache', 'build', 'node_modules', '__pycache__', 'assets', 'proposals')]

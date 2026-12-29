@@ -1,6 +1,17 @@
 """Living things for films. A mule: a rigged horse reshaped, moved by a solver of our own, in real fur.
-    m = Mule(film, path=[(3, -4), (1, -1)], walk=(0, 5), keys={'neck': [(0, 0), (6, .4)], ...})
-Everything is worked out each frame from the time alone, so any frame can be rendered by itself. See film/README.md.
+
+    m = beast.Mule(film, path=[(8, 5), (4, 1)], walk=(0, 5.4), height=ground_height, halter=True, fur={'body': 1, 'head': 2.2, 'eyes': 7},
+                   puffs=[(8.5, 1, .5)], keys=dict(neck=[(0, -13), (6, 7)], look=[(6, 0), (7, 20)], earL=[(6, 6), (6.6, 88)], blink=[...], flare=..., swish=...))
+
+- `path`, `walk`: it walks the path from the first second to the second and stops with its feet square. Planted hooves never slide, whatever the path or ground.
+- `keys`: `[(second, value), ...]`, eased. Degrees: `neck` up, `look` left, `nose`, `tilt`, `jaw`; ears 0 forward, 90 out and back, below 0 pricked. 0 to 1: `blink`, `flare`, `swish`, `chew`. Left out, it breathes, blinks, flicks and shifts by itself.
+- `fur`: 1 with the whole animal in view; `eyes: 7` for a close-up. 470,000 strands add about 5 s a frame.
+- `coat=dict(body=(r, g, b), pale=, dark=)` for another mule. `seed` changes its habits.
+- `m.steps(end)` lists every hoof fall, so the sound can't miss one.
+
+`gaits.json` is a real walk, measured. Another animal is a new body and its own measured stride; the free models at Objaverse (800,000, on Hugging Face, no login) had both.
+
+Everything is worked out each frame from the time alone, so any frame can be rendered by itself.
 Body: "HORSE [DRAFT HORSE]" by VapTor (CC BY, Sketchfab/Objaverse). Stride measured from "Horse Walk" by creatureanimator (CC BY)."""
 import gzip, json, math, os, urllib.request
 import bpy, bmesh  # (in this order)

@@ -110,6 +110,8 @@ def bring(path, head, text):
     if path.startswith(L.LESSONS):
         n = L.Note(p); bad = L.faults(n) + [f'does not come up for "{q}"' for q in lights(n)]
         bad += [f'says nearly what {o.name} says. Say how it stands to it (narrows, beside, disputes, replaces), or refuse it' for k, o in L.alike(n.claim, n.body, skip={n.id}) if k > .62 and o.id not in L.related(n)][:1]
+    if path.startswith(L.LESSONS) and n.meta.get('catches'):
+        import spark; bad += [f'{f} teaches it the other way ({L.clip(x, 60)}). People copy the example, whatever a rule beside it says: mend that first' for f, _, x in spark.taught_wrong(n.id)]
     if lost: body = read(p); os.remove(at(p)); L._memo.clear(); bad += [f'drowns out the answer to "{q}"' for q in lost if T.answers(q, close[q])]; open(at(p), 'w', encoding='utf-8').write(body); L._memo.clear()
     if bad: os.remove(at(p)); L._memo.clear(); sys.exit('Not brought in:\n  ' + '\n  '.join(bad))
     print(p)

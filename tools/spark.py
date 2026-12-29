@@ -1,14 +1,17 @@
 """What lights up, and when. The library speaks first, in a few names, at the moment something in it matters, and is quiet otherwise.
 
   a request comes in      the way to make that kind of thing, what in it touches a lesson, and what nobody here knows yet
+  a finished piece is read    what in it is done a worse way than is known now, before it gets copied
   a step is reached       the first time one of its tools is used: the lessons of that step
-  something is written    what looks like a known mistake, and the lessons tied to the tools it uses
+  something is written    only what has the shape of a mistake made here before, in that file
+  the turn is ending      the same, once, if it still stands: change it or say why it is right
   something comes back    a known message, and what it means
 
 Names say what they claim. Whoever reads them picks, and opens what fits with `know NAME NAME`; each one opened names what lies beside it. That is the cascade: request, way, step, lesson, the evidence under it.
 A lesson lights up once a session. Claude Code runs this by itself (.claude/settings.json); by hand: node studio.mjs signal "the request".
+Names given with the request were opened 9 times in 9 by fresh instances, names listed after a file was written 0 times in 11, so nothing is listed there any more (record fresh-1).
 Why it works this way: read-speak-when-it-matters, read-right-words-wrong-moment, read-cues-names-contents."""
-import json, os, re, subprocess, sys, time
+import io, json, os, re, subprocess, sys, time, tokenize
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import library as L
 
@@ -60,7 +63,40 @@ def catches():
     return out
 
 
-def caught(where, text): return [(n, m[0]) for n, w, need, no in catches() if w == where and (m := need[0].search(text)) and all(r.search(text) for r in need[1:]) and not any(r.search(text) for r in no)]
+def bare(text, where):
+    """The code without its comments and docstrings: saying it isn't doing it."""
+    if where == 'js': return re.sub(r'(?m)^\s*//.*$', '', text)
+    if where != 'film': return text
+    try: t = [x for x in tokenize.generate_tokens(io.StringIO(text).readline)]
+    except (tokenize.TokenError, IndentationError, SyntaxError): return re.sub(r'(?m)(^|\s)#[^\n]*$', r'\1', text)
+    lines = text.split('\n'); start = True
+    for x in t:
+        if x.type == tokenize.COMMENT or x.type == tokenize.STRING and start and x.string.startswith(('"""', "'''")):
+            for i in range(x.start[0] - 1, x.end[0]): lines[i] = lines[i][:x.start[1]] if i == x.start[0] - 1 else ''
+        start = x.type in (tokenize.NEWLINE, tokenize.NL, tokenize.INDENT, tokenize.DEDENT, tokenize.COMMENT) or start and x.type == tokenize.STRING
+    return '\n'.join(lines)
+
+
+def caught(where, text, whole=None):
+    """[(lesson, the words that gave it away)]. text: what was just written; whole: the file it is in, which is where the "with" and "without" of a shape are looked for."""
+    slashes = where == 'js'; t = text if slashes else bare(text, where); w = bare(whole, where) if whole else t; out = []
+    for n, at, need, no in catches():
+        if at != where or not all(r.search(w) for r in need[1:]) or any(r.search(w) for r in no): continue
+        hits = list(dict.fromkeys(m[0].strip() for m in need[0].finditer(t)))[:4]
+        if hits: out.append((n, ', '.join(h for h in hits if len(h) < 40) or hits[0]))
+    return out
+
+
+def examples():
+    """[(file, its code)] that people copy from: what the ways point to, and the code on the kits' own pages."""
+    named = [p for w in ways() for p in re.findall(r'`((?:film|world|pixel|voice|ui|real)/[\w./-]+)`', re.split(r'(?m)^1\. ', w.body)[0])]; named = [q for p in named for q in ([p + f for f in sorted(os.listdir(L.at(p)))] if p.endswith('/') and os.path.isdir(L.at(p)) else [p])]
+    out = [(p, L.read(p)) for p in named if p.endswith(('.py', '.js', '.mjs', '.css')) and os.path.isfile(L.at(p))]
+    return list(dict(out + [(f'{p} (its example)', c) for p in L.GUIDES if os.path.exists(L.at(p)) for c in re.findall(r'(?s)```(?:python|js|css)\n(.*?)```', L.read(p))]).items())
+
+
+def taught_wrong(only=None):
+    """An example that makes a known mistake teaches it, whatever a rule beside it says: [(file, the lesson, what gave it away)]."""
+    return [(p, n.id, shape) for p, c in examples() for k in [kind(p) or ('js' if '.js' in p else 'film')] for n, shape in caught(k, c) if only in (None, n.id)]
 
 
 # ---------------------------------------------------------------- a request comes in
@@ -70,8 +106,10 @@ def sentences(text):
     out = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', text) if len(s.split()) > 2][:24]; return out + [h.strip() for s in out for h in re.split(r'(?<=\w),? but ', s) if ' but ' in s and len(h.split()) > 2][:12]
 
 
-ASKING = re.compile(r"\b(?:(?:make|create|build|write|generate|render|draw|animate|film|photograph|give|show|get|do|try)(?: me| us| it| a| an| the| one| some| something| another|\b(?= \w+ (?:of|in|on|with|that)))|design|have it be|go ahead (?:on|with)|i(?:'d| would)? (?:want|like|need) (?:a|an|some|to see|it to)|let'?s (?:make|do|build|try)|can (?:you|we) (?:make|do|build|create|render|draw|get)|could you (?:make|do|build|create|render|draw))\b", re.I)
+ASKING = re.compile(r"\b(?:(?:make|create|build|write)(?= (?:film|world|pixel)/)|(?:make|create|build|write|generate|render|draw|animate|film|photograph|give|show|get|do|try)(?: me| us| it| a| an| the| one| some| something| another|\b(?= \w+ (?:of|in|on|with|that)))|design|have it be|go ahead (?:on|with)|i(?:'d| would)? (?:want|like|need) (?:a|an|some|to see|it to)|let'?s (?:make|do|build|try)|can (?:you|we) (?:make|do|build|create|render|draw|get)|could you (?:make|do|build|create|render|draw))\b", re.I)
 GAMES = re.compile(r'\bgames?\b', re.I)
+NUMBER = 'one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|sixty'
+LASTS = re.compile(r'(?i)\W*(?:an?|some|two|three)\s+(?!(?:render|test|run|build|look|minute|second|bit|lot|few)\b)[^.!?]*?(?<!took )(?<!takes )(?<!take )(?<!after )(?<!every )(?<!within )(?<!wait )\b(?:(?:\d+|' + NUMBER + r')[- ]|half a )(?:seconds?|secs?|minutes?)\b')  # a thing described, and how long it lasts
 
 
 def called(text):
@@ -84,7 +122,8 @@ def called(text):
         short = len(text.split()) < 40
         for x in [text] if short else sentences(text):
             m = call.search(x)
-            if m and (w.id == 'before-you-leave' or ASKING.search(x) or re.search(r"(?i)\b(?:an?|some|one|two|three|ten|\d+)\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
+            if m and (w.id == 'before-you-leave' or ASKING.search(x) or re.search(r"(?i)\b(?:an?|some|\d+|half an?|" + NUMBER + r")\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
+    if not any(w.name.startswith('path/a-') for _, w in out) and any(LASTS.match(x) for x in sentences(text) or [text]): out.append((9, by_id()['a-film-or-still']))
     if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
     return out
 
@@ -160,25 +199,51 @@ def kind(path):
     return 'css' if path.endswith(('.css', '.html')) else 'js' if path.endswith(('.js', '.mjs')) else None
 
 
-def leans(text):
-    """Lessons that lean on a tool used here, the ones that lean on several first."""
-    used = {'film.' + t for t in re.findall(r'\bfilm\.(\w+)\(', text)}; return [n for k, n in sorted(((sum(u.split('@')[0] in used for u in n.many('uses')), n) for n in L.lessons()), key=lambda x: -x[0]) if k]
-
-
 def mistake(n, shape, path, seen):
     """Said once for each file, whether or not the lesson has been read: knowing isn't using."""
     key = f'{n.id}@{path}'
     if key in seen.d.setdefault('caught', []): return []
-    seen.d['caught'].append(key); seen.add([n.id]); return [f'`{L.clip(shape, 50)}`' + (f' in {os.path.basename(path)} has the shape of a mistake made here before' if path else '') + f'. {n.claim}. {L.clip(n.body, 240)} ({n.id}' + ('. Either it is meant here, or it wants changing)' if path else ')')]
+    seen.d['caught'].append(key); seen.add([n.id]); return [(f'{os.path.basename(path)} does what went wrong here before' if path else 'That went wrong here before') + f' (`{L.clip(shape, 60)}`). {n.claim}: {L.clip(n.body, 260)} ({n.id})' + (' Change it now, or say why it is right this time.' if path else '')]
 
 
-def written(path, text, seen):
+def ending(seen):
+    """The turn is about to end: what still stands of the mistakes named in the files written since the last time, once."""
+    out = []; asked = seen.d.setdefault('asked', [])
+    for path in seen.d.pop('files', []):
+        try: text = open(os.path.join(L.ROOT, path), errors='replace').read()
+        except OSError: continue
+        for w in ({'js', 'css'} if path.endswith('.html') else {kind(path)}):
+            for n, shape in caught(w, text):
+                key = f'{n.id}@{path}'
+                if key in seen.d.get('caught', []) and key not in asked: asked.append(key); out.append(f'{os.path.basename(path)}: `{L.clip(shape, 60)}`. {n.claim}: {L.clip(n.body, 200)} ({n.id})')
+    return 'Before you finish. This still stands, and it went wrong here before. Change it, or say in your answer why it is right this time.\n' + '\n'.join(out) if out else ''
+
+
+def written(path, text, seen, whole=None):
+    """What was just written has the shape of a known mistake? Only that is said: a list of names here was never opened."""
     k = kind(path); out = []
     if not k: return ''
-    seen.d['way'] = seen.d.get('way') or ('a-3d-game' if '/world/' in '/' + path else 'a-2-bit-game' if '/pixel/' in '/' + path else 'a-picture-that-passes-for-a-photograph' if 'film.photo(' in text else 'a-film-or-still')
+    try: whole = whole or open(os.path.join(L.ROOT, path), errors='replace').read()
+    except OSError: whole = text
+    seen.d['files'], seen.d['mine'] = [*dict.fromkeys([*seen.d.get('files', []), path])][-20:], [*dict.fromkeys([*seen.d.get('mine', []), path])][-60:]
+    seen.d['way'] = seen.d.get('way') or ('a-3d-game' if '/world/' in '/' + path else 'a-2-bit-game' if '/pixel/' in '/' + path else 'a-picture-that-passes-for-a-photograph' if 'film.photo(' in whole else 'a-film-or-still')
     for w in ({'js', 'css'} if path.endswith('.html') else {k}):
-        for n, shape in caught(w, text): out += mistake(n, shape, path, seen)
-    steps = reached(text, seen); names = seen.new([n.id for n in leans(text)][:3] + [x for _, on in steps for x in on])[:5]; seen.add(names); return '\n'.join(out + ([', '.join(names)] if names else []))
+        for n, shape in caught(w, text, whole): out += mistake(n, shape, path, seen)
+    reached(text, seen); return '\n'.join(out)
+
+
+def near(f):
+    """A path as it was typed, from wherever, as one from the top of the studio."""
+    f = os.path.normpath(f); p = os.path.relpath(f, L.ROOT) if os.path.isabs(f) else f
+    return next((q for q in (p, 'film/' + p, 'film/films/' + p) if os.path.isfile(L.at(q))), p)
+
+
+def opened(path, seen):
+    """A finished piece was read, perhaps to copy from. If it does something a worse way, that is said now: an example is copied whatever a rule beside it says."""
+    k = kind(path); key = f'read@{path}'
+    if not k or path in seen.d.get('mine', []) or key in seen.d.setdefault('caught', []) or not L.git('ls-files', '--', path).strip(): return ''
+    seen.d['caught'].append(key); hits = [(n, x) for w in ({'js', 'css'} if path.endswith('.html') else {k}) for n, x in caught(w, L.read(path))]
+    return f'{os.path.basename(path)} is older than some of what is known. Don\'t copy these from it: ' + '; '.join(f'`{L.clip(x, 44)}` ({n.claim}: {n.id})' for n, x in hits) if hits else ''
 
 
 def typed(command, output, seen):
@@ -188,6 +253,7 @@ def typed(command, output, seen):
     if m and 'know' in command: seen.d['way'] = m[1]
     for w, text in (('command', command), ('output', output[-6000:])):
         for n, shape in caught(w, text): out += mistake(n, shape, '', seen)
+    if re.search(r'\b(?:cat|sed|head|tail|less|bat)\b', command): out += [x for f in dict.fromkeys(re.findall(r'[\w./-]+\.(?:py|js|mjs|css)\b', command)) if (x := opened(near(f), seen))]
     if re.search(r'studio\.mjs|/(?:film|real|world|pixel|voice|ui)/', command):
         for name, on in reached(command, seen): names = on[:4]; seen.add(names); names and out.append(f'{name}: ' + ', '.join(names))
     return '\n'.join(out)
@@ -224,15 +290,15 @@ def dark():
 def hook(d):
     """One event from Claude Code: what to say about it, or nothing."""
     seen = Seen(d.get('session_id')); e = d.get('hook_event_name'); i = d.get('tool_input') or {}; r = d.get('tool_response'); r = r if isinstance(r, str) else ' '.join(str(r.get(k) or '') for k in ('stdout', 'stderr')) if isinstance(r, dict) else ''; tool = d.get('tool_name'); path = os.path.relpath(i.get('file_path') or '.', L.ROOT)
-    say = first(seen, d.get('source')) if e == 'SessionStart' else request(d.get('prompt') or '', seen) if e == 'UserPromptSubmit' else written(path, i.get('content') or i.get('new_string') or '', seen) if tool in ('Write', 'Edit') else typed(i.get('command') or '', r + ' ' + str(d.get('error') or ''), seen) if tool == 'Bash' else ''
-    if say and e != 'SessionStart': say = ('From the studio\'s library. ' + RULE + ' `node studio.mjs know NAME NAME` opens them.\n' if not seen.d.get('told') else 'From the library:\n') + say; seen.d['told'] = True
+    say = first(seen, d.get('source')) if e == 'SessionStart' else request(d.get('prompt') or '', seen) if e == 'UserPromptSubmit' else written(path, i.get('content') or i.get('new_string') or '', seen) if tool in ('Write', 'Edit') else opened(path, seen) if tool == 'Read' else typed(i.get('command') or '', r + ' ' + str(d.get('error') or ''), seen) if tool == 'Bash' else ending(seen) if e == 'Stop' and not d.get('stop_hook_active') else ''
+    if say and e not in ('SessionStart', 'Stop'): say = ('From the studio\'s library. ' + RULE + ' `node studio.mjs know NAME NAME` opens them.\n' if not seen.d.get('told') else 'From the library:\n') + say; seen.d['told'] = True
     seen.save(); return say
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['hook']:
-        try: d = json.load(sys.stdin); say = hook(d); say and print(json.dumps({'hookSpecificOutput': {'hookEventName': d.get('hook_event_name'), 'additionalContext': say}}))
+        try: d = json.load(sys.stdin); say = hook(d); say and print(json.dumps({'decision': 'block', 'reason': say} if d.get('hook_event_name') == 'Stop' else {'hookSpecificOutput': {'hookEventName': d.get('hook_event_name'), 'additionalContext': say}}))
         except Exception as x:  # never in the way of the work; the keeper sees it
             try: open(os.path.join(L.ROOT, L.git('rev-parse', '--git-path', 'studio-signals.log').strip()), 'a').write(f'{time.strftime("%F %T")} {type(x).__name__}: {x}\n')
             except OSError: pass

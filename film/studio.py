@@ -4,7 +4,7 @@ A film is a Python file in film/films/ that defines build(film). See film/README
 Everything here is free: Blender (bpy), and CC0 skies, models and textures from Poly Haven,
 downloaded on first use into .cache/film/assets.
 """
-import json, math, os, random, urllib.request
+import re, json, math, os, random, urllib.request
 import bpy                                                              # first: the others live inside it
 import addon_utils, bmesh
 from mathutils import Matrix, Quaternion, Vector, noise
@@ -19,15 +19,15 @@ UA = {'User-Agent': 'claude-studio-film'}
 
 def _get(url, dest):
     if not os.path.exists(dest):
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.makedirs(os.path.dirname(dest), exist_ok=True); part = f'{dest}.{os.getpid()}.part'  # (its own: two renders at once may want the same file)
         for tries in range(4):
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(dest + '.part', 'wb') as f:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(part, 'wb') as f:
                     f.write(r.read())
                 break
             except OSError:
                 if tries == 3: raise
-        os.replace(dest + '.part', dest)
+        os.replace(part, dest)
     return dest
 
 
@@ -85,6 +85,7 @@ class Film:
         c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive = 6, False, False
         c.use_animated_seed = True
         s.view_settings.view_transform, s.view_settings.exposure = 'AgX', exposure
+        self._placed, self._seen_to, self._subject, self._agreed = [], set(), None, False  # (what look_over needs)
         s.world = bpy.data.worlds.new('World')
 
     def photo(self, samples=300, **camera):
@@ -148,7 +149,8 @@ class Film:
             for n, f in S.items(): key[n] += e * max(0.0, float(np.dot(v, f)))
         k = getattr(self, '_sky', None); R = self._room(**k) if k else None; fill = {n: R['falls'](f) if R else 0.0 for n, f in S.items()}; full = {n: key[n] + fill[n] for n in S}; ok = True; sides = [n for n in S if n != 'top']
         lit = max(sides, key=(key if np.linalg.norm(way) > 0 else fill).get); dark = dict(right='left', left='right', front='back', back='front')[lit]
-        if np.linalg.norm(way) > 0: ok = fill[dark] < 1.35 * max(fill[lit], 1e-6) and full[dark] < .4 * full[lit]
+        if np.linalg.norm(way) > 0 and key[dark] < .25 * key[lit]: ok = fill[dark] < 1.35 * max(fill[lit], 1e-6) and full[dark] < .4 * full[lit]  # (or a second light of the scene's own explains that side)
+        self._agreed = say; self._story = (ok, sum(key.values()), sum(fill.values()), lit, dark)
         if say: print('light:', ' '.join(f'{n} {full[n]:.1f}' for n in S), f"| main light from the {lit}; the far side gets {100 * full[dark] / max(full[lit], 1e-6):.0f}% of it; the room alone puts {fill[dark] / max(fill[lit], 1e-6):.1f} times as much there", '| agrees' if ok else '| THE LIGHTS DISAGREE: cap the sky, or turn it', flush=True)
         return ok
 
@@ -241,7 +243,7 @@ class Film:
             if o.parent not in objs:
                 if center: o.location -= mid
                 o.parent = root
-        root['size'] = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
+        root['size'] = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]; root['some'] = bool(only); self._placed.append(root)
         return root
 
     def mesh(self, name, verts, faces, material=None, smooth=False, parent=None, uvs=None):
@@ -336,12 +338,12 @@ class Film:
         """What years do to a surface, over whatever material a thing already has: dust that settles on top and packs into corners, single specks, scuffs that change the shine, edges worn through to what is `under`.
         0 to 1 each. metal: 1 if what shows through is bare metal. soft: how much light scatters in the surface instead of sitting on it like on new plastic. Clean, even surfaces are what looks computer-made."""
         done = {}
-        for o in things:
+        for o in (x for t in things for x in self._parts(t)):
             for slot in o.material_slots:
                 m = slot.material
                 if not m or not m.node_tree or any(k in m.name for k in skip): continue  # (skip: glass, by part of its material's name)
                 if m.name in done: slot.material = done[m.name]; continue
-                name = m.name; m = slot.material = done[name] = m.copy(); t = m.node_tree; b = next((x for x in t.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+                name = m.name; m = slot.material = done[name] = m.copy(); m['worn'] = 1; t = m.node_tree; b = next((x for x in t.nodes if x.type == 'BSDF_PRINCIPLED'), None)
                 if not b: continue
                 n, l = t.nodes.new, t.links.new; I = b.inputs
                 def mth(op, a, c=0.0, e=0.0):
@@ -403,12 +405,22 @@ class Film:
         hit, at, *_ = self.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, y, top)), Vector((0, 0, -1)))
         return at.z if hit else 0.0
 
+    def _parts(self, o): return [o] if o.type == 'MESH' else [x for x in o.children_recursive if x.type == 'MESH' and x.data.polygons]  # (a placed model is one thing, whatever it is made of)
+
+    def _solid(self, o):
+        """A thing's points and triangles, all its parts together."""
+        V, F, k = [], [], 0
+        for x in self._parts(o): x.data.calc_loop_triangles(); v = self._points(x); V.append(v); F += [tuple(i + k for i in t.vertices) for t in x.data.loop_triangles]; k += len(v)
+        return np.vstack(V), F
+
     def _points(self, o):
+        if o.type != 'MESH': return np.vstack([self._points(x) for x in self._parts(o)])
         n = len(o.data.vertices); v = np.empty(n * 3); o.data.vertices.foreach_get('co', v); M = np.array(o.matrix_basis if not o.parent else o.matrix_world); return v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
 
     def drop(self, things, onto, seconds=3.0, bounce=.12, grip=.7, loose=()):
         """Lets things fall, knock into each other and come to rest where physics puts them (cached). Place them above the table, apart, turned any way; `onto` is what they land on. Never set small things down by hand:
         most would be standing on an edge or passing through a neighbour, and that is the first thing people see (user, 2026-12-24)."""
+        bpy.context.view_layer.update(); self._seen_to |= {o.name for t in [*things] for o in (t, *self._parts(t))}
         K = 25; key = os.path.join(CACHE, 'drop', hash_of(*[self._points(o)[::7] for o in [*things, *onto]], seconds, bounce, grip, 'outer 140') + '.npy')  # (the solver likes things a metre wide: everything is sized up and gravity with it)
         if not os.path.exists(key):
             sc = bpy.data.scenes.new('falling')  # (a scene of its own, so nothing else is worked out again at every tick)
@@ -418,7 +430,7 @@ class Film:
                 V = self._points(o); c = V.mean(0) if moving else np.zeros(3); m = bpy.data.meshes.new('twin')
                 if moving:  # its outermost points only: that is all it can ever rest on, and it falls a hundred times faster
                     k = np.arange(140) + .5; ph, th = np.arccos(1 - 2 * k / 140), np.pi * (1 + 5 ** .5) * k; Q = np.c_[np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)]; _, sv, ax = np.linalg.svd(V[::max(1, len(V) // 3000)] - c, full_matrices=False); W = V[np.unique(((V - c) @ ax.T / np.maximum(sv, 1e-6 * sv[0]) @ Q.T).argmax(0))]; from scipy.spatial import ConvexHull; m.from_pydata(((W - c) * K).tolist(), [], ConvexHull(W, qhull_options='QJ').simplices.tolist())
-                else: o.data.calc_loop_triangles(); m.from_pydata((V * K).tolist(), [], [tuple(t.vertices) for t in o.data.loop_triangles])
+                else: V, F = self._solid(o); m.from_pydata((V * K).tolist(), [], F)
                 t = bpy.data.objects.new('twin', m); t.location = c * K; sc.collection.objects.link(t); w.collection.objects.link(t); r = t.rigid_body; r.type, r.collision_shape = ('ACTIVE', 'CONVEX_HULL') if moving else ('PASSIVE', 'MESH'); r.friction, r.restitution, r.use_margin, r.collision_margin = grip, bounce, True, .0
                 if moving: r.mass, r.linear_damping, r.angular_damping = .05, .12, .35; twins.append((t, c))
             for f in range(1, end + 1): sc.frame_set(f)
@@ -432,8 +444,8 @@ class Film:
     def physical(self, things, onto=(), say=True):
         """What a sharp eye would catch: things passing through each other, floating, or standing where they'd fall. Run it on every scene; an empty list is the pass mark."""
         from mathutils.bvhtree import BVHTree
-        bpy.context.view_layer.update(); T = []; bad = []
-        for o in [*things, *onto]: o.data.calc_loop_triangles(); w = self._points(o); f = [tuple(t.vertices) for t in o.data.loop_triangles]; c = w.mean(0); T.append((o, w, BVHTree.FromPolygons(w.tolist(), f), BVHTree.FromPolygons((c + (w - c) * .97).tolist(), f)))
+        bpy.context.view_layer.update(); T = []; bad = []; self._seen_to |= {o.name for t in things for o in (t, *self._parts(t))}
+        for o in [*things, *onto]: w, f = self._solid(o); c = w.mean(0); T.append((o, w, BVHTree.FromPolygons(w.tolist(), f), BVHTree.FromPolygons((c + (w - c) * .97).tolist(), f)))
         for i, (o, w, b, inner) in enumerate(T[:len(things)]):
             for j, (q, v, c, _) in enumerate(T[i + 1:], i + 1):  # (touching isn't passing through: the thing is drawn in by 3% first)
                 if (v.min(0) > w.max(0)).any() or (v.max(0) < w.min(0)).any(): continue
@@ -446,6 +458,94 @@ class Film:
             if gap > np.pi + .25: bad.append((o.name, 'would tip', '', round(float(np.degrees(gap)))))
         if say: print(f'physics: {len(things)} things, {len(bad)} wrong', *bad[:12], flush=True)
         return bad
+
+    def look_over(self):
+        """What a sharp eye would catch, said at every look without being asked (render.py calls it): lights that tell two stories, placed models that hover, are sunk into something or pass through each other, a download that is
+        several things, and, in a photograph, scanned things as clean as they came. Quiet about whatever the film checked itself. Returns what it said."""
+        bpy.context.view_layer.update(); D = bpy.context.evaluated_depsgraph_get(); say, wrong, n = [], [], 0; eye = np.array(self.scene.camera.matrix_world.translation) if self.scene.camera else np.zeros(3); alive = lambda o: o.name in self.scene.objects and not o.hide_render
+        if self._subject is not None and not self._agreed and any(o.type == 'LIGHT' and not o.name.startswith('flash') for o in self.scene.objects):
+            self.agree(self._subject, say=False); ok, key, fill, lit, dark = self._story
+            if not ok and key > fill: say.append(f'the lights disagree: the main one comes from the {lit}, and the photographed room lights the {dark}. Cap the sky (`cap=4`) or turn it')
+        things = [r for r in self._placed if alive(r) and self._parts(r)]; own = {x.name: r for r in things for x in self._parts(r)}; around = []
+        strings = []  # ropes, wires, necks: tubes hold things too
+        for o in self.scene.objects:
+            if o.type == 'CURVE' and not o.hide_render: e = o.evaluated_get(D); m = e.to_mesh(); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); M = np.array(o.matrix_world); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; e.to_mesh_clear(); len(v) and strings.append((o, v.min(0), v.max(0), v)); continue
+            if o.type != 'MESH' or not o.data.polygons or o.get('skip') or o.hide_render and not o.get('feel') or o.display_type == 'WIRE' or re.match('(?i)rain|splash|spray|mist|fog|smoke|steam|spark|snow', o.name): continue  # (nothing rests on rain)
+            c = np.array([o.matrix_world @ Vector(v) for v in o.bound_box]); around.append((o, c.min(0), c.max(0)))
+        for r in things:
+            P = self._points(r); lo, hi = P.min(0), P.max(0); tall = hi[2] - lo[2]; big = (hi - lo).max(); far = np.linalg.norm(P.mean(0) - eye)
+            if r.name in self._seen_to or any(x.name in self._seen_to for x in self._parts(r)) or not .01 < big < 4 or far > 80 * big: continue
+            n += 1; called = r.name.split('.')[0]; near = [x for x in around if own.get(x[0].name) is not r]; best, sunk, name = self._rests(P, [x for x in around if own.get(x[0].name) is r], near, D)
+            if best is None or best[0] > max(.004, .01 * tall):
+                if not self._held(P, near, strings): wrong.append(f'{called} hovers {100 * best[0]:.1f} cm above {best[1]}' if best else f'{called} hangs in the air, touching nothing')
+            elif sunk and not re.search('(?i)water|sea|pond|river|wave|pool', name): wrong.append(f'{called} is {100 * sunk:.0f} cm deep in {name}')
+            for q in things[things.index(r) + 1:]:
+                Q = self._points(q); a, b = Q.min(0), Q.max(0)
+                if (a > hi).any() or (b < lo).any() or max(len(P), len(Q)) > 150000: continue
+                from mathutils.bvhtree import BVHTree
+                (v, f), (w, g) = self._solid(r), self._solid(q); c, e = v.mean(0), w.mean(0)
+                if len(BVHTree.FromPolygons((c + (v - c) * .96).tolist(), f).overlap(BVHTree.FromPolygons((e + (w - e) * .96).tolist(), g))) > 3: wrong.append(f'{called} passes through {q.name.split(".")[0]}')
+        mine = [x for x in [*around, *[x[:3] for x in strings]] if x[0].name not in own and not x[0].hide_render and x[0].name not in self._seen_to and .01 < (x[2] - x[1]).max() < 1.2]; spun = {o.name: v for o, _, _, v in strings}; heap = list(range(len(mine)))  # shapes made here: whatever touches is one thing
+        if mine:
+            lo, hi = np.array([a for _, a, _ in mine]) - .002, np.array([b for *_, b in mine]) + .002; kin = [x[0].name.split('.')[0] for x in mine]; kin = np.array([k if k not in ('box', 'tube') else i for i, k in enumerate(kin)], object); kin = (kin[:, None] == kin[None])[..., None] * .03  # (stones in a wall have joints: they are one thing)
+            meet = (lo[:, None] < hi[None] + kin).all(2) & (lo[None] < hi[:, None] + kin).all(2)
+            for i in range(len(mine)):
+                for j in np.flatnonzero(meet[i, :i]): a, b = heap[i], heap[j]; heap = [b if h == a else h for h in heap] if a != b else heap
+        for h in set(heap):
+            group = [x for x, k in zip(mine, heap) if k == h]; P = np.vstack([spun[o.name] if o.name in spun else self._points(o) for o, *_ in group]); size = P.max(0) - P.min(0)
+            if np.linalg.norm(P.mean(0) - eye) > 80 * size.max() or size.max() > 3: continue
+            n += 1; names = {o.name for o, *_ in group}; near = [x for x in around if x[0].name not in names]; best, *_ = self._rests(P, [x for x in group if x[0].type == 'MESH'], near, D)
+            if best and max(.004, .01 * size[2]) < best[0] < .1 and not self._held(P, near, [x for x in strings if x[0].name not in names]): wrong.append(f'{max(group, key=lambda x: (x[2] - x[1]).max())[0].name.split(".")[0]} hovers {100 * best[0]:.1f} cm above {best[1]}')
+        wrong = list(dict.fromkeys(wrong))
+        if wrong: say.append('; '.join(wrong[:8]) + ('...' if len(wrong) > 8 else '') + '. Let small things fall (`film.drop([thing], [what is under it])`), set big ones on `film.under(x, y)`')
+        several = [(r.name.split('.')[0], k) for r in things if (k := self._heaps(r)) > 2 and not r.get('some')]
+        if several: say.append(', '.join(f'{a} is {k} separate things side by side' for a, k in dict(several).items()) + ': `only=` keeps some of them')
+        if getattr(self, 'camera_faults', None) is not None:
+            clean = list(dict.fromkeys(r.name.split('.')[0] for r in things if not any(m.material and m.material.get('worn') for x in self._parts(r) for m in x.material_slots)))
+            if clean: say.append('as clean as they were downloaded: ' + ', '.join(clean[:8]) + '. `film.weather([...])`, by how each has lived')
+        print('look over: ' + ('\nlook over: '.join(say) if say else f'nothing wrong ({n} things looked at)'), flush=True); return say
+
+    def _ray(self, those, at, way, D):
+        """The first of `those` straight up (1) or down (-1) from a point: (height, object), or None."""
+        hit = None; x, y, z = map(float, at)
+        for o, a, b in those:
+            if a[0] > x + 1e-6 or a[1] > y + 1e-6 or b[0] < x - 1e-6 or b[1] < y - 1e-6 or (a[2] > z if way < 0 else b[2] < z): continue
+            M = o.matrix_world; I = M.inverted(); f, g = I @ Vector((x, y, z)), I @ Vector((x, y, z + 60 * way)); ok, q, *_ = o.ray_cast(f, (g - f).normalized(), distance=(g - f).length, depsgraph=D)
+            if ok and (hit is None or ((M @ q).z - hit[0]) * way < 0): hit = ((M @ q).z, o)
+        return hit
+
+    def _rests(self, P, mine, near, D):
+        """What is under a thing: ((the smallest gap, above what) or None, how deep most of its underside is sunk into one thing, which thing). Its whole underside is measured, not only its corners."""
+        lo, hi = P.min(0), P.max(0); tall = hi[2] - lo[2]; up = max(.01, .25 * tall); near = [(o, a, b) for o, a, b in near if (a[:2] < hi[:2] + .01).all() and (b[:2] > lo[:2] - .01).all()]; feet = P[P[:, 2] < lo[2] + max(.004, .04 * tall)]
+        X, Y = [np.linspace(lo[k] + .02 * (hi[k] - lo[k]), hi[k] - .02 * (hi[k] - lo[k]), 11) for k in (0, 1)]; under = [(x, y, h[0]) for x in X for y in Y if (h := self._ray(mine, (x, y, lo[2] - .01), 1, D)) and h[0] < lo[2] + up] + [*map(tuple, feet[::max(1, len(feet) // 40)])]
+        wide = [x for x in near if (x[1][:2] < lo[:2] - .02).all() and (x[2][:2] > hi[:2] + .02).all()]; wide_ = {x[0].name for x in wide}; rest = [x for x in near if x[0].name not in wide_]; best = []  # (the ground can be at any height in it; what is smaller may be lying inside: tea in a mug)
+        for x, y, z in under:
+            h = max((h for h in (self._ray(wide, (x, y, hi[2]), -1, D), self._ray(rest, (x, y, z + up), -1, D)) if h), key=lambda h: h[0], default=None)
+            if h: best.append((z - h[0], h[1].name.split('.')[0]))
+        if not best: return None, 0, ''
+        name, sunk = max(((w, sorted(-g for g, v in best if v == w and g < -max(.03, .12 * tall))) for w in {v for _, v in best}), key=lambda x: len(x[1])); return min(best), sunk[len(sunk) // 2] if len(sunk) > .5 * len(under) else 0, name
+
+    def _held(self, P, near, strings=()):
+        """Does anything touch it anywhere: a hook, a rope, a wall?"""
+        for _, a, b, v in strings:
+            if (a < P.max(0) + .01).all() and (b > P.min(0) - .01).all():
+                v = v[(v > P.min(0) - .01).all(1) & (v < P.max(0) + .01).all(1)]; Q = P[::max(1, len(P) // 1500)]
+                if len(v) and min(np.linalg.norm(Q - w, axis=1).min() for w in v[::max(1, len(v) // 300)]) < .02: return True
+        for o, a, b in near:
+            if (a > P.max(0) + .006).any() or (b < P.min(0) - .006).any(): continue
+            I = o.matrix_world.inverted(); k = max(1e-6, o.matrix_world.median_scale)
+            for p in P[::max(1, len(P) // 300)]:
+                ok, at, *_ = o.closest_point_on_mesh(I @ Vector(p), distance=.02 / k)
+                if ok and (o.matrix_world @ at - Vector(p)).length < .006: return True
+        return False
+
+    def _heaps(self, r):
+        """How many things that don't touch each other a model is made of."""
+        B = [(q.min(0) - .004, q.max(0) + .004) for q in (self._points(x) for x in self._parts(r))]; heap = list(range(len(B)))
+        for i in range(len(B)):
+            for j in range(i):
+                if (B[i][0] < B[j][1]).all() and (B[j][0] < B[i][1]).all(): a, b = heap[i], heap[j]; heap = [b if h == a else h for h in heap]
+        return len(set(heap))
 
     def settle(self, o, frames=45, on=(), hold=(), **cloth):
         """Lets a mesh fall as cloth onto the things in `on`, then keeps it as it landed (cached: the fall takes a minute, the second time none). cloth: Blender's cloth settings, to change how it hangs."""
@@ -640,6 +740,7 @@ class Film:
         lens, fstop = lens or (own or (35, 0))[0], fstop or (own or (0, 2.8))[1]; d = bpy.data.cameras.new('camera')
         d.lens, d.sensor_width = lens, 36
         d.clip_end = 20000
+        if self._subject is None: self._subject = Vector(focus if focus is not None else keys[0][2])
         if focus is not None:
             d.dof.use_dof, d.dof.aperture_fstop = True, fstop
             self._focus = Vector(focus)

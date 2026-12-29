@@ -6,7 +6,7 @@
 |---|---|---|---|
 | session_01MdRyXD9qgjCVcd3FRura1g | frank | 2026-12-29 | "as you will remain Frank, it is time you slowly transition into Frank the Keeper" (the user) |
 
-What counts as the library: this folder, the programs that run it (`tools/library.py`, `gate.py`, `learn.py`, `lock.py`, `spark.py`, their tests, `tools/hooks/`), `CLAUDE.md` and `.claude/`.
+What counts as the library: this folder, the programs that run it (`tools/library.py`, `gate.py`, `learn.py`, `lock.py`, `backup.py`, `spark.py`, their tests, `tools/hooks/`), `CLAUDE.md` and `.claude/`.
 
 **You have something for it?** Good, it needs you. `node studio.mjs learn` leaves a proposal, `node studio.mjs gate` says at once whether it passes, and the bookkeeper brings in what does.
 

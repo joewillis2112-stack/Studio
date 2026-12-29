@@ -22,6 +22,7 @@ KEEPER = """The keeper's desk (library/KEEPERS.md says who).
   keeper undo COMMIT | keep COMMIT --because "..."              a change that came in without permission
   keeper lesson|verdict|record|piece ...                        like learn, and through the gate at once
   keeper withdraw NAME --because "..." | confirm NAME           it was wrong; or its tool changed and it still holds
+  keeper backup | backups | restore WHICH library|workflow --because "..."     versions that passed everything (tools/backup.py)
   keeper cue NAME "words people use"                            so that it lights up for them"""
 import datetime, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +50,8 @@ def options(a):
 def who(opt):
     f = private('studio-name'); by = (opt.get('by') or [''])[0] or (open(f).read().strip() if os.path.exists(f) else '')
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,20}', by): sys.exit('Say who you are once: --by NAME, a short one in small letters that nobody else here has, like "camera"')
+    me = next(iter(lock.me()), ''); lock.truth(); row = next((l for l in read(lock.KEEPERS).split('\n') if l.startswith('| session_')), '|||').split('|'); used = {r[5] for r in L.ledger() if len(r) > 5 and r[4] == by and r[5]}
+    if me and me not in lock.KEEP and (row[2].strip() == by or used and me not in used): sys.exit(f'{by} is somebody else here' + (', the bookkeeper' if row[2].strip() == by else '') + '. Pick a name of your own: --by NAME')
     open(f, 'w').write(by); return by
 
 
@@ -180,6 +183,7 @@ def desk():
         if n.many('disputes'): out.append(f'{n.name} disputes {n.get("disputes")}: can anything settle it yet?')
     for who_, C in pushed().items():
         left = sum(len(c[4]) for c in C); out.append(f'Pushed by {who_} since the library last changed: {len(C)} ({", ".join(sorted({f for c in C for f in c[3]}))}), and {f"{left} proposals" if left else "nothing left of what it taught"}'); out += [f'  {h} {when}: {L.clip(what, 100)}' for h, when, what, *_ in C[:6]]
+    import backup; backup.fetch(); d = backup.due(); out.append('NOT BACKED UP, ever: keeper backup' if not d else f'{d[0]} changes since the last backup ({d[1]}): keeper backup' if d[0] else f'Backed up as it is ({d[1]}).')
     dark = spark.dark(); out += [f'{len(dark)} that nothing lights up: ' + ', '.join(dark[:8])] if dark else ['Everything here can light up.']
     faults = L.check(); out.append(f'{len(faults)} faults: know --check' if faults else 'Sound.'); print('\n'.join(out))
 
@@ -191,20 +195,25 @@ def begin(opt):
     if len(words.split()) < 2: sys.exit('What did the user say? --words "their own line, exactly". Without it nobody can take the role, and nobody can say it for them.')
     if L.git('status', '--porcelain', '--', lock.KEEPERS).strip(): sys.exit(f'{lock.KEEPERS} has changes of its own. Take them out first: git checkout -- {lock.KEEPERS}')
     s = read(lock.KEEPERS); rows = [l for l in s.split('\n') if l.startswith(('| session_', '| cse_'))]
-    if any(me in r for r in rows): sys.exit('You have the role already: node studio.mjs keeper')
+    if any(me in r and f'| {by} |' in r for r in rows): sys.exit('You have the role already: node studio.mjs keeper')  # (another name is allowed)
     new = f'| session_{me} | {by} | {day()} | "{words}" (the user) |'; s = s.replace(rows[0], new); s = '\n'.join(l for l in s.split('\n') if l not in rows[1:])
-    old = '\n'.join('- ' + r.strip('| ').split(' | ')[0] + ', ' + r.strip('| ').split(' | ')[1] + f', until {day()}' for r in rows); s = s.replace('\n\n## Two branches', ('\n' if re.search(r'(?m)^- session_.*\n\n## Two branches', s) else '\n\n') + old + '\n\n## Two branches', 1)
+    old = '\n'.join('- ' + r.strip('| ').split(' | ')[0] + ', ' + r.strip('| ').split(' | ')[1] + f', until {day()}' for r in rows); a, z = s.split('\n## Before\n', 1); z, *more = z.split('\n\n## ', 1); s = a + '\n## Before\n' + z.rstrip() + ('\n' if '\n- ' in z else '\n\n') + old + ''.join('\n\n## ' + x for x in more)
     open(at(lock.KEEPERS), 'w', encoding='utf-8').write(s)
     nobody = [] if L.git('config', 'user.email').strip() else ['-c', 'user.name=Claude', '-c', 'user.email=noreply@anthropic.com']  # (a new machine)
     r = subprocess.run(['git', '-C', L.ROOT, *nobody, 'commit', '-q', '--only', '-m', f'{by} keeps the library now', '-m', f'> "{words}" (the user)', '-m', f'Claude-Session: https://claude.ai/code/session_{me}', '--', lock.KEEPERS], capture_output=True, text=True)
     if r.returncode: subprocess.run(['git', '-C', L.ROOT, 'checkout', '-q', '--', lock.KEEPERS]); sys.exit('Nothing has changed hands. Git said: ' + (r.stdout + r.stderr).strip()[-300:])
-    print('You keep the library now, once this is on main: git push origin HEAD:main HEAD:library\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
+    print('You keep the library now, once this is on main: git push origin HEAD:main\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
 
 
 def keeper(a):
     if not a: return desk()
     what, a = a[0], a[1:]; opt, pos = options(a); why = opt.get('because', [''])[0]
     if what == 'begin': return begin(opt)
+    if what in ('backup', 'backups', 'restore'):
+        import backup
+        if what == 'backup': return backup.keep(why)
+        if what == 'backups': backup.fetch(); return print(backup.table(backup.every()) or 'None yet: node studio.mjs keeper backup')
+        return backup.restore(*(pos + ['', ''])[:2], why)
     import gate
     if what in ('lesson', 'verdict', 'record', 'piece'): p = propose(what, a); got, _ = gate.run([p]); sys.exit(0 if got else 1)
     by = who(opt); x = pos[0] if pos else sys.exit(KEEPER)

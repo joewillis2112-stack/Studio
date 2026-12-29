@@ -1,6 +1,6 @@
 """Does the library work? Exams first: questions in people's own words, and 209 by strangers who had never seen it, must bring up what answers them. Then what lights up by itself, and what must stay dark. Then harm, done on purpose to a copy. Then many instances leaving things at once.
 A question it couldn't answer gets a line here the day it's asked, and the missing words go to that lesson: `keeper cue`. Whether anybody can change it without permission: test_lock.py."""
-import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile
+import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
 import library as L, spark as S
@@ -90,6 +90,14 @@ def signals(_=None):
     if 'nothing-small' not in one or two: bad.append('the end of the turn: a standing mistake was not asked about once and only once')
     s = new(); a = S.typed('cd film && cat films/found.py | head -40', '', s); b = S.opened('film/films/found.py', s)
     if 'say-what-each-light-is' not in a or b or S.opened('film/films/four.py', new()) or S.opened('film/render.py', new()): bad.append('an older piece was read, and what not to copy from it was not said once, or a sound one was blamed')
+    S.catches(); root = L.ROOT  # written with a shell command, which no tool reports: in a repo of its own
+    with tempfile.TemporaryDirectory() as t:
+        try:
+            L.ROOT = t; G(t, 'init', '-q'); os.makedirs(os.path.join(t, 'film/films')); q = 'film/films/x.py'; s = new(); s2 = new(); s.d['looked'] = s2.d['looked'] = time.time() - 1
+            open(os.path.join(t, q), 'w').write(wrong); a, b, c = S.typed("cat > film/films/x.py <<'E'", '', s), S.ending(s), S.ending(s2)
+            if 'nothing-small' not in a or 'nothing-small' not in b or 'nothing-small' not in c: bad.append('a file written with a shell command was not seen')
+        finally: L.ROOT = root
+    if 'wooden' in S.request('make a photo of a wooden spoon', new()): bad.append('it says nobody has dealt with wood')
     s = new(); S.written(p, wrong, s); f(right)
     if S.ending(s): bad.append('the end of the turn: asked about a mistake that was mended')
     for junk in ('', 'not json', '{}', '{"hook_event_name": "PostToolUse", "tool_name": "Bash"}', '{"hook_event_name": "UserPromptSubmit", "prompt": null}', '{"hook_event_name": "Stop"}', '{"hook_event_name": "Stop", "stop_hook_active": true}'):  # never in the way of the work

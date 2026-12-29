@@ -152,7 +152,7 @@ def unknown(text):
     out = []; text = ' . '.join(x for x in sentences(text) or [text] if ASKING.search(x) or re.match(r'(?i)\W*(?:an? |some |one |\d+ )', x))
     for m in re.finditer(r"(?i)\b(?:an?|the|of|in|on|with|about|near|under|inside|through|and)\s+((?:[a-z'-]+\s*){1,3})", text):
         for w in re.findall(r"[a-z][a-z'-]{3,}", m[1].lower()):
-            if w not in PLAIN and w not in L.STOP and L.words(w) and not set(L.words(w)) & heard() and thing(w): out.append(w)
+            if w not in PLAIN and w not in L.STOP and L.words(w) and not {*L.words(w), re.sub(r'(?:en|y)$', '', w)} & heard() and thing(w): out.append(w)
     return list(dict.fromkeys(out))[:5]
 
 
@@ -225,16 +225,28 @@ def mistake(n, shape, path, seen):
     seen.d['caught'].append(key); seen.add([n.id]); return [(f'{os.path.basename(path)} does what went wrong here before' if path else 'That went wrong here before') + f' (`{L.clip(shape, 60)}`). {n.claim}: {L.clip(n.body, 260)} ({n.id})' + (' Change it now, or say why it is right this time.' if path else '')]
 
 
+def changed(seen):
+    """Files that changed since the last look, whatever changed them: many are written with a shell command, not with the tool for it."""
+    last = seen.d.get('looked') or 0; seen.d['looked'] = time.time(); out = []
+    if not last: return out
+    for l in L.git('status', '--porcelain', '-uall', '--no-renames').split('\n'):
+        p = l[3:].strip('"')
+        try:
+            if l and l[:2] != ' D' and kind(p) and os.path.getmtime(L.at(p)) > last - 1: out.append(p)
+        except OSError: pass
+    return out[:12]
+
+
 def ending(seen):
     """The turn is about to end: what still stands of the mistakes named in the files written since the last time, once."""
-    out = []; asked = seen.d.setdefault('asked', [])
-    for path in seen.d.pop('files', []):
+    out = []; asked = seen.d.setdefault('asked', []); told = seen.d.setdefault('caught', [])
+    for path in dict.fromkeys([*seen.d.pop('files', []), *changed(seen)]):
         try: text = open(os.path.join(L.ROOT, path), errors='replace').read()
         except OSError: continue
         for w in ({'js', 'css'} if path.endswith('.html') else {kind(path)}):
             for n, shape in caught(w, text):
                 key = f'{n.id}@{path}'
-                if key in seen.d.get('caught', []) and key not in asked: asked.append(key); out.append(f'{os.path.basename(path)}: `{L.clip(shape, 60)}`. {n.claim}: {L.clip(n.body, 200)} ({n.id})')
+                if key not in asked: asked.append(key); told.append(key); out.append(f'{os.path.basename(path)}: `{L.clip(shape, 60)}`. {n.claim}: {L.clip(n.body, 200)} ({n.id})')
     return 'Before you finish. This still stands, and it went wrong here before. Change it, or say in your answer why it is right this time.\n' + '\n'.join(out) if out else ''
 
 
@@ -272,6 +284,8 @@ def typed(command, output, seen):
     if m and 'know' in command: seen.d['way'] = m[1]
     for w, text in (('command', command), ('output', output[-6000:])):
         for n, shape in caught(w, text): out += mistake(n, shape, '', seen)
+    if re.search(r'>|\btee\b|\bsed -i|\bcp\b|\bmv\b|\bpython3? ', command):
+        for p in changed(seen): text = L.read(p); out += [x for x in [written(p, text, seen, text)] if x]
     if re.search(r'\b(?:cat|sed|head|tail|less|bat)\b', command): out += [x for f in dict.fromkeys(re.findall(r'[\w./-]+\.(?:py|js|mjs|css)\b', command)) if (x := opened(near(f), seen))]
     if re.search(r'studio\.mjs|/(?:film|real|world|pixel|voice|ui)/', command):
         for name, on in reached(command, seen): names = on[:4]; seen.add(names); names and out.append(f'{name}: ' + ', '.join(names))
@@ -311,6 +325,7 @@ def dark():
 def hook(d):
     """One event from Claude Code: what to say about it, or nothing."""
     seen = Seen(d.get('session_id')); e = d.get('hook_event_name'); i = d.get('tool_input') or {}; r = d.get('tool_response'); r = r if isinstance(r, str) else ' '.join(str(r.get(k) or '') for k in ('stdout', 'stderr')) if isinstance(r, dict) else ''; tool = d.get('tool_name'); path = os.path.relpath(i.get('file_path') or '.', L.ROOT)
+    if not seen.d.get('looked'): seen.d['looked'] = time.time()
     say = first(seen, d.get('source')) if e == 'SessionStart' else request(d.get('prompt') or '', seen) if e == 'UserPromptSubmit' else written(path, i.get('content') or i.get('new_string') or '', seen) if tool in ('Write', 'Edit') else opened(path, seen) if tool == 'Read' else typed(i.get('command') or '', r + ' ' + str(d.get('error') or ''), seen) if tool == 'Bash' else ending(seen) if e == 'Stop' and not d.get('stop_hook_active') else ''
     if say and e not in ('SessionStart', 'Stop'): say = ('From the studio\'s library. ' + RULE + ' `node studio.mjs know NAME NAME` opens them.\n' if not seen.d.get('told') else 'From the library:\n') + say; seen.d['told'] = True
     seen.save(); return say

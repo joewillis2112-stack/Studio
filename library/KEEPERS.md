@@ -4,7 +4,7 @@
 
 | Bookkeeper | Name | Since | In whose words |
 |---|---|---|---|
-| session_01MdRyXD9qgjCVcd3FRura1g | studio | 2026-12-29 | "no new instance should ever touch any part of this in the repo without explicit permission from me or you" (the user) |
+| session_01MdRyXD9qgjCVcd3FRura1g | frank | 2026-12-29 | "as you will remain Frank, it is time you slowly transition into Frank the Keeper" (the user) |
 
 What counts as the library: this folder, the programs that run it (`tools/library.py`, `gate.py`, `learn.py`, `lock.py`, `spark.py`, their tests, `tools/hooks/`), `CLAUDE.md` and `.claude/`.
 
@@ -21,6 +21,8 @@ The role goes to another session on one line from the user: [HANDOFF.md](HANDOFF
 ## Before
 
 Who had the role, and until when.
+
+- session_01MdRyXD9qgjCVcd3FRura1g, studio, until 2026-12-29
 
 ## Backups
 

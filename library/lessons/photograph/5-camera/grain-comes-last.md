@@ -7,6 +7,6 @@ asks: noise, iso, film grain, too smooth, glassy
 cue: Grain I added disappears when the picture is shrunk down
 cue: where to add film grain
 since: 2026-12-24 studio
-confirmed: 2026-12-29 frank
+confirmed: 2026-12-29 claude
 ---
 Give `film.photo()` a `width=` and grain is added after shrinking. Added at full size it's averaged away.

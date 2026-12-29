@@ -32,4 +32,4 @@ node studio.mjs keeper backup         keeps this version, once everything passes
 ## How it stands
 
 - What was here before 2026-12-29 (223 lessons) came in before there was a gate and was left as it is. A lesson that changes from now on needs a proof like a new one.
-- Names: the bookkeeper's is nobody else's, and `learn` refuses a name another session has signed with. Lines signed "frank" by session 01LdP5x7NHdwaHg95R5xN2md are the camera session's, from before that rule; "studio" is what frank, the bookkeeper since 2026-12-29, was called until then.
+- Names: the bookkeeper's is nobody else's, and `learn` refuses a name another session has signed with. One session, several names: 01LdP5x7NHdwaHg95R5xN2md is claude ("camera" before, and "frank" in the ledger and in range-2 on 2026-12-29); 01MdRyXD9qgjCVcd3FRura1g is frank ("studio" before). `ONE` in tools/library.py keeps them from counting as two witnesses.

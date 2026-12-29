@@ -238,8 +238,8 @@ def run(paths=None, say=print):
     book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(r[2], r[7]): r[1] for r in L.ledger()}; because = {(r[2], r[7]): r[3] for r in L.ledger()}; got = lost = 0
     order = lambda n: (0 if n.get('for').startswith(L.PIECES) else 1 if n.get('for').startswith(L.RECORDS) else 2, n.path)
     for n in sorted(N, key=order):
-        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', proof)]  # (a mended proof is asked again)
-        mark = hashlib.sha1('|'.join([digest(n), proof, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
+        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(n.meta.get('weak', []))  # (a mended proof, scene or `weak` line is asked again)
+        mark = hashlib.sha1('|'.join([digest(n), proof, says, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
         if not paths and done.get((to, mark)) in ('out', 'passes') and not (book and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (nothing in it has changed since)\n       {because[to, mark]}'); continue
         try: ok, why = decide(n, book)
         except Later as x: say(f'LATER  {to}\n       {x}'); continue

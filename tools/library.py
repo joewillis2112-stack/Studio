@@ -106,6 +106,9 @@ def known(n):
     return [(v.split(' ', 1) + [''])[:2] for v in n.meta.get('known', [])]
 
 
+ONE = dict(studio='frank', camera='claude')  # one session, two names: what it saw twice, one instance saw
+
+
 def standing(n):
     K = known(n); kinds = {k for k, _ in K}
     if 'eye' in kinds: return 'the user saw the fault, ' + ('the cure held' if kinds & {'held', 'test', 'measured'} else 'the cure is not proven yet')  # the fault is theirs; what to do about it was some instance's idea
@@ -113,7 +116,7 @@ def standing(n):
         if k in kinds: return say
     where, who = set(), set()
     for k, d in K:
-        if k == 'noticed': a, _, b = d.partition(' by '); where |= {x.strip() for x in a.split(',') if x.strip()}; who |= {x.strip() for x in b.split(',') if x.strip()}
+        if k == 'noticed': a, _, b = d.partition(' by '); where |= {x.strip() for x in a.split(',') if x.strip()}; who |= {ONE.get(x.strip(), x.strip()) for x in b.split(',') if x.strip()}
     return 'a check shows it' if n.meta.get('proof') and len(where) < 2 else 'a hunch' if len(where) < 2 else 'held for two instances' if len(who) > 1 else 'held twice, for one instance'
 
 

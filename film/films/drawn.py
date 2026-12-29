@@ -6,7 +6,7 @@
 import math
 import bpy, bmesh
 import numpy as np
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 import breakfast as B
 
 FILM = dict(size=(2400, 1600), fps=24, seconds=1 / 24)
@@ -54,6 +54,32 @@ def ruler(film, at, turn, length=.10, step=.01, wide=.012, lean=0):
     return g
 
 
+def one(film, g):
+    """A group made of pieces, as a single thing: so it can fall, and be checked."""
+    bpy.context.view_layer.update(); K = [o for o in g.children_recursive if o.type == 'MESH']; dg = bpy.context.evaluated_depsgraph_get(); V, F, I, M, at = [], [], [], [], 0
+    for o in K:
+        me = o.evaluated_get(dg).to_mesh(); V += [tuple(o.matrix_world @ v.co) for v in me.vertices]
+        if o.data.materials[0] not in M: M.append(o.data.materials[0])
+        F += [tuple(i + at for i in p.vertices) for p in me.polygons]; I += [M.index(o.data.materials[0])] * len(me.polygons); at = len(V)
+    q = film.mesh(g.name, V, F, None); [q.data.materials.append(m) for m in M]; q.data.polygons.foreach_set('material_index', I); [bpy.data.objects.remove(o) for o in K]; bpy.context.view_layer.update(); return q
+
+
+def lower(film, o, onto, press=.0001):
+    """Lets a flat thing down until it touches: leaning as what's under it leans: for a ruler or a card, too thin for film.drop (they slip through what they land on)."""
+    from mathutils.bvhtree import BVHTree; T = []
+    for q in onto: q.data.calc_loop_triangles(); T.append(BVHTree.FromPolygons(film._points(q).tolist(), [tuple(t.vertices) for t in q.data.loop_triangles]))
+    P = film._points(o); top = float(P[:, 2].max()) + .001; Z = np.array([max((h.z for t in T if (h := t.ray_cast(Vector((p[0], p[1], top)), Vector((0, 0, -1)))[0])), default=np.nan) for p in P]); ok = ~np.isnan(Z)
+    if ok.sum() < 8: return None
+    A = np.c_[P[ok, :2], np.ones(ok.sum())]; a, b, _ = np.linalg.lstsq(A, Z[ok], rcond=None)[0]; lie = P[:, 2] + a * (P[:, 0] - P[:, 0].mean()) + b * (P[:, 1] - P[:, 1].mean()); gap = float((lie - Z)[ok].min()); o.data.vertices.foreach_set('co', np.c_[P[:, :2], lie - gap - press].ravel()); o.data.update(); return gap
+
+
+def tent(film, text, size, wide, high, at, turn, paper, ink):
+    """A number card, folded so that it stands by itself. at: where it stands."""
+    g = film.group('card', at, turn); a = 14; r = math.radians(a); half = high * math.sin(r) / 2
+    for s in (-1, 1): film.box((wide, .0007, high), (0, s * half, high * math.cos(r) / 2 + .0002), (s * a, 0, 0), paper, bevel=.0001, parent=g)
+    w = words(film, text, size, (0, -half - .00055, high * math.cos(r) / 2), (90 - a, 0, 0), ink, 'CENTER'); w.parent = g; return g
+
+
 def noisy(m, bump=.001, scale=800, detail=2, strength=1.0):
     t, b, n, l = B.nodes(m); c = n('ShaderNodeTexCoord'); x = n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value, x.inputs['Detail'].default_value = scale, detail; l(c.outputs['Object'], x.inputs[0]); p = n('ShaderNodeBump'); p.inputs['Strength'].default_value, p.inputs['Distance'].default_value = strength, bump; l(x.outputs[0], p.inputs['Height']); l(p.outputs[0], b.inputs['Normal']); return m
 
@@ -97,10 +123,10 @@ def choker(film):
     ring = [(q[0] + .0052 * math.cos(a), q[1] - .0016, neck - .0098 + .0052 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)]; film.tube(ring, .0006, gold, sides=12, name='ring'); a = np.linspace(0, 2 * math.pi, 90); hx, hz = 16 * np.sin(a) ** 3, 13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a); c = [(q[0] + x * .00095, q[1] - .0036, neck - .0190 + y * .00095) for x, y in zip(hx, hz)]; film.tube(c, .0015, gold, sides=12, name='heart')
     lint(film, [*bust, rib], 26000, longest=.007); lint(film, [rib], 5000, seed=8, longest=.005, cling=.5)
     film.lamp((-1.15, -.75, z + .75), power=9, color=(1, .05, .42), radius=.07); film.lamp((1.2, -.55, z + .60), power=7, color=(.03, .55, 1), radius=.07); film.lamp((.55, .85, z + .95), power=9, color=(1, .50, .03), radius=.07); film.lamp((-.7, .9, z + .9), power=4, color=(.10, 1, .25), radius=.07)
-    paper = film.paint((.75, .75, .73), .6, name='card'); ink = film.paint((.012, .012, .012), .6, name='ink'); y = -.262; ruler(film, (.105, y, z + .002), 4)
+    paper = film.paint((.75, .75, .73), .6, name='card'); ink = film.paint((.012, .012, .012), .6, name='ink'); y = -.262; film.set_down(); desk = [film.box((.6, .6, .02), (0, -.1, z - .01), (0, 0, 0), None, bevel=0, name='under')]; desk[0].hide_render = True; rule = one(film, ruler(film, (.105, y, z + .02), 4)); lower(film, rule, desk); film.physical([rule], desk); bpy.data.objects.remove(desk[0])
     k = film.group('colours', (-.115, y + .012, z + .001), -8); film.box((.108, .076, .0016), (0, 0, .0008), (0, 0, 0), ink, bevel=.0004, parent=k); C = ((.17, .08, .05), (.55, .30, .22), (.12, .19, .33), (.10, .15, .05), (.23, .21, .42), (.13, .51, .41), (.70, .20, .03), (.07, .10, .38), (.54, .08, .12), (.11, .04, .14), (.34, .50, .05), (.76, .37, .02), (.03, .05, .28), (.06, .30, .06), (.44, .03, .04), (.84, .57, .01), (.51, .09, .30), (.0, .24, .38), (.88, .88, .87), (.58, .58, .58), (.36, .36, .36), (.19, .19, .19), (.09, .09, .09), (.03, .03, .03))
     for i, c_ in enumerate(C): film.box((.0145, .0145, .0004), (-.0425 + .017 * (i % 6), .0265 - .0177 * (i // 6), .0018), (0, 0, 0), film.paint(c_, .6), bevel=0, parent=k)
-    film.box((.062, .0012, .030), (.012, y + .004, z + .0155), (-14, 0, 3), paper, bevel=.0002); words(film, '2026.12.4', .0125, (.0135, y - .0005, z + .0157), (76, 0, 3), ink, 'CENTER')
+    tent(film, '2026.12.4', .0125, .062, .030, (.012, y + .004, z), 3, paper, ink)
     film.camera([(0, (.03, -1.50, z + .36), (.0, -.05, z + .245))], lens=80, focus=(0, -.13, neck), roll=0)
 
 
@@ -145,7 +171,7 @@ def bag(film):
             for z0, amp in ((.108, .0050), (.262, .0036)): e = z - z0 - .004 * math.sin(i * .05); q[:2] *= 1 + amp / .1 * .5 * math.exp(-abs(e) / .010)
             if k == nz - 1: q[2] -= .0032 * (i % 2)
             V.append(tuple(q))
-    F = [(k * N + i, k * N + (i + 1) % N, (k + 1) * N + (i + 1) % N, (k + 1) * N + i) for k in range(nz - 1) for i in range(N)] + [tuple(range(N))[::-1]]; kraft = noisy(film.paint((.40, .265, .15), .72, name='kraft'), .0004, 240, 6, .8); t, b, n, l = B.nodes(kraft); out = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); tr = n('ShaderNodeBsdfTranslucent'); tr.inputs[0].default_value = (.46, .25, .10, 1); mx = n('ShaderNodeMixShader'); mx.inputs[0].default_value = .30; l(b.outputs[0], mx.inputs[1]); l(tr.outputs[0], mx.inputs[2]); l(mx.outputs[0], out.inputs[0])
+    F = [(k * N + i, k * N + (i + 1) % N, (k + 1) * N + (i + 1) % N, (k + 1) * N + i) for k in range(nz - 1) for i in range(N)] + [tuple(range(N))[::-1]]; kraft = noisy(film.paint((.40, .265, .15), .72, name='kraft'), .0004, 240, 6, .8); t, b, n, l = B.nodes(kraft); out = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); tr = n('ShaderNodeBsdfTranslucent'); tr.inputs[0].default_value = (.46, .25, .10, 1); mx = n('ShaderNodeMixShader'); mx.inputs[0].default_value = .13; l(b.outputs[0], mx.inputs[1]); l(tr.outputs[0], mx.inputs[2]); l(mx.outputs[0], out.inputs[0])
     c = n('ShaderNodeTexCoord'); mpp = n('ShaderNodeMapping'); mpp.inputs['Scale'].default_value = (60, 60, 900); l(c.outputs['Object'], mpp.inputs[0]); x = n('ShaderNodeTexNoise'); x.inputs['Detail'].default_value = 5; l(mpp.outputs[0], x.inputs[0]); r = n('ShaderNodeMapRange'); l(x.outputs[0], r.inputs[0]); r.inputs[3].default_value, r.inputs[4].default_value = .86, 1.1; h = n('ShaderNodeHueSaturation'); h.inputs['Color'].default_value = (.40, .265, .15, 1); l(r.outputs[0], h.inputs['Value']); l(h.outputs[0], b.inputs['Base Color'])
     o = film.mesh('bag', V, F, kraft, smooth=False); o.location, o.rotation_euler = (.10, .02, TOP + .0006), (0, 0, math.radians(11)); bpy.context.view_layer.update(); P = film._points(o)
     lip = P[-N:]; hang = lip[np.argmin(np.abs(lip[:, 0] - (lip[:, 0].min() + .36 * np.ptp(lip[:, 0]))) + 10 * (lip[:, 1] > lip[:, 1].mean()))]; card = film.paint((.74, .73, .69), .55, name='tag'); ink = film.paint((.012, .012, .012), .6); x0, y0, z0 = hang[0], hang[1] - .006, hang[2]
@@ -161,7 +187,7 @@ def bag(film):
             for i in range(m): u = i / (m - 1); f = u * 26 + 1.3 * noise.noise(Vector((u * 5, s * 3, 0))) ; w = .024 + .018 * v; V.append((gap + s * (.036 + .013 * math.sin(v * 5 + s) + u * .95 + .008 * math.sin(f * 2)), Yw + w * math.sin(f) + .010 * noise.noise(Vector((u * 9, v * 4, s))), 2.42 - v * 1.98))
         film.mesh('curtain', V, [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(q - 1) for i in range(m - 1)], cloth, smooth=True)
     day = film.box((1.9, .004, 1.8), (-.1, Yw + .40, 1.5), (0, 0, 0), film.paint((.8, .8, .8), .5, glow=((1, 1, 1), 22), name='day'), bevel=0); day.visible_shadow = False; film.sun(29, 191, strength=520, color='sun', size=.55)
-    book = put(film, 'binder_notebook', (.56, .16, film.under(.56, .16)), turn=-24, res='2k', wear=dict(dust=.3, specks=.3, scuffs=.5, chips=.2))
+    book = put(film, 'binder_notebook', (.56, .16, film.under(.56, .16) + .01), turn=-24, res='2k', only='binder_notebook_closed', wear=dict(dust=.3, specks=.3, scuffs=.5, chips=.2)); film.drop(book, [top], seconds=1.5); film.physical(book, [top])
     film.camera([(0, (-.32, -1.14, TOP + .34), (.0, .06, TOP + .215))], lens=42, focus=(.05, -.08, TOP + .25), roll=-.7)
 
 

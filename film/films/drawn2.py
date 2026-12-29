@@ -8,7 +8,7 @@ import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix, noise
 import breakfast as B
-from drawn import put, meshes, words, ruler, noisy
+from drawn import put, meshes, words, ruler, noisy, one, tent, lower
 
 FILM = dict(size=(2400, 1600), fps=24, seconds=1 / 24)
 TAKES = dict(bear=dict(size=(2048, 1536)), aircon=dict(size=(3000, 2250)), ladybug=dict(size=(2000, 2000)), flamingo=dict(size=(3024, 2268)))
@@ -110,7 +110,7 @@ def aircon(film):
     t, b, n_, l = B.nodes(cloth); wet = n_('ShaderNodeNewGeometry'); v_ = n_('ShaderNodeVectorMath'); v_.operation = 'MULTIPLY'; v_.inputs[1].default_value = (1, 1.5, 1.2); l(wet.outputs['Position'], v_.inputs[0]); d_ = n_('ShaderNodeVectorMath'); d_.operation = 'DISTANCE'; l(v_.outputs[0], d_.inputs[0]); d_.inputs[1].default_value = (.02, -.09, .56); ns = n_('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value, ns.inputs['Detail'].default_value = 9, 5; l(wet.outputs['Position'], ns.inputs[0]); ad = n_('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; l(ns.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = .34; l(d_.outputs['Value'], ad.inputs[2]); mr = n_('ShaderNodeMapRange'); l(ad.outputs[0], mr.inputs[0]); mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = .555, .60, 1, 0
     old = b.inputs['Base Color'].links[0].from_socket; mx = n_('ShaderNodeMix'); mx.data_type, mx.blend_type = 'RGBA', 'MULTIPLY'; l(mr.outputs[0], mx.inputs[0]); l(old, mx.inputs[6]); mx.inputs[7].default_value = (.30, .30, .34, 1); l(mx.outputs[2], b.inputs['Base Color']); rr = n_('ShaderNodeMapRange'); l(mr.outputs[0], rr.inputs[0]); rr.inputs[3].default_value, rr.inputs[4].default_value = .92, .42; l(rr.outputs[0], b.inputs['Roughness']); drops(film, [S[0]], 700, (.0010, .0040), 7, .1)
     pool = film.paint((.8, .85, .9), .02, name='pool'); b = B.nodes(pool)[1]; b.inputs['Transmission Weight'].default_value, b.inputs['IOR'].default_value = 1, 1.333; import four as F; film.set_down(); F.smear(film, .10, -.35, .28, .10, 4, .0022, pool, -1, .02); F.smear(film, -.30, -.52, .12, .06, 40, .0020, pool, -1, .02)
-    ruler(film, (.27, -.205, film.under(.27, -.205) + .003), 4, .20, .02, .016); ink, paper = film.paint((.012, .012, .012), .6), film.paint((.76, .76, .74), .6); film.box((.095, .0016, .046), (-.31, -.20, film.under(-.31, -.20) + .024), (-16, 0, -4), paper, bevel=.0002); words(film, '2026.12.5', .0195, (-.31, -.2022, film.under(-.31, -.20) + .0245), (74, 0, -4), ink, 'CENTER')
+    rule = one(film, ruler(film, (.27, -.182, .535), 4, .20, .02, .016)); lower(film, rule, [S[0]]); film.physical([rule], [S[0]]); ink, paper = film.paint((.012, .012, .012), .6), film.paint((.76, .76, .74), .6); tent(film, '2026.12.5', .0195, .095, .046, (-.31, -.198, film.under(-.31, -.198) - .0006), -4, paper, ink)
     film.lamp((-.6, -1.0, 2.2), power=9, color='tube', radius=.45); film.lamp((.9, -1.0, 2.2), power=9, color='tube', radius=.45); film.agree((0, 0, .6)); film.camera([(0, (.10, -2.75, 1.22), (.0, .10, .76))], lens=58, focus=(0, -.12, .62), roll=0)
 
 

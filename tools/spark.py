@@ -247,7 +247,7 @@ def ending(seen):
             for n, shape in caught(w, text):
                 key = f'{n.id}@{path}'
                 if key not in asked: asked.append(key); told.append(key); out.append(f'{os.path.basename(path)}: `{L.clip(shape, 60)}`. {n.claim}: {L.clip(n.body, 200)} ({n.id})')
-    return 'Before you finish. This still stands, and it went wrong here before. Change it, or say in your answer why it is right this time.\n' + '\n'.join(out) if out else ''
+    return 'Before you finish. This still stands, and it went wrong here before. Change it, or keep it and say why it is right this time. Then give your whole answer again: the user may read only your last message.\n' + '\n'.join(out) if out else ''
 
 
 def written(path, text, seen, whole=None):

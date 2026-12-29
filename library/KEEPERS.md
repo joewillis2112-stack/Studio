@@ -22,15 +22,11 @@ The role goes to another session on one line from the user: [HANDOFF.md](HANDOFF
 
 Who had the role, and until when.
 
-## Two branches, one library
+## Backups
 
-The branch `library` is where keepers work; `main` is what every new session opens, so nothing counts for anybody until it is on `main`. After each round both point at the same commit. **Never delete `library`:** it is the original, and every reader falls back on it if `main` loses its copy or gets an older one.
+Everybody works on `main`. The branch `backup` is the bookkeeper's alone: versions that passed every test, one commit each, with how well the library did that day (`node studio.mjs keeper backups`). Whatever does worse than the last one isn't kept without a reason. Nothing is ever taken off it, and if `main` loses the library or gets an older one, every reader falls back on the newest backup. **Never delete it.**
 
-To bring them together: `git fetch`, then on `library` `git merge --no-commit origin/main`. Sort out what collided, run `node studio.mjs test library`, and commit it yourself, with your `Claude-Session:` line: git's own merge message has none, and is refused. Then push the same commit to both (`git push origin library library:main`). Best when nobody is in the middle of something. What collides:
-
-- **In `library/`, `CLAUDE.md`, `.claude/` and the library's programs,** the branch's version stands. Something new from the user in main's `CLAUDE.md` gets a place in it.
-- **`docs/VERDICTS`, `KNOWLEDGE`, `WORKFLOW`, `LOG` and `BENCH` stay gone.** What main added to them since comes in first (`keeper verdict`, `lesson`, `record`, `piece`, all through the gate), the user's words exactly, and only then are they deleted.
-- **In a kit or its page,** both sides count: take main's work, and keep what the checks need.
+Bringing in others' work: `git fetch`, `git merge --no-commit origin/main`, run the tests, and commit it yourself with your `Claude-Session:` line: git's own merge message has none, and is refused. In `library/`, `CLAUDE.md`, `.claude/` and the library's programs the bookkeeper's version stands; in a kit both sides count.
 
 ## Dealt with
 

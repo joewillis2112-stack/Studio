@@ -30,7 +30,9 @@ def shapes(at):
     if 'OUT ' not in o or os.path.exists(at + '/library/lessons/film/no-neon.md'): bad.append('a before and after the wrong way round got in: ' + o[-200:])
     shutil.rmtree(at + '/proposals/tester'); studio(at, *SHAPE); o = studio(at, 'gate')
     if 'nothing a machine can check' not in o: bad.append('a lesson with no proof was not turned away: ' + o[-200:])
-    shutil.rmtree(at + '/proposals/tester'); studio(at, *SHAPE, '--proof', 'shape film/films/a.py -> film/films/b.py', who=GUEST); o = studio(at, 'gate', who=GUEST)
+    shutil.rmtree(at + '/proposals/tester'); o = studio(at, *SHAPE, who=GUEST); studio(at, *[x if x != 'tester' else 'visitor' for x in SHAPE], '--proof', 'shape film/films/a.py -> film/films/b.py', who=GUEST)
+    if 'somebody else here' not in o: bad.append('two sessions sign with one name: ' + o[-200:])
+    o = studio(at, 'gate', who=GUEST)
     if 'PASSES' not in o or os.path.exists(at + '/library/lessons/film/no-neon.md'): bad.append('a guest brought something in, or was not told that it passes: ' + o[-200:])
     commit(at, 'a proposal', GUEST); o = studio(at, 'gate')
     if 'IN ' not in o or not os.path.exists(at + '/library/lessons/film/no-neon.md'): bad.append('a good proof did not get in: ' + o[-300:])
@@ -98,17 +100,24 @@ def role(at):
     return bad
 
 
-if __name__ == '__main__':
-    ME = 'session_' + sorted(lock.ids('\n'.join(l for l in open(os.path.join(SRC, lock.KEEPERS)).read().split('\n') if l.startswith('| session_'))))[0]; base = tempfile.mkdtemp(); seed = base + '/seed'
+def stand(base):
+    """The studio as it is on disk, and something to push to in place of GitHub."""
+    global ME
+    ME = 'session_' + sorted(lock.ids('\n'.join(l for l in open(os.path.join(SRC, lock.KEEPERS)).read().split('\n') if l.startswith('| session_'))))[0]; seed = base + '/seed'
     for d, dirs, files in os.walk(SRC):
         dirs[:] = [x for x in dirs if x not in ('.git', '.cache', 'build', 'node_modules', '__pycache__', 'assets', 'proposals')]
         for f in files: p = os.path.join(seed, os.path.relpath(d, SRC)); os.makedirs(p, exist_ok=True); (shutil.copy(os.path.join(d, f), p) if f.endswith(('.md', '.py', '.mjs', '.js', '.sh', '.json', '.bin', '.tsv')) or f in ('pre-push', '.gitignore', '.gitattributes') else open(os.path.join(p, f), 'w').close())
     put(seed, 'proposals/LEDGER.tsv', 'when\tdecision\tentry\twhy\tfrom\tits session\tdecided in session\tmark\n'); sh(seed, 'git', 'init', '-q', '-b', 'main')
-    for n in ('mark', 'tidy'): sh(seed, 'bash', '-c', 'true')
     sh(seed, 'python3', '-B', '-c', "import sys; sys.path.insert(0, 'tools'); import library as L, re\nfor n in L.lessons():\n    s = L.read(n.path); C = L.code(); u = [x.split('@')[0] for x in n.many('uses')]\n    if u: open(L.at(n.path), 'w').write(re.sub(r'(?m)^uses: .*$', 'uses: ' + ', '.join(x + ('@' + C[x]['print'] if C.get(x, {}).get('print') else '') for x in u), s))")
     commit(seed, 'the studio'); subprocess.run(['git', 'clone', '-q', '--bare', seed, base + '/hub'], check=True); sh(seed, 'git', 'remote', 'add', 'origin', base + '/hub'); sh(seed, 'git', 'fetch', '-q', 'origin'); sh(seed, 'git', 'config', 'core.hooksPath', 'tools/hooks')
-    def one(f):
-        at = world(base, f.__name__); hub = f'{at}-hub'; subprocess.run(['cp', '-r', base + '/hub', hub], check=True); sh(at, 'git', 'remote', 'set-url', 'origin', hub); return f(at)
-    T = [t for t in (shapes, scripts, renders, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
-    with ThreadPoolExecutor(4) as ex: bad = [b for x in ex.map(one, T) for b in x]
+
+
+def own(base, name):
+    """A copy with a GitHub of its own."""
+    at = world(base, name); hub = f'{at}-hub'; subprocess.run(['cp', '-r', base + '/hub', hub], check=True); sh(at, 'git', 'remote', 'set-url', 'origin', hub); return at
+
+
+if __name__ == '__main__':
+    base = tempfile.mkdtemp(); stand(base); T = [t for t in (shapes, scripts, renders, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
+    with ThreadPoolExecutor(4) as ex: bad = [b for x in ex.map(lambda f: f(own(base, f.__name__)), T) for b in x]
     shutil.rmtree(base, ignore_errors=True); print('the gate holds, and the role changes hands only on the user\'s word' if not bad else 'WRONG:\n  ' + '\n  '.join(bad)); sys.exit(bool(bad))

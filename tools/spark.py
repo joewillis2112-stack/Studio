@@ -308,7 +308,7 @@ def typed(command, output, seen):
 
 def first(seen, source='startup'):
     """What an instance is told when it opens its eyes here."""
-    L.git('config', 'core.hooksPath', 'tools/hooks'); L.git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); L.git('fetch', '-q', 'origin', '+library:refs/remotes/origin/library');  # (one at a time: a missing one must not cost the other)
+    L.git('config', 'core.hooksPath', 'tools/hooks'); L.git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); L.git('fetch', '-q', 'origin', '+backup:refs/remotes/origin/backup');  # (one at a time: a missing one must not cost the other)
     away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:4]; out = []
     out.append('This is Claude\'s studio, and you are one of several instances who work in it.' + (f' {away} changes on main are not in this copy yet (git merge origin/main).' if away not in ('', '0') else ''))
     if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 90) for l in new))
@@ -317,10 +317,10 @@ def first(seen, source='startup'):
     out.append(f'The library speaks up when something in it matters for what you are doing. {RULE} `node studio.mjs know NAME NAME` opens what it names, `know WORDS` asks it anything.')
     if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
-        wait, (_, bad) = L.notes('proposals'), L.lock.truth(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')
+        import backup; wait, (_, bad), d = L.notes('proposals'), L.lock.truth(), backup.due(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (', never backed up (`keeper backup`)' if not d else f', {d[0]} changes since the last backup (`keeper backup`)' if d[0] else '') + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')
     else:
         row = next((l.strip('| ').split(' | ') for l in L.read(L.lock.KEEPERS).split('\n') if l.startswith(('| session_', '| cse_'))), None)
-        out.append('Only the user and its bookkeeper change the library, CLAUDE.md and the programs behind them; a change by anybody else is refused, and ignored by everyone.' + (f' It is kept by {row[1]} since {row[2]}, on the user\'s word: {L.clip(row[3], 110)}.' if row and len(row) > 3 else '') + ' What you find out goes in as a proposal (`node studio.mjs learn`), and `node studio.mjs gate` says whether it passes.')
+        out.append('Only the user and its bookkeeper change the library, CLAUDE.md and the programs behind them; a change by anybody else is refused, and ignored by everyone.' + (f' {row[1].capitalize()} the Keeper has kept it since {row[2]}, on the user\'s word: {L.clip(row[3], 110)}.' if row and len(row) > 3 else '') + ' What you find out goes in as a proposal (`node studio.mjs learn`), and `node studio.mjs gate` says whether it passes.')
     if source == 'compact' and seen.d.get('way') in by_id(): w = by_id()[seen.d['way']]; seen.names.clear(); done = [int(x.split(':')[1]) for x in seen.steps if x.startswith(w.id + ':')]; out.append(f'You were on {route(w)}' + (f', and had reached step {max(done)}' if done else ''))
     return '\n'.join(out)
 

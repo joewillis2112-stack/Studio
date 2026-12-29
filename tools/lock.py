@@ -8,9 +8,9 @@ A session is known by the `Claude-Session:` line its commits carry; a commit mad
 import json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PROGRAMS = tuple('tools/' + p for p in ('library.py', 'learn.py', 'gate.py', 'lock.py', 'spark.py', 'meaning.py', 'meaning.bin'))
-GUARDED = ('library', *PROGRAMS, 'tools/test_library.py', 'tools/test_lock.py', 'tools/test_gate.py', 'tools/strangers.tsv', 'tools/hooks', 'CLAUDE.md', '.claude')
-KEEPERS, SHARED = 'library/KEEPERS.md', ('refs/heads/main', 'refs/heads/library')
+PROGRAMS = tuple('tools/' + p for p in ('library.py', 'learn.py', 'gate.py', 'backup.py', 'lock.py', 'spark.py', 'meaning.py', 'meaning.bin'))
+GUARDED = ('library', *PROGRAMS, 'tools/test_library.py', 'tools/test_lock.py', 'tools/test_gate.py', 'tools/test_backup.py', 'tools/strangers.tsv', 'tools/hooks', 'CLAUDE.md', '.claude')
+KEEPERS, SHARED = 'library/KEEPERS.md', ('refs/heads/main', 'refs/heads/backup')
 KEEP = set()  # who keeps it now, once truth() has looked
 guarded = lambda p: any(p == g or p.startswith(g + '/') for g in GUARDED)
 
@@ -74,8 +74,8 @@ def judge(ref):
 
 
 def ref():
-    """Where the newest version made with permission is: main, or the branch keepers work on, which is also what is left if main ever loses the library."""
-    R = [r for r in ('origin/main', 'origin/library') if has(r)]
+    """Where the newest version made with permission is: main, or the last backup (tools/backup.py), if main ever loses the library or gets an older one."""
+    R = [r for r in ('origin/main', 'origin/backup') if has(r)]
     if len(R) < 2 or git('rev-parse', R[0]) == git('rev-parse', R[1]): return R[0] if R else 'HEAD'
     a, b = (judge(r)[0] for r in R); return R[1] if a != b and before(a, b) else R[0]
 
@@ -86,16 +86,16 @@ def keeper(): truth(); return bool(me() & KEEP)  # by the list that counts, not 
 
 def truth():
     """judge(), on both shared branches, remembered until one of them moves."""
-    now = ' '.join(git('rev-parse', '--verify', '-q', r) or '-' for r in ('origin/main', 'origin/library', 'HEAD')); f = os.path.join(ROOT, git('rev-parse', '--git-path', 'studio-truth') or '.git/studio-truth')
+    now = ' '.join(git('rev-parse', '--verify', '-q', r) or '-' for r in ('origin/main', 'origin/backup', 'HEAD')); f = os.path.join(ROOT, git('rev-parse', '--git-path', 'studio-truth') or '.git/studio-truth')
     try: old = json.load(open(f))
     except (OSError, ValueError): old = {}
     global KEEP
     if old.get('at') == now and 'law' in old: KEEP = set(old['law']); return old['truth'], old['bad']
     r = ref(); t, bad, KEEP = judge(r); was = old.get('truth')
-    for o in ('origin/main', 'origin/library'):
+    for o in ('origin/main', 'origin/backup'):
         if o != r and has(o): bad += [x for x in judge(o)[1] if x[0] not in {y[0] for y in bad}]
         elif o != r and git('log', '-1', '--full-history', '--format=%H', o, '--', KEEPERS): bad.append((git('rev-parse', o), [], f'{o[7:]} has lost the library: somebody merged and kept only their own side'))
-    tips = {o: git('rev-parse', '--verify', '-q', o) for o in ('origin/main', 'origin/library')}
+    tips = {o: git('rev-parse', '--verify', '-q', o) for o in ('origin/main', 'origin/backup')}
     for o, now_ in tips.items():
         if (then := (old.get('tips') or {}).get(o)) and now_ and run('cat-file', '-e', then).returncode == 0 and not before(then, now_): bad.append((now_, [], f'{o[7:]} was rewritten: what was there last time ({then[:7]}) is no longer part of it'))
     if was and run('cat-file', '-e', was).returncode == 0 and not any(before(was, o) for o in ([o for o in tips if tips[o]] or ['HEAD'])): t = was
@@ -129,11 +129,12 @@ def door(lines):
             if run('cat-file', '-e', there).returncode: no.append(f'{name} has moved on since you last looked: git fetch origin, merge, then push. Never force.'); continue
             if to in SHARED and not before(there, here): no.append(f'This would wipe out what others have pushed to {name}: git fetch origin, merge, then push. Never force.'); continue
             bases.append(git('merge-base', there, here) or there)
+        if to == SHARED[1] and not me() & (judge('origin/main')[2] if has('origin/main') else keepers(here)): no.append('Only the bookkeeper adds to the backups: node studio.mjs keeper backup'); continue
         span = [f'{there}..{here}'] if not zero(there) else [here, '--not', '--remotes']
         if not has(here):
             if to in SHARED and not zero(there) and has(there): no.append(f'This would take the library off {name}. A merge that kept only your side does that: git merge --abort, or git reset --hard to before it, then git merge again, and keep theirs for library/, tools/, CLAUDE.md and .claude/.')
             continue  # nothing is locked there yet
-        known = {b[0] for r in {there, 'origin/main', 'origin/library'} if not zero(r) and has(r) for b in judge(r)[1]}; law = next((r for r in (there, 'origin/main', 'origin/library') if not zero(r) and has(r)), None); ok = judge(law)[2] if law else keepers(here); _, bad, ok2 = judge(here); ok = ok | ok2
+        known = {b[0] for r in {there, 'origin/main', 'origin/backup'} if not zero(r) and has(r) for b in judge(r)[1]}; law = next((r for r in (there, 'origin/main', 'origin/backup') if not zero(r) and has(r)), None); ok = judge(law)[2] if law else keepers(here); _, bad, ok2 = judge(here); ok = ok | ok2
         fresh = set(git('rev-list', here, '--not', '--remotes').split()); guests |= not me() & ok
         for c, who, what in bad:
             if c not in known: no.append(f'{c[:7]} "{what}" changes the library ({", ".join(sorted({p for p in git("show", "--format=", "--name-only", "-m", "--first-parent", c).split(chr(10)) if guarded(p)})[:3]) or "an older one than there is"}) and {"its session is not the bookkeeper" if who else "does not say which session made it"}.' + (' It is a merge: what you want in library/, tools/, CLAUDE.md and .claude/ is theirs, not yours.' if len(git('rev-list', '--parents', '-1', c).split()) > 2 else ''))

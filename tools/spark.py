@@ -302,6 +302,7 @@ def first(seen, source='startup'):
     if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
     out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 200)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
     out.append(f'The library speaks up when something in it matters for what you are doing. {RULE} `node studio.mjs know NAME NAME` opens what it names, `know WORDS` asks it anything.')
+    if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
         wait, (_, bad) = L.notes('proposals'), L.lock.truth(); out.append(f'You are a keeper of the library: {len(wait)} proposals waiting' + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs keeper` shows them, what others pushed, and what needs looking after.')
     else: out.append('Only the user and its keepers change the library, CLAUDE.md and the programs behind them (library/KEEPERS.md); a change by anybody else is refused, and ignored by everyone. What you find out goes in as a proposal: `node studio.mjs learn`.')

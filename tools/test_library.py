@@ -140,10 +140,11 @@ def harm(at):
          (*lesson('game/x-again', 'Start in light, with nothing to fear yet', body='A minute to learn the hands before anything can go wrong. Starting in the dead of night was called unfair.'), 'says nearly what'), (*lesson('game/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
          ('library/records/2026-12-28-x.md', '---\nkind: trial\ndate: 2026-12-28\npiece: nosuchpiece\n---\nSomething.\n', 'a piece that is not there')]
     for f, text, _ in P: open(os.path.join(at, f), 'w').write(text)
-    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'what was there was changed'), ('library/records/bench-1.md', '', 'what was there was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
+    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('studio.mjs', ("cmd === 'know' && name) await run('python3', ['tools/library.py'", "cmd === 'know' && name) await run('python3', ['tools/mine.py'"), 'no longer sends `know`'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'what was there was changed'), ('library/records/bench-1.md', '', 'what was there was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
     for f, text, _ in more:
         p = os.path.join(at, f); s = open(p).read() if os.path.exists(p) else ''
         if text == '': os.remove(p)
+        elif f == 'studio.mjs': open(p, 'w').write(s.replace(*text))
         else: open(p, 'w').write(s + text if text else s.replace('What really gave it away', 'What gave it away'))
     G(at, 'add', '-A'); said = verdict(at); bad = [f'not caught: {f} ({want})' for f, _, want in P + more if not any(l.startswith(f + '  ') and want in l for l in said)]
     # nothing else may be accused, except what stood on the verdict that was removed

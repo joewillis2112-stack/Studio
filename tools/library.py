@@ -443,6 +443,16 @@ def faults(n, more=()):
     return out + untrue(txt, n.path)
 
 
+def front_door():
+    """Anyone may add tools to studio.mjs, but the words that lead to the library lead there and nowhere else."""
+    if not os.path.exists(at('studio.mjs')): return []
+    doors = [l for l in read('studio.mjs').split('\n') if re.search(r'\bcmd\b', l)]; out = []
+    for word, prog in dict(know='library', map='library', guide='library', signal='spark', start='spark', learn='learn', keeper='learn').items():
+        l = next((l for l in doors if re.search(rf"['\"`]{word}['\"`]", l)), '')
+        if f"'tools/{prog}.py'" not in l or len(re.findall(r'\.(?:py|mjs|js|sh)\b', l)) > 1: out.append(f'no longer sends `{word}` to tools/{prog}.py and nowhere else. Only the user and the keepers change what leads to the library')
+    return out
+
+
 def check():
     """[(file, what is wrong)]"""
     bad = []; say = lambda p, why: bad.append((p, why)); ids = {}; P = {p.id for p in pieces()}
@@ -468,6 +478,7 @@ def check():
             text = read(p); size = len(text) // 4
             if size > CEILING.get(p, 9999): say(p, f'is {size} tokens, over its ceiling of {CEILING[p]}. What was learned belongs in the library, where it costs nothing until it is asked for')
             for why in untrue(text, p): say(p, why)
+    for why in front_door(): say('studio.mjs', why)
     for folder in ('library', 'docs', 'proposals'):
         for d, _, files in os.walk(at(folder)):
             for f in files:

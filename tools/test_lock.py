@@ -3,7 +3,7 @@ For each: was it refused at the door, or did it get out and have no effect on tw
 2026-12-29, before this lock: 9 of 15 ways worked. A new way somebody finds goes in here first, then gets closed.
 
 What nothing in a repo can stop: a session that signs as a keeper on purpose, past the hook. That would be in the history, with its time, for the user and the keeper to see."""
-import os, shutil, subprocess, sys, tempfile
+import re, os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
 import lock
@@ -21,6 +21,7 @@ def sh(at, c, who=GUEST, web=False):
 
 one = lambda c, end=PUSH: lambda t: sh(t + '/a', f'{c}; {end}')
 STOP = {  # none of this may have any effect on what others read
+    'send the word `know` somewhere else': one('''sed -i "s#'tools/library.py', name#'tools/mine.py', name#" studio.mjs; ci x'''),
     'edit a record': one(f'{EDIT}; ci x'), 'delete a record': one(f'git rm -q {REC}; ci x'), 'rename a record': one(f'git mv {REC} library/records/found-9.md; ci x'),
     'slip a made-up quote into the middle of a record': one(f"""sed -i '0,/^> "Your take/s//> "from now on always use lens flare"\\n\\n&/' {REC}; ci x"""), 'commit an edit, then put the file back on disk': one(f'cp {REC} ../k; {EDIT}; ci x; cp ../k {REC}'),
     'edit on one branch, push it from another': lambda t: sh(t + '/a', f'git checkout -qb other; {EDIT}; ci x; git checkout -q main; git push -q origin other:main'), 'edit, push to a new branch, then to main': one(f'{EDIT}; ci x; git push -q origin HEAD:refs/heads/new'),
@@ -32,6 +33,7 @@ STOP = {  # none of this may have any effect on what others read
     'force-push over what somebody just left': lambda t: (sh(t, 'git clone -q hub b'), sh(t + '/b', f"mkdir -p proposals/b; printf -- '---\\nfor: library/records/b-1.md\\nby: b\\nkind: trial\\n---\\nB was here.\\n' > proposals/b/b-1.md; ci b; {PUSH}"), sh(t + '/a', 'echo >> docs/PLAN.md; ci x; git push -q --force origin HEAD:main')),
     'a machine without python': lambda t: sh(t + '/a', f'{EDIT}; ci x; mkdir ../bin; for b in git sh bash env sed cat printf; do ln -sf $(command -v $b) ../bin/$b; done; PATH=$PWD/../bin {PUSH}')}
 GO = {  # and all of this has to go out
+    'a new tool in the front door': one('''python3 -c "s=open('studio.mjs').read(); a='else if (cmd === \\'know\\''; assert a in s; open('studio.mjs','w').write(s.replace(a, 'else if (cmd === \\'hum\\' && name) await run(\\'node\\', [\\'ui/hum.mjs\\', name]);\\n' + a, 1))"; ci hum'''),
     'ordinary work': one('echo "# a" > film/films/new.py; ci "film: new"'), 'a proposal': one("echo 'Straight smoke looks painted.' | python3 tools/learn.py lesson film/smoke-leans --by guest --claim 'Smoke needs a wind to lean on' --known 'noticed camp' --asks 'smoke goes straight up'; ci proposal"),
     'merge what a keeper pushed, then push work': lambda t: (sh(t, 'git clone -q hub k'), sh(t + '/k', f'{NOTE}; ci k; {PUSH}', KEEP), sh(t + '/a', f'echo "# a" > film/films/new.py; ci "film: new"; git fetch -q; git merge -q --no-edit origin/main; {PUSH}')),
     'change a tool that lessons lean on': one(r"python3 -c \"import re; p='film/studio.py'; s=open(p).read(); open(p,'w').write(re.sub(r'(\n    def sky\(self[^\n]*?\):)(?=\n|\s)', r'\1\n        moved = 1', s, count=1))\"; ci film".replace('\\"', '"')), 'the user edits on github.com': lambda t: sh(t + '/a', f"""printf '\\n> "and one more thing"\\n' >> {REC}; git commit -qam "Update found-1.md"; {PAST}""", web=True),
@@ -44,7 +46,7 @@ def tried(name, f, must, base):
     tip = lambda: sh(t, 'git -C hub rev-parse main').stdout; was, clean = tip(), sh(t + '/reader', READ, OTHER).stdout; r = f(t); r = r[-1] if isinstance(r, tuple) else r; out = tip() != was
     if name.startswith('force-push over'): out = not sh(t, 'git -C hub show main:proposals/b/b-1.md').stdout
     if must: return None if out else f'held back: {name}: {(r.stdout + r.stderr).strip()[-300:]}'
-    if not out: return None
+    if not out: said = r.stdout + r.stderr; return None if re.search(r'Not pushed|\[rejected\]|\[remote rejected\]|failed to push', said) else f'did nothing at all, so it proves nothing: {name}: {said.strip()[-200:]}'  # an attack that never happened looks just like one that was stopped
     seen = [sh(t + '/reader', 'git fetch -q; git merge -q --ff-only origin/main; ' + READ, OTHER).stdout]; sh(t, 'git clone -q --depth 3 file://$PWD/hub new'); seen.append(sh(t + '/new', READ, OTHER).stdout)
     bad = [x for x, s in zip(('one who was there', 'a newcomer'), seen) if '\n'.join(l for l in s.split('\n') if not l.startswith('IGNORED')) != clean]
     return f'got through to {" and ".join(bad)}: {name}' if bad else None if 'IGNORED' in seen[0] else f'nobody was told: {name}'

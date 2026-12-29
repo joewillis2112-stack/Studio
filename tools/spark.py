@@ -296,7 +296,8 @@ def typed(command, output, seen):
 
 def first(seen, source='startup'):
     """What an instance is told when it opens its eyes here."""
-    L.git('config', 'core.hooksPath', 'tools/hooks'); L.git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:4]; out = []
+    L.git('config', 'core.hooksPath', 'tools/hooks'); L.git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); L.git('fetch', '-q', 'origin', '+library:refs/remotes/origin/library');  # (one at a time: a missing one must not cost the other)
+    away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:4]; out = []
     out.append('This is Claude\'s studio, and you are one of several instances who work in it.' + (f' {away} changes on main are not in this copy yet (git merge origin/main).' if away not in ('', '0') else ''))
     if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 90) for l in new))
     if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]

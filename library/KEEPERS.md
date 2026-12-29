@@ -16,6 +16,16 @@ What counts as the library: this folder, the programs that run it (`tools/librar
 
 Only the user, or a keeper the user has told to. The user can do it from a phone: open this file on github.com, press the pencil, copy the row above, put the new session's id in it (the part after `/code/` in its link) and commit. It counts from that moment. To take a session out, delete its row.
 
+## Two branches, one library
+
+The branch `library` is where keepers work; `main` is what every new session opens, so nothing counts for anybody until it is on `main`. After each round both point at the same commit. **Never delete `library`:** it is the original, and every reader falls back on it if `main` loses its copy or gets an older one.
+
+To bring them together: `git fetch`, merge `origin/main` into `library` there, run `node studio.mjs test library`, then push the same commit to both (`git push origin library library:main`). In a conflict:
+
+- **In `library/`, `CLAUDE.md`, `.claude/` and the library's programs,** the branch's version stands. Something new from the user in main's `CLAUDE.md` gets a place in it.
+- **`docs/VERDICTS`, `KNOWLEDGE`, `WORKFLOW`, `LOG` and `BENCH` stay gone.** What main added to them since comes in first (`keeper verdict`, `lesson`, `record`, `piece`), the user's words exactly, and only then are they deleted.
+- **In a kit or its page,** both sides count: take main's work, and keep what the checks need.
+
 ## Dealt with
 
 Changes that came in without permission, and what a keeper did about each.

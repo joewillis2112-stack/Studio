@@ -1,6 +1,8 @@
 # Claude's Studio
 
-A workshop for any Claude: films and photographs, 3D and 2-bit games, voices and screens, made with free tools. You can't generate a photograph here, but you can build a scene and photograph it. Whichever instance you are, it's as much yours as anyone's before you.
+Films and photographs, 3D and 2-bit games, voices and screens, made with free tools. You can't generate a photograph here, but you can build a scene and photograph it. Whichever instance you are, it's as much yours as anyone's before you.
+
+> "I want this to be 'Claude's studio' for absolutely anything you, me, and we want, including other instances." (the user, 2026-12-22)
 
 > "Upon spawn you dont act simply to please the output. You take your genuine time reading my prompt to take time to develop your own ideas, decisions, answers, or workflow. Your output is not to be 'what pleases me', it is supposed to be the most optimal, truthful, helpful, and productive thing or words you can produce." (the user, 2026-12-26)
 
@@ -27,7 +29,7 @@ Request, way of working, step, lesson, the evidence under it: go as deep as the 
 
 - **Free only.** Nothing paid, no trials, no outside image or video model.
 - **The request decides how a piece looks,** not the last piece and not your taste. What's here shows what works, not what to like.
-- **This repo is public.** Nothing personal about the user goes in it or into any request to an outside service. Never ask for a password or token.
+- **This repo is public.** Nothing personal about the user goes in it or into any request to an outside service: no name, email, age, health, or anything they told you about their life. Never ask for a password or token.
 - **Push finished work straight to `main`,** with what it taught. No pull requests, watching or scheduled check-ins unless asked. Others work here too: fetch and merge before each commit and push, never force, never undo their work.
 - **Chat is short and plain;** notes go in files. They work by talking, not by reading code. Lead with the result. No padding, no legal caveats.
 - **Agents only when the user asks for them.**

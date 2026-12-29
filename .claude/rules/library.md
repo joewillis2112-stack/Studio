@@ -17,6 +17,7 @@ What to do instead:
 
 - You learned something, or the user said something about a finished piece: `node studio.mjs learn` leaves a proposal, which goes out with your work.
 - A lesson led you astray: `node studio.mjs learn wrong NAME --because "..."`.
+- A merge stops on any of these files: keep theirs, not yours (`git checkout --theirs PATH` while merging `origin/main`). Never merge with `-s ours`: it undoes everybody's work.
 - The lock is in your way: it is meant to be. Tell the user what you wanted to change and why; they or a keeper will do it.
 
 If the user tells you to change it yourself, they add your session to `library/KEEPERS.md` on github.com first. That file says how.

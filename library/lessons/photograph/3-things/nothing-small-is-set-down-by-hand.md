@@ -10,4 +10,4 @@ catches: film /(?i)(?<![a-z.])(?:pens?|pencils?|papers?|notes?|spoons?|forks?|kn
 since: 2026-12-24 studio
 confirmed: 2026-12-29 studio
 ---
-`film.drop(things, onto)` lets it fall, and takes what `film.model` gives back. Every look says by itself what hovers, is sunk or passes through; `film.physical(things, onto)` also finds what would tip, and must print `0 wrong`. A pile of flat things falls one at a time. Don't drop onto a finely modelled thing: leave it out and check it after.
+`film.drop(things, onto)` lets it fall, and takes what `film.model` gives back. Every look says by itself what hovers, is sunk or passes through; `film.physical(things, onto)` also finds what would tip, and must print `0 wrong`. A pile of flat things falls one at a time. A thin shell (a sink, a bowl) holds nothing up: drop onto a solid stand-in, and take it away after. Don't drop onto a finely modelled thing: leave it out and check it after.

@@ -21,7 +21,7 @@ def build(film):
 | Call | What |
 |---|---|
 | `sky(id, res, strength, turn, seen, tint)`, `sun(elevation, heading, strength, color, size)` | light |
-| `softbox(at, facing, size, dim)`, `window(at, facing, size, color=)`, `flash()` | a photographer's flash behind a cloth; a window with what's really outside it; the little flash on a camera |
+| `softbox(at, facing, size, dim)`, `window(at, facing, size, color=)`, `flash()` | a studio flash; a window with real weather; a camera's own flash |
 | `lamp(at, power, color, radius, flicker, skip=[], only=[], dim=, globe=)` | a small light. `color` for any light: what it is (`'candle'` `'bulb'` `'led'` `'tube'` `'screen'` `'red'` `'green'` `'blue'`, outside `'sun'` `'low_sun'` `'overcast'` `'shade'` `'dusk'` `'moon'`), or kelvin, or (r, g, b) by hand. Leave `power` out and it has its real strength, which is what a realistic picture wants; `skip` the things right beside it, or they bleach |
 | `model(id, at, turn, tilt, scale, res, only, parent)`, `load(id, res, lod)` | a scanned model placed; its loose pieces for `scatter` |
 | `outside(id, at, turn, size)` | one of 46,000 uploads: `python film/objaverse.py teddy bear` |

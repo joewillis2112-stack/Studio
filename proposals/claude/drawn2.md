@@ -7,6 +7,6 @@ about: Four more: a teddy bear for sale on a rooftop (studio lights, a cheap pho
 files: film/films/drawn2.py film/objaverse.py film/CREDITS.md
 cost: 12,000 tokens for the four scenes; the outside library, raindrops, two cameras and the white frame are reusable
 speed: a look 17 to 50 s
-weak: bear: the crowd of props is thin behind him. aircon: the seat is cleaner than any bus. ladybug: you have to look for her. flamingo: his face is hard to make out
+weak: bear: he is burnt white on the lamp's side. aircon: the seat is still cleaner than any bus, and the lights disagree a little. ladybug: the sauce is seven perfect dots. flamingo: his body is lost in the dark, only the neck and head are lit
 ---
 

@@ -4,6 +4,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname), py = path.join(here, '.cache/film/venv/bin/python'), build = path.join(here, 'build');
+process.stdout.on('error', () => process.exit(0));  // somebody only wanted the first lines (| head)
 const [cmd, name, ...rest] = process.argv.slice(2), has = k => rest.includes('--' + k), opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; };
 const HELP = `node studio.mjs ...
   setup                              Blender (pip, free) and three small packages; under a minute, once

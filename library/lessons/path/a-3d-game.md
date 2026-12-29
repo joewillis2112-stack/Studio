@@ -10,7 +10,7 @@ confirmed: 2026-12-29 studio
 ---
 Skip what the request doesn't need. Copy how it is built, not how it looks: `world/games/long_dusk/`.
 
-1. **Read the sentence.** List each separate thing it asks for. Tick them off at the end. Look at how others do it: `world/looks.py` (decide-what-it-is-first, your-first-idea-is-everybodys, match-a-famous-relative-first, examples-are-ideas, how-other-games-look, look-for-an-open-rebuild-first)
+1. **Read the sentence.** List each separate thing it asks for. Tick them off at the end. Look at how others do it: `world/looks.py` (decide-what-it-is-first, what-comes-first-came-to-everybody, match-a-famous-relative-first, examples-are-ideas, how-other-games-look, look-for-an-open-rebuild-first)
 2. **Rules first, nothing drawn.** `rules.js`, played by `bots.mjs`: is it a game? (rules-with-nothing-drawn, a-winning-bot-may-be-stuck)
 3. **The place, as a film set.** `place.py` (reuse-the-set, look-from-every-side, what-to-look-for-in-a-frame)
 4. **Draft light.** `bake --draft` (a-draft-map-is-coarse, bake-as-one-object, light-goes-in-grey-planes, zero-size-holes-break-a-bevel)

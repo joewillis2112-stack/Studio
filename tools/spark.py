@@ -196,7 +196,7 @@ def request(text, seen):
     fresh = [w for w in make if w.id not in seen.names and w.name.startswith('path/a-') and w.id != 'a-voice']; out = [route(w) for w in [*make, *wrong[:1]] if w.id not in seen.names]; seen.add([w.id for w in [*make, *wrong[:1]]])
     if make: seen.d['way'] = make[0].id
     new = [n for _, n in lit if n.id not in seen.names][:5]; seen.add([n.id for n in new]); out += [says(n) for n in new]
-    if fresh: out.append(f'Every instance has the same first idea (your-first-idea-is-everybodys). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none; the request wins.')
+    if fresh: out.append(f'Every instance has the same first idea (what-comes-first-came-to-everybody). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none; the request wins.')
     if make and (u := unknown(text)): out.append(f'Nobody here has dealt with: {", ".join(u)}. Look at real ones first, and leave what you find out.')
     return '\n'.join(out)
 

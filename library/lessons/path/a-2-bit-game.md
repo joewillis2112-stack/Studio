@@ -10,7 +10,7 @@ confirmed: 2026-12-29 studio
 ---
 Skip what the request doesn't need. Copy how it is built, not how it looks: `pixel/games/long_dusk/`, or the smallest one in `README.md`.
 
-1. **Read the sentence.** List each separate thing it asks for. Tick them off at the end (decide-what-it-is-first, your-first-idea-is-everybodys, match-a-famous-relative-first, examples-are-ideas)
+1. **Read the sentence.** List each separate thing it asks for. Tick them off at the end (decide-what-it-is-first, what-comes-first-came-to-everybody, match-a-famous-relative-first, examples-are-ideas)
 2. **The story, with no screen.** and `bots.js` for balance (rules-with-nothing-drawn, a-winning-bot-may-be-stuck)
 3. **Pictures.** small film scenes, `pixel/bake.py` (pictures-come-from-film-scenes, draw-small-look-large, weather-goes-behind-the-actors, feet-stay-on-the-ground)
 4. **Faces, sounds and one tune, in one voice.** `pixel/faces.js` `P.music` `P.say` (one-idea-through-everything, every-person-has-a-face, each-line-is-worth-reading-once, alive-means-breath-feet-and-voice)

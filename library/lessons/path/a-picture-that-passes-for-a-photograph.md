@@ -12,7 +12,7 @@ Skip what the request doesn't need. Copy how it is built, not how it looks: `fil
 
 1. **Read the sentence.** List each separate thing it asks for, and what it says of the light, the camera and the state of the thing. Tick them off at the end (the-words-set-the-dials, quality-is-what-was-asked-for, a-thin-request-needs-a-person)
 2. **Look at real ones.** `real/gather.py` (look-at-real-ones-first, used-things, white-china-is-not-white, glass-is-drawn-by-its-dark-edges, snapshots-have-one-colour-of-light, darkest-tone-is-not-black)
-3. **Who took it, and who made the thing.**  (your-first-idea-is-everybodys, who-took-this-and-why, somebody-made-this, someone-was-here, size-it-to-the-request)
+3. **Who took it, and who made the thing.**  (what-comes-first-came-to-everybody, who-took-this-and-why, somebody-made-this, someone-was-here, size-it-to-the-request)
 4. **The room and its light.** `film/views.py` `film.sky` `film.window` `film.sun` `film.lamp` `film.softbox` (one-main-light, say-what-each-light-is, every-light-tells-the-same-story, two-lights-must-both-be-seen, never-fix-dark-by-turning-up-a-lamp)
 5. **Choose the things.** `film/turn.py` `film.model` (show-the-side-a-child-would-draw, lettering-is-read-first, scans-arrive-clean-and-frozen)
 6. **Set them down.** `film.drop` `film.settle` `film.under` (nothing-small-is-set-down-by-hand, set-things-on-what-is-really-there, soft-things-thin-out)

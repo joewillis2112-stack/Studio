@@ -70,7 +70,7 @@ def sentences(text):
     out = [s.strip() for s in re.split(r'(?<=[.!?])\s+|\n+', text) if len(s.split()) > 2][:24]; return out + [h.strip() for s in out for h in re.split(r'(?<=\w),? but ', s) if ' but ' in s and len(h.split()) > 2][:12]
 
 
-ASKING = re.compile(r"\b(?:(?:make|create|build|generate|render|draw|animate|film|photograph|give|show|get|do|try)(?: me| us| it| a| an| the| one| some| something| another|\b(?= \w+ (?:of|in|on|with|that)))|design|have it be|go ahead (?:on|with)|i(?:'d| would)? (?:want|like|need) (?:a|an|some|to see|it to)|let'?s (?:make|do|build|try)|can (?:you|we) (?:make|do|build|create|render|draw|get)|could you (?:make|do|build|create|render|draw))\b", re.I)
+ASKING = re.compile(r"\b(?:(?:make|create|build|write|generate|render|draw|animate|film|photograph|give|show|get|do|try)(?: me| us| it| a| an| the| one| some| something| another|\b(?= \w+ (?:of|in|on|with|that)))|design|have it be|go ahead (?:on|with)|i(?:'d| would)? (?:want|like|need) (?:a|an|some|to see|it to)|let'?s (?:make|do|build|try)|can (?:you|we) (?:make|do|build|create|render|draw|get)|could you (?:make|do|build|create|render|draw))\b", re.I)
 GAMES = re.compile(r'\bgames?\b', re.I)
 
 
@@ -84,7 +84,7 @@ def called(text):
         short = len(text.split()) < 40
         for x in [text] if short else sentences(text):
             m = call.search(x)
-            if m and (w.id == 'before-you-leave' or ASKING.search(x) or re.match(r'(?i)\W*(?:an? |some |one |\d+ )', x)): out.append((9, w)); break
+            if m and (w.id == 'before-you-leave' or ASKING.search(x) or re.search(r"(?i)\b(?:an?|some|one|two|three|ten|\d+)\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
     if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
     return out
 
@@ -127,7 +127,7 @@ def touched(text):
     return sorted(((k, by_id()[L.last(n)]) for n, k in out.items()), key=lambda x: -x[0])
 
 
-def route(w): return f'{w.name}: ' + ' > '.join(name for _, name, *_ in L.steps(w))
+def route(w): return f'{w.claim}, with what matters at each step: `node studio.mjs know {w.name}` (once, before starting; {max(1, round(len(L.walk(w)) / 4000))},000 tokens at most). ' + ' > '.join(name for _, name, *_ in L.steps(w))
 
 
 def request(text, seen):
@@ -165,22 +165,29 @@ def leans(text):
     used = {'film.' + t for t in re.findall(r'\bfilm\.(\w+)\(', text)}; return [n for k, n in sorted(((sum(u.split('@')[0] in used for u in n.many('uses')), n) for n in L.lessons()), key=lambda x: -x[0]) if k]
 
 
+def mistake(n, shape, path, seen):
+    """Said once for each file, whether or not the lesson has been read: knowing isn't using."""
+    key = f'{n.id}@{path}'
+    if key in seen.d.setdefault('caught', []): return []
+    seen.d['caught'].append(key); seen.add([n.id]); return [f'`{L.clip(shape, 50)}`' + (f' in {os.path.basename(path)} has the shape of a mistake made here before' if path else '') + f'. {n.claim}. {L.clip(n.body, 240)} ({n.id}' + ('. Either it is meant here, or it wants changing)' if path else ')')]
+
+
 def written(path, text, seen):
     k = kind(path); out = []
     if not k: return ''
     seen.d['way'] = seen.d.get('way') or ('a-3d-game' if '/world/' in '/' + path else 'a-2-bit-game' if '/pixel/' in '/' + path else 'a-picture-that-passes-for-a-photograph' if 'film.photo(' in text else 'a-film-or-still')
     for w in ({'js', 'css'} if path.endswith('.html') else {k}):
-        for n, shape in caught(w, text):
-            if seen.new([n.id]): seen.add([n.id]); out.append(f'`{L.clip(shape, 50)}` in {os.path.basename(path)}. {n.id}: {n.claim}. {L.clip(n.body, 170)}')
+        for n, shape in caught(w, text): out += mistake(n, shape, path, seen)
     steps = reached(text, seen); names = seen.new([n.id for n in leans(text)][:3] + [x for _, on in steps for x in on])[:5]; seen.add(names); return '\n'.join(out + ([', '.join(names)] if names else []))
 
 
 def typed(command, output, seen):
     """A command and what came back."""
-    out = []; seen.add([n for n in by_id() if re.search(r'(?<![\w-])' + re.escape(n) + r'(?![\w-])', output)] if 'know' in command else [])
+    out = []; seen.add([L.last(n) for n in re.findall(r'(?m)^([a-z]+/[\w/-]+)  \S.* \[', output) if L.last(n) in by_id()])  # opened, not only named
+    m = re.search(r'\b(?:path/)?(a-(?:picture-that-passes-for-a-photograph|film-or-still|3d-game|2-bit-game|screen|voice))\b', command)
+    if m and 'know' in command: seen.d['way'] = m[1]
     for w, text in (('command', command), ('output', output[-6000:])):
-        for n, shape in caught(w, text):
-            if seen.new([n.id]): seen.add([n.id]); out.append(f'`{L.clip(shape, 50)}`: {n.id}: {n.claim}. {L.clip(n.body, 170)}')
+        for n, shape in caught(w, text): out += mistake(n, shape, '', seen)
     if re.search(r'studio\.mjs|/(?:film|real|world|pixel|voice|ui)/', command):
         for name, on in reached(command, seen): names = on[:4]; seen.add(names); names and out.append(f'{name}: ' + ', '.join(names))
     return '\n'.join(out)

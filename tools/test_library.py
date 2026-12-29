@@ -53,7 +53,7 @@ def strangers(_=None):
 
 SAID = {  # what a message must light up; nothing at all where it says None. Most were really sent
     'Its tough, the lack of crosshair when you need to look at them exactly it is quite difficult': 'show-what-is', 'there is a bug where the creatures become invincible, looking at them does nothing': 'wrap-angles', 'The light is coming from the right and the tool and bucket are lit as if its from the left': 'every-light', 'the light is from the right but the bucket looks lit from the left': 'every-light', "every ui is still just lacking in personality": 'type-is-not', 'What really gave it away were the numbers and the upside down words on the front of the lens': 'lettering-is',
-    'a cake within a home with sunshine and yellow dim lights and medium quality': 'the-words-set', 'make me ten seconds of a lighthouse in a storm': 'path/a-film', 'make me ten seconds of a lighthouse in a storm at sea, please': 'dealt with: storm', 'I want a 3D game where you walk around a submarine': 'path/a-3d-game', 'make a pixel art game about a baker': 'path/a-2-bit', 'design a menu for a noodle bar': 'path/a-screen', 'can you make the shopkeeper talk': 'path/a-voice', 'a completely normal cell phone image of the cake': 'path/a-picture',
+    'a cake within a home with sunshine and yellow dim lights and medium quality': 'the-words-set', 'make me ten seconds of a lighthouse in a storm': 'path/a-film', 'make me ten seconds of a lighthouse in a storm at sea, please': 'dealt with: storm', 'I want a 3D game where you walk around a submarine': 'path/a-3d-game', 'make a pixel art game about a baker': 'path/a-2-bit', 'design a menu for a noodle bar': 'path/a-screen', 'Write film/films/tea.py for this: a completely normal phone photo of a mug of tea on a messy desk': 'path/a-picture', 'can you make the shopkeeper talk': 'path/a-voice', 'a completely normal cell phone image of the cake': 'path/a-picture',
     'Okay, i kinda figured you could use a "break" on that task.': None, 'I have it set up, ask': None, 'You can go ahead and continue, i just wanted to try connecting': None, 'Whats so important about it using the same stuff?': None, 'I havent seen them yet and will check them': None, 'Continue': None, 'lol nice': None, 'hey how are you doing today': None, 'whats next?': None, 'thank you, that looks great': None}
 SHAPES = {  # a piece of work with the mistake in it, and the lesson it must light; then the same thing done right, which must light nothing of the kind
     'every-light-tells-the-same-story': ('film/films/x.py', "film.photo(samples=9)\nfilm.sky('a')\nfilm.window((1, 0, 1))", "film.photo(samples=9)\nfilm.sky('a', cap=4)\nfilm.window((1, 0, 1))"), 'as-soft-as-the-camera-is': ('film/films/x.py', 'film.photo(sharpen=1)', 'film.photo(samples=18)'), 'one-picture-one-camera': ('film/films/x.py', "film.photo(camera='phone')\nfilm.camera([], lens=35)", "film.photo(camera='phone')\nfilm.camera([])"),
@@ -69,8 +69,8 @@ def signals(_=None):
         if want and want not in a: bad.append(f'did not light {want}: {q}')
         if want is None and a: bad.append(f'lit up for nothing: {q} -> {a[:80]}')
     for id, (p, wrong, right) in SHAPES.items():
-        if f'{id}: ' not in S.written(p, wrong, new()): bad.append(f'did not see the mistake: {id}')
-        if f'{id}: ' in S.written(p, right, new()): bad.append(f'saw a mistake where there is none: {id}')
+        if f'({id}' not in S.written(p, wrong, new()): bad.append(f'did not see the mistake: {id}')
+        if f'({id}' in S.written(p, right, new()): bad.append(f'saw a mistake where there is none: {id}')
     for (c, o), want in TYPED.items():
         a = S.typed(c, o, new())
         if (want or 'x' * 9) not in a and want or a and not want: bad.append(f'{c[:40]}: {a[:60] or "nothing"}')

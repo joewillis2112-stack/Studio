@@ -308,6 +308,16 @@ def full(n, short=False):
     return o + '\nKnown from: ' + '; '.join(n.meta.get('known', [])) + ('\nLeans on: ' + ', '.join(u.split('@')[0] + f" ({code()[u.split('@')[0]]['at']})" if u.split('@')[0] in code() else u for u in n.many('uses')) if n.meta.get('uses') else '') + ('\n' + '; '.join(rel) if rel else '') + f'\n{n.path}, since {n.get("since")}'
 
 
+def walk(n):
+    """A way of working with what matters at each step, in order: read once, before starting."""
+    by = {x.id: x for x in lessons()}; told = set(); out = [f'{n.name}  {n.claim} [{"; ".join([standing(n)] + flags(n))}]', n.body.split('\n\n')[0]]
+    for i, name, what, _, on in steps(n):
+        out.append(f'{i}. **{name}.** {what}')
+        for x in on:
+            if x in by and x not in told: told.add(x); o = by[x]; out.append(f'   - {o.claim}{"" if o.claim[-1:] in ".?!:" else "."} {clip(o.body, 190)}' + (f' (When: {o.get("when")})' if o.get('when') else '') + (f' [{x}]' if len(o.body) > 190 or flags(o) else ''))
+    return '\n'.join(out)
+
+
 def beside(n, most=3):
     """What lies next to a lesson: one short step, by what they share. A relation somebody wrote down counts most, then the same evidence, the same step of the same way, the same tool."""
     near = {}; add = lambda o, k: o != n.id and near.__setitem__(o, near.get(o, 0) + k); L = {x.id: x for x in lessons()}; ev = {d for k, d in known(n) if k in ('eye', 'held', 'user') and '-' in d}; use = {u.split('@')[0] for u in n.many('uses')}
@@ -330,7 +340,7 @@ def entity(name):
     """Everything about one name, or nothing if there is no such name."""
     out = []; k = name.strip().rstrip('()').strip('`')
     for n in lessons():
-        if k in (n.id, n.name): out.append(full(n))
+        if k in (n.id, n.name): out.append(walk(n) if n.name.startswith('path/') else full(n))
     for n in records():
         if n.id == k:
             on = [x for x in lessons() if any(d == k for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{n.body}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
@@ -501,7 +511,7 @@ def main(a):
     if a[0] == 'map': return print(map_(a[1] if len(a) > 1 else None))
     if a[0] == 'guide': return print(guide(a[1]) if len(a) > 1 else map_())
     a = a[1:] if a[0] == 'know' else a; q = ' '.join(a); by = {n.id: n for n in lessons()}
-    if len(a) > 1 and all(last(x) in by for x in a): return print('\n\n'.join(full(by[last(x)], short=True) for x in a))  # several opened at once
+    if len(a) > 1 and all(last(x) in by for x in a): return print('\n\n'.join(walk(by[last(x)]) if by[last(x)].name.startswith('path/') else full(by[last(x)], short=True) for x in a))  # several opened at once
     if len(a) == 1 or re.fullmatch(r'[\w./-]+\(?\)?', q):
         e = entity(q)
         if e:

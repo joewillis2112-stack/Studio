@@ -1,7 +1,6 @@
 ---
 claim: The way to a picture that passes for a photograph
 known: noticed bench, three, found, four by studio, camera
-known: source read-every-condition-or-none
 calls: /photos?|photograph\w*|photo-?real\w*|snapshots?|(?:realistic|real) (?:picture|image|still)s?|(?:cell ?phone|phone|camera|polaroid) (?:picture|image|shot|quality|level)s?|(?:picture|image|still)s? of|product shots?|studio lighting/
 asks: which example to copy from, photo, photorealistic, photograph, realistic picture, cell phone image, snapshot, product photo, looks real, steps, order
 cue: Need a picture that looks like a real snapshot, where to start

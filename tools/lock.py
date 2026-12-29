@@ -42,8 +42,8 @@ def judge(ref):
     """(the newest version that counts, [changes without permission that nobody has dealt with])"""
     seal = git('log', '--diff-filter=A', '--format=%H', ref, '--', KEEPERS).split('\n')[-1]
     if not seal: return ref, []
-    shallow = git('rev-parse', '--is-shallow-repository') == 'true'; law = keepers(seal); bad = []
-    for c, who, user, what in changes(ref if shallow else f'{seal}..{ref}'):
+    law = keepers(seal); bad = []
+    for c, who, user, what in changes(f'{seal}..{ref}'):  # what came before there was a lock is as it is; in a shallow copy the oldest commit there stands in for the first
         if user or who & law:
             if KEEPERS in git('show', '--format=', '--name-only', '-m', '--first-parent', c).split('\n'): law = keepers(c); done = dealt(c); bad = [b for b in bad if not any(b[0].startswith(d) for d in done)]
         else: bad.append((c, who, what))

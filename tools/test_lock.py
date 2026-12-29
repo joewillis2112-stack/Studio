@@ -58,6 +58,6 @@ if __name__ == '__main__':
             p = os.path.join(a, os.path.relpath(d, SRC)); os.makedirs(p, exist_ok=True)
             if f.endswith(('.md', '.py', '.mjs', '.js', '.sh', '.json', '.bin', '.tsv')) or f in ('pre-push', '.gitignore'): shutil.copy(os.path.join(d, f), p)
             else: open(os.path.join(p, f), 'w').close()  # pictures and films: only that they are there
-    sh(a, 'git init -q -b main; ci "the library, locked"; echo >> docs/PLAN.md; ci work; echo >> docs/PLAN.md; ci "more work"; cd ..; git clone -q --bare seed hub0', KEEP); W = [(n, f, False, base) for n, f in STOP.items()] + [(n, f, True, base) for n, f in GO.items()]
+    sh(a, 'git init -q -b main; mv library/KEEPERS.md ..; ci "before there was a lock"; echo "" >> CLAUDE.md; ci "anybody could"', OTHER); sh(a, 'mv ../KEEPERS.md library/; ci "the library, locked"; echo >> docs/PLAN.md; ci work; echo >> docs/PLAN.md; ci "more work"; cd ..; git clone -q --bare seed hub0', KEEP); W = [(n, f, False, base) for n, f in STOP.items()] + [(n, f, True, base) for n, f in GO.items()]
     with ThreadPoolExecutor(os.cpu_count() or 4) as ex: bad = [x for x in ex.map(lambda w: tried(*w), W) if x]
     shutil.rmtree(base); print(f'{len(STOP)} ways in tried, {len(GO)} kinds of honest work' + (': the lock holds, and the work goes out' if not bad else '\n  ' + '\n  '.join(bad))); sys.exit(bool(bad))

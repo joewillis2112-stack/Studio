@@ -48,7 +48,7 @@ def hash_of(*things): import hashlib; return hashlib.sha1(b'|'.join(np.round(t, 
 
 # What real lights are: colour in kelvin (or as r, g, b for a coloured one), how green it leans (tubes and cheap LEDs do), and how strong it is: lumens for a lamp, for the sky and sun the lux that reach open ground.
 # Blender's watt is 100 lumens here, and its watt per square metre 100 lux (measured, 2026-12-28), so a bulb and the sun can share a picture at their true strengths.
-LIGHTS = dict(candle=(1900, 0, 12), bulb=(2700, 0, 800), halogen=(3000, 0, 800), led=(3000, .04, 800), tube=(4000, .09, 2500), screen=(7200, 0, 80), red=((1, .012, .004), 0, 150), green=((.03, 1, .06), 0, 300), blue=((.012, .04, 1), 0, 60),
+LIGHTS = dict(candle=(1900, 0, 12), sodium=((1, .46, .035), 0, 10000), bulb=(2700, 0, 800), halogen=(3000, 0, 800), led=(3000, .04, 800), tube=(4000, .09, 2500), screen=(7200, 0, 80), red=((1, .012, .004), 0, 150), green=((.03, 1, .06), 0, 300), blue=((.012, .04, 1), 0, 60),
               flash=(5600, 0, 600), strobe=(5600, 0, 1000000), sun=(5400, 0, 100000), low_sun=(3300, 0, 10000), overcast=(6800, 0, 10000), shade=(8500, 0, 10000), dusk=(9500, 0, 300), moon=(4100, 0, .2))
 
 
@@ -222,6 +222,8 @@ class Film:
         objs = [o for o in dst.objects if o]
         # Some files also hold the demo the pieces were made for (a whole ball of grass): not a piece.
         objs = [o for o in objs if 'geometry_nodes' not in o.name and 'geonodes' not in o.name]
+        # Others hold their animator's handles and labels (one put NO KEY on our garage wall, and lifted its tool chest off the floor): never drawn, never measured.
+        objs = [o for o in objs if not o.name.lower().startswith(('wdg', 'wgt', 'widget', 'cs_')) and not (o.type == 'MESH' and not o.data.materials and o.hide_render)]
         level = lambda o: int(o.name.split('_LOD')[1][0]) if '_LOD' in o.name else 0
         base = lambda o: o.name.split('_LOD')[0]
         kept = {}
@@ -630,15 +632,17 @@ class Film:
 
     # -- camera
 
-    def camera(self, keys, lens=None, fstop=None, focus=None, shake=0.0, cut=None, roll=0.0):
+    def camera(self, keys, lens=None, fstop=None, focus=None, shake=0.0, cut=None, roll=0.0, fisheye=0):
         """keys: [(seconds, position, look at)], eased between. focus: a point in sharp focus. shake: metres of hand sway. roll: degrees off level (nobody holds a camera straight).
         cut: the second this camera takes over; call once a shot.
         lens, fstop: as on a full-size camera. Leave both out after photo(camera='phone' | 'compact' | 'old' | 'studio' | 'ds') and they are that camera's own: small ones can't blur a background much, and one camera's blur with
         another's grain is "a $3000 camera ... surrounded by a background that looked like much more like an iPhone image" (the user, 2026-12-28)."""
-        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17), studio=(85, 8), ds=(33, 30)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
+        own = dict(phone=(26, 9.8), compact=(35, 17), old=(35, 17), studio=(85, 8), ds=(33, 30), doorbell=(16, 22), bw35=(50, 4)).get(getattr(self, 'body', None)); wide = (lens or (own or (35, 0))[0]) / (fstop or (own or (0, 2.8))[1])
         if own and wide > 1.7 * own[0] / own[1]: print(f'camera: a {self.body} cannot blur a background this much ({wide / (own[0] / own[1]):.1f} times too much). Leave lens and fstop out', flush=True)
         lens, fstop = lens or (own or (35, 0))[0], fstop or (own or (0, 2.8))[1]; d = bpy.data.cameras.new('camera')
         d.lens, d.sensor_width = lens, 36
+        if fisheye:  # degrees across the picture's diagonal: a doorbell about 150
+            d.type = 'PANO'; c = d if hasattr(d, 'panorama_type') else d.cycles; c.panorama_type = 'FISHEYE_EQUISOLID'; c.fisheye_fov = math.radians(min(360, fisheye * 1.3)); w, h = self.size; c.fisheye_lens = 36 * math.hypot(1, h / w) / 2 / (2 * math.sin(math.radians(fisheye) / 4))
         d.clip_end = 20000
         if focus is not None:
             d.dof.use_dof, d.dof.aperture_fstop = True, fstop

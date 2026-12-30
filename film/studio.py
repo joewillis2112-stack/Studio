@@ -242,7 +242,16 @@ class Film:
         base = lambda o: o.name.split('_LOD')[0]
         kept = {}
         for o in objs: kept.setdefault(base(o), []).append(o)
-        return [min(v, key=lambda o: abs(level(o) - lod)) for v in kept.values()]                      # one of each
+        drops = lambda a, b: len(b) == len(a) + 1 and any(b[:i] + b[i + 1:] == a for i in range(len(b)))  # a slip of its maker: `boots_dirt_r_LOD0` beside `boots_dirty_r_LOD1` is one boot, not two
+        for a in list(kept):
+            if (b := next((b for b in kept if '_LOD' in kept[a][0].name and drops(a, b) and not {level(o) for o in kept[a]} & {level(o) for o in kept[b]}), None)): kept[b] += kept.pop(a)
+        best = [min(v, key=lambda o: abs(level(o) - lod)) for v in kept.values()]                      # one of each
+        for o in best:  # some hang their material on the object and leave the mesh's own place empty: whoever goes through a mesh's materials falls over it
+            if o.type != 'MESH' or not any(s.link == 'OBJECT' and s.material for s in o.material_slots): continue
+            if o.data.users > 1: o.data = o.data.copy()
+            for x in o.material_slots:
+                if x.link == 'OBJECT' and (m := x.material): x.link = 'DATA'; x.material = m
+        return best
 
     def model(self, id, at=(0, 0, 0), turn=0, tilt=(0, 0), scale=1, res='2k', only=None, center=True, parent=None):
         """A Poly Haven model, set on the ground at a place. only: a part of the names to keep."""
@@ -497,6 +506,20 @@ class Film:
         if say: print(f'physics: {len(things)} things, {len(bad)} wrong', *bad[:12], flush=True)
         return bad
 
+    def lighten(self, most=9e6):
+        """Scanned trees come with every needle: five of them are 22 million faces, more than this machine can draw, and it is killed without a word (2026-12-30). So leaves and needles are thinned, evenly, until everything together is under `most` faces. render.py calls it. Returns (faces before, after)."""
+        own = {o.data for o in self.scene.objects if o.type == 'MESH' and not o.hide_render}; big = [m for m in own if len(m.polygons) > 3e5]; was = sum(len(m.polygons) for m in own); rest = was - sum(len(m.polygons) for m in big)
+        if was <= most or not big: return was, was
+        keep = max(.08, (most - rest) / (was - rest)); g = bpy.data.node_groups.new('thin', 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); n, l = g.nodes.new, g.links.new
+        a, z, isle, pick, cut = n('NodeGroupInput'), n('NodeGroupOutput'), n('GeometryNodeInputMeshIsland'), n('FunctionNodeRandomValue'), n('GeometryNodeDeleteGeometry'); pick.data_type = 'BOOLEAN'; cut.domain = 'FACE'
+        next(x for x in pick.inputs if x.name == 'Probability').default_value = 1 - keep; l(isle.outputs['Island Index'], pick.inputs['ID']); l(a.outputs[0], cut.inputs[0]); l(next(x for x in pick.outputs if x.type == 'BOOLEAN'), cut.inputs['Selection']); l(cut.outputs[0], z.inputs[0])
+        for m in big:
+            t = bpy.data.objects.new('thin', m); self.scene.collection.objects.link(t); x = t.modifiers.new('thin', 'NODES'); x.node_group = g; get = lambda: bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get()), preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get()); new = get()
+            if not .5 * keep < len(new.polygons) / len(m.polygons) < min(1, 1.6 * keep + .02): bpy.data.meshes.remove(new); t.modifiers.clear(); x = t.modifiers.new('thin', 'DECIMATE'); x.ratio = keep; new = get()  # one piece, not many: coarser instead of thinner
+            for o in [o for o in self.scene.objects if o is not t and o.type == 'MESH' and o.data == m]: o.data = new
+            bpy.data.objects.remove(t)
+        return was, sum(len(m.polygons) for m in {o.data for o in self.scene.objects if o.type == 'MESH' and not o.hide_render})
+
     def look_over(self, ground=None):
         """What a sharp eye would catch, said at every look without being asked (render.py calls it): lights that tell two stories, placed models that hover, are sunk into something or pass through each other, a download that is
         several things, and, in a photograph, scanned things as clean as they came. Quiet about whatever the film checked itself. Returns what it said.
@@ -542,9 +565,30 @@ class Film:
         if several: say.append(', '.join(f'{a} is {k} separate things side by side' for a, k in dict(several).items()) + ': `only=` keeps some of them')
         if getattr(self, 'camera_faults', None) is not None:
             clean = list(dict.fromkeys(r.name.split('.')[0] for r in things if not any(m.material and m.material.get('worn') for x in self._parts(r) for m in x.material_slots)))
+            whole = [(r.name.split('.')[0], self._points(r)) for r in things] + [(max(g, key=lambda x: (x[2] - x[1]).max())[0].name.split('.')[0], np.vstack([self._points(o) for o, *_ in g])) for h in set(heap) if (g := [x for x, k in zip(mine, heap) if k == h and x[0].type == 'MESH'])]
+            if self._subject is not None and self.scene.camera and (near_it := self._in_focus(whole)) and near_it[1] < .29: say.append(f'{near_it[0]}, which the camera is on, fills {100 * near_it[1]:.0f}% of the picture. In 38,000 real snapshots the thing photographed fills about two thirds, and three in four fill over 29%: go closer, unless the place is what the picture is of')
             if clean: say.append('as clean as they were downloaded: ' + ', '.join(clean[:8]) + '. `film.weather([...])`, by how each has lived')
         if (k := sum(o.name.startswith('start_block') and not o.hide_render for o in self.scene.objects)): say.append(f'{k} grey starting blocks are still in it (tools/new.py): your own things go there')
+        if self.scene.camera and (shut := self._shut_in(D)): say.append(shut)
         print('look over: ' + ('\nlook over: '.join(say) if say else f'nothing wrong ({n} things looked at)'), flush=True); return say
+
+    def _shut_in(self, D):
+        """Does something stand between the lens and what it looks at? A camera in the branches of a tree, or in a wall, draws black, and nothing else says why."""
+        c = self.scene.camera; M = c.matrix_world; at = M.translation; far = (self._subject - at).length if self._subject is not None else 3.0; frame = c.data.view_frame(scene=self.scene) if c.data.type == 'PERSP' else None
+        if not frame or far < .05: return None
+        x0, x1, y0, y1, z = min(v.x for v in frame), max(v.x for v in frame), min(v.y for v in frame), max(v.y for v in frame), frame[0].z; near = {}; n = 0
+        for i in range(12):
+            for j in range(12):
+                d = (M.to_3x3() @ Vector((x0 + (i + .5) / 12 * (x1 - x0), y0 + (j + .5) / 12 * (y1 - y0), z))).normalized(); n += 1; hit, p, _, _, o, _ = self.scene.ray_cast(D, at, d, distance=max(.05, .6 * far))
+                if hit: near[o.name.split('.')[0]] = near.get(o.name.split('.')[0], 0) + 1
+        k = sum(near.values()); return f'the camera is shut in: {100 * k / n:.0f}% of the picture is taken up by what stands between it and what it looks at, most of it {max(near, key=near.get)}' if k > .6 * n else None
+
+    def _in_focus(self, whole):
+        """(the thing the camera is focused on, how much of the picture it fills: the square root of its box's share, as real snapshots were measured), or None when that is a surface or a whole place. whole: [(name, its points)]."""
+        from bpy_extras.object_utils import world_to_camera_view as see
+        at = np.array(self._subject); hit = [(np.prod(np.ptp(P, 0) + .002), n, P) for n, P in whole if not re.match('slab|ground|floor|wall|table|tile', n) and .02 < np.ptp(P, 0).max() < 1.2 and (at > P.min(0) - .02).all() and (at < P.max(0) + .02).all()]
+        if not hit: return None
+        _, name, P = max(hit, key=lambda h: h[0]); q = np.array([tuple(see(self.scene, self.scene.camera, Vector(p)))[:2] for p in P[::max(1, len(P) // 600)]]).clip(0, 1); w, h = np.ptp(q, 0); return name, float(math.sqrt(w * h))
 
     def _ray(self, those, at, way, D):
         """The first of `those` straight up (1) or down (-1) from a point: (height, object), or None."""

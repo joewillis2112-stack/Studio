@@ -16,7 +16,7 @@ PARTS = dict(library=['library'], workflow=['CLAUDE.md', '.claude', 'tools', 'st
 REF = 'refs/remotes/origin/backup'
 TESTS = ('test_library.py', 'test_gate.py', 'test_lock.py', 'test_backup.py')
 # what is measured: (what it is, which way is better, how much worse is still the same)
-MARKS = dict(first=('strangers\' questions answered by the first lesson, %', 1, 1.5), three=('in the first three, %', 1, 1.5), ten=('in ten, %', 1, 1.5), own=('our own questions answered, %', 1, 0), caught=('planted faults caught, %', 1, 0),
+MARKS = dict(first=('strangers\' questions answered by the first lesson, %', 1, 1.5), three=('in the first three, %', 1, 1.5), ten=('in ten, %', 1, 1.5), foreign=('requests answered with another kind of thing first, %', -1, 2), own=('our own questions answered, %', 1, 0), caught=('planted faults caught, %', 1, 0),
              answer=('tokens an answer takes', -1, 25), front=('tokens every session starts with', -1, 80), alike=('pairs of lessons that say nearly the same', -1, 1), unbacked=('lessons on one instance\'s word, %', -1, 1))
 
 
@@ -42,12 +42,12 @@ def tests():
 
 def health(said):
     """In numbers: does it find what is needed, what does it cost, is it tidy?"""
-    f = lambda p: re.search(p, said); a, b, c = f(r'first (\d+)%, in the first three (\d+)%, in ten (\d+)%'), f(r'(\d+) of (\d+) of our own questions answered, about (\d+) tokens'), f(r'(\d+) of (\d+) planted faults caught'); N = L.lessons(); near = set()
+    f = lambda p: re.search(p, said); a, b, c = f(r'first (\d+)%, in the first three (\d+)%, in ten (\d+)%'), f(r'(\d+) of (\d+) of our own questions answered, about (\d+) tokens'), f(r'(\d+) of (\d+) planted faults caught'); w = f(r'wrong kind of thing (\d+)% first'); N = L.lessons(); near = set()
     for n in N:
         for _, o in L.alike(n.claim, n.body, skip={n.id}):
             if not (n.name.startswith('path/') and o.name.startswith('path/')): near.add(tuple(sorted((n.id, o.id))))
     start = subprocess.run([sys.executable, at('tools/spark.py'), 'start'], capture_output=True, text=True, env={**os.environ, 'CLAUDE_CODE_REMOTE_SESSION_ID': 'session_01SomebodyNewSomebody00'}).stdout
-    return dict(first=int(a[1]), three=int(a[2]), ten=int(a[3]), own=round(100 * int(b[1]) / int(b[2])), answer=int(b[3]), caught=round(100 * int(c[1]) / int(c[2])), front=round((len(L.read('CLAUDE.md')) + len(start)) / 4), alike=len(near),
+    return dict(foreign=int(w[1]) if w else 0, first=int(a[1]), three=int(a[2]), ten=int(a[3]), own=round(100 * int(b[1]) / int(b[2])), answer=int(b[3]), caught=round(100 * int(c[1]) / int(c[2])), front=round((len(L.read('CLAUDE.md')) + len(start)) / 4), alike=len(near),
                 unbacked=round(100 * sum(not n.meta.get('proof') and L.standing(n) in ('a hunch', 'held twice, for one instance') for n in N) / len(N)), lessons=len(N), records=len(L.records()), pieces=len(L.pieces()))
 
 
@@ -65,7 +65,7 @@ def keep(why=''):
     if git('status', '--porcelain', '-uno'): sys.exit('Commit first: what is kept is what is on main.')
     if head != git('rev-parse', 'origin/main'): sys.exit('What is kept is what everybody has: bring this and origin/main together first, and push.')
     if (bad := lock.truth()[1]): sys.exit(f'Something came in without permission: {bad[0][2]}. Deal with it first (keeper undo, or keep).')
-    B = every(); print('trying everything, about a minute ...', flush=True); wrong = L.check(); fails, said = tests()
+    B = every(); print('trying everything, about a minute ...', flush=True); wrong = L.check(); fails, said = tests(); import gate; fails += gate.again(True, lambda s: None)  # (afterwards: one of them needs the machine to itself)
     if wrong or fails: sys.exit('Not kept. A backup is a version that works:\n' + '\n'.join([*[' '.join(map(str, w)) if isinstance(w, tuple) else str(w) for w in wrong], *fails]))
     now = health(said); less = worse(B[0][3], now) if B else []
     if less and not why: sys.exit('Not kept. It works, but it does worse than the last one:\n  ' + '\n  '.join(less) + '\nMend it, or say why that is right: --because "..."')

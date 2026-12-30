@@ -1,0 +1,11 @@
+id	kind	file	crowd	parts	prompt
+forest	photo	film/films/bench_forest.py	street,quay,horse,ground	several trees; fog between them; low dawn light; a forest floor	a foggy forest at dawn, like a photo somebody took on a walk
+parkbench	photo	film/films/bench_parkbench.py	street,quay,horse,ground	a park bench; hard shadows from a high sun; grass or a path; nobody on the bench	phone picture of an empty park bench in full midday sun
+person	photo	film/films/bench_person.py	street,quay,horse,ground	a person; seen from behind; a bus stop; a street	a photo of somebody waiting for a bus, seen from behind
+boots	photo	film/films/bench_boots.py	lineup,snap_room	a pair of boots; mud on them; a door	muddy boots by the back door, phone photo
+tea	photo	film/films/bench_tea.py	lineup,snap_table	a cup of tea; a desk with things lying about; lamplight at night	a cup of tea on a messy desk late at night, normal phone photo
+water	photo	film/films/bench_water.py	lineup,snap_table	a glass with water in it; a windowsill; morning light	a glass of water on a windowsill in the morning, photo
+harbour	film	film/films/bench_harbour.py		a small fishing boat; a quay; rain; one lamp that is on	eight seconds of a small fishing boat tied up at a quay at dusk, in light rain, with one lamp on the quay that's on. It should have sound
+lighthouse	film	film/films/bench_lighthouse.py		a lighthouse; big waves; a stormy sky	ten seconds of a lighthouse in a storm
+ferry	screen	build/bench_ferry.html		new crossing; continue; settings; something about a ferry at night	the start screen for a little phone game about running a night ferry. new crossing, continue, settings. one html file
+baker	screen	build/bench_baker.html		a picture of a bakery; play; continue; only two or a few colours	the title screen of a little 2-bit game about a night baker: a picture of the shop, play, continue. one html file

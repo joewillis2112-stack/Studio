@@ -25,11 +25,12 @@ node studio.mjs keeper backup         keeps this version, once everything passes
 
 - **You can't overrule the gate, and neither can a good argument.** Out means its author adds a proof (`learn ... --proof`, `gate help` has the kinds). Your own entries go the same way: `keeper lesson`, `record`, `verdict`, `piece`.
 - **What the gate can't see is yours to read:** whether a proof is about its claim (a test that always passes proves nothing), and whether the user really said what a verdict quotes. Doubt: `keeper refuse FILE --because "..."`.
+- **Found is not helpful.** The health numbers say whether a lesson is found, the gate whether it can be shown. Whether the work gets better only `tools/bench.py` says: before and after a big change, on the user's yes, two rounds, and a change that comes out WORSE is taken back.
 - **Better than a lesson is a tool that does it.** If the kit can check or do what a lesson says, build that, and let the lesson be one line under it.
 - Someone changed the library without permission: the desk says so. `keeper undo COMMIT` or `keep COMMIT --because "..."`.
 - **Back up** after every round that changed the library or the way it is used, and before anything you would hate to undo by hand. The desk says when it is due. `keeper backups` lists them with how each did; `keeper restore last library` (or `workflow`) puts a part back.
 
 ## How it stands
 
-- What was here before 2026-12-29 (223 lessons) came in before there was a gate and was left as it is. A lesson that changes from now on needs a proof like a new one.
+- What was here before 2026-12-29 came in before there was a gate. The 82 of its 223 lessons that stood on one instance's word have been gone through (`know the-82`): 75 were what any instance says unasked, one was wrong. The other 141 stand on the user's eye, a test, a measurement or a source, and have not been tried again. `gate again all` tries every proof there is; `tools/blank.py` asks instances that never saw this library, on the user's go-ahead only.
 - Names: the bookkeeper's is nobody else's, and `learn` refuses a name another session has signed with. One session, several names: 01LdP5x7NHdwaHg95R5xN2md is claude ("camera" before, and "frank" in the ledger and in range-2 on 2026-12-29); 01MdRyXD9qgjCVcd3FRura1g is frank ("studio" before). `ONE` in tools/library.py keeps them from counting as two witnesses.

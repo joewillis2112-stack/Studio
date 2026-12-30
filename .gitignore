@@ -5,3 +5,8 @@ node_modules
 build/
 __pycache__/
 .claude/settings.local.json
+# raw numbers and scenes: made again from the code
+*.exr
+*.blend
+*.wav
+*.npy

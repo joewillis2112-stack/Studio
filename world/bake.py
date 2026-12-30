@@ -13,10 +13,10 @@ from mathutils import Matrix, Vector
 from studio import CACHE, ROOT, Film
 
 a = argparse.ArgumentParser(); a.add_argument('name'); a.add_argument('--draft', action='store_true'); a.add_argument('--only', default='set,light,ground,pano,fire,parts'); a = a.parse_args()
-steps, DIR = a.only.split(','), os.path.join(HERE, 'games', a.name); sys.path.insert(0, DIR)
+steps, DIR = a.only.split(','), os.path.join(HERE, 'games', a.name); sys.path[:0] = [DIR, HERE]
 bad = set(steps) - {'set', 'light', 'ground', 'pano', 'fire', 'parts'}; bad and sys.exit(f'no such step: {", ".join(bad)}. There are set, light, ground, pano, fire, parts')
 OUT = os.path.join(STUDIO, 'build', 'world', a.name); os.makedirs(OUT, exist_ok=True)
-import place
+import place, marked
 ATLAS, LIGHT, SAMPLES = (2048, 512, 12) if a.draft else (4096, 2048, 48)
 T0 = time.time()
 def say(*x): print(f'[{time.time() - T0:5.0f}s]', *x, flush=True)
@@ -231,4 +231,5 @@ if 'parts' in steps:                                                            
             dump(name + (str(i) if name == 'stick' else ''), o, o.data.uv_layers[0].name)
         for o in list(film.scene.objects): bpy.data.objects.remove(o)
     json.dump(pics, open(os.path.join(OUT, 'parts.json'), 'w'), indent=1)
+now = marked.mark(DIR); marked.note(OUT, steps, now, a.draft); [say(x) for x in marked.stale(OUT, now)]
 say('done')

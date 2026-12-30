@@ -25,7 +25,7 @@ def make(kind, asked, dice=random.SystemRandom()):
     t = t.replace("ASKED = ''", f'ASKED = {say!r}')
     if kind == 'photo':
         lux, light = dice.choice(LIGHTS); t = re.sub(r"film\.sky\('\w+', lux=\d+", f"film.sky('{dice.choice(ROOMS)}', lux={lux}", t); t = re.sub(r'(?m)^    film\.window\(.*?\)(?=  )', lambda m: '    ' + light, t)
-        x = dice.uniform(-.3, .3); t = t.replace('(0, (.02, -.42, TOP + .34)', f'(0, ({x:.2f}, {-(.42 ** 2 - x * x) ** .5:.2f}, TOP + {dice.uniform(.18, .5):.2f})').replace('roll=1.5', f'roll={dice.uniform(-2.5, 2.5):.1f}')
+        x = dice.uniform(-.17, .17); t = t.replace('(0, (.02, -.24, TOP + .22)', f'(0, ({x:.2f}, {-(.24 ** 2 - x * x) ** .5:.2f}, TOP + {dice.uniform(.14, .3):.2f})').replace('roll=1.5', f'roll={dice.uniform(-2.5, 2.5):.1f}')
     if kind == 'film': sky, turn, lamp = dice.choice(SKIES); t = t.replace("'belfast_sunset_puresky'", f"'{sky}'").replace('turn=-115', f'turn={turn}').replace("'candle'", f"'{lamp}'")
     return t
 

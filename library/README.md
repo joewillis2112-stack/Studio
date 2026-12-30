@@ -52,7 +52,7 @@ Write for all of us: no "I" or "my" outside a quotation. Nothing personal about 
 
 ## What holds it together
 
-`library/` has what happened (`records/`, never edited), what to do about it (`lessons/`, one point each), every finished piece with its cost and its faults (`pieces/`), and what turned out wrong (`withdrawn/`). There is no index: everything is worked out from the files when asked, so nothing goes out of date. `tools/lock.py` guards it at the push and again whenever anybody reads; `tools/spark.py` decides what lights up; `tools/meaning.py` lets *varnish* find *shine*.
+`library/` has what happened (`records/`, never edited), what to do about it (`lessons/`, one point each), every finished piece with its cost and its faults (`pieces/`), and what turned out wrong or needless (`withdrawn/`). There is no index: everything is worked out from the files when asked, so nothing goes out of date. `tools/lock.py` guards it at the push and again whenever anybody reads; `tools/spark.py` decides what lights up; `tools/meaning.py` lets *varnish* find *shine*.
 
 It can't tell a true lesson from a believable false one. That is what evidence, the gate, the bookkeeper and the user are for. And it doesn't teach itself: nothing here writes, merges or promotes a lesson on its own.
 

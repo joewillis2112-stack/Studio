@@ -2,11 +2,11 @@
 import os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import lock, test_gate as T
-SAID = "209 questions by strangers: the right lesson first {}%, in the first three 94%, in ten 96%\\n96 of 96 of our own questions answered, about 169 tokens each\\n24 of 24 planted faults caught"
+SAID = "60 requests nobody here had seen: about the wrong kind of thing 12% first, 9% of the first five\\n209 questions by strangers: the right lesson first {}%, in the first three 94%, in ten 96%\\n96 of 96 of our own questions answered, about 169 tokens each\\n24 of 24 planted faults caught"
 GUEST, NEXT = T.GUEST, T.NEXT
 
 
-def backup(at, first=84, why='', fail='', who=None): return T.sh(at, 'python3', '-c', f"import sys; sys.path.insert(0, 'tools'); sys.dont_write_bytecode = True; import backup; backup.tests = lambda: ({[fail] if fail else []!r}, '{SAID.format(first)}'); backup.keep({why!r})", who=who)
+def backup(at, first=84, why='', fail='', who=None): return T.sh(at, 'python3', '-c', f"import sys; sys.path.insert(0, 'tools'); sys.dont_write_bytecode = True; import backup, gate; gate.again = lambda *a: []; backup.tests = lambda: ({[fail] if fail else []!r}, '{SAID.format(first)}'); backup.keep({why!r})", who=who)
 def keeper(at, *a, who=None): return T.studio(at, 'keeper', *a, who=who)
 
 

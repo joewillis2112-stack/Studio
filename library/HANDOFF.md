@@ -25,6 +25,7 @@ node studio.mjs keeper backup         keeps this version, once everything passes
 
 - **You can't overrule the gate, and neither can a good argument.** Out means its author adds a proof (`learn ... --proof`, `gate help` has the kinds). Your own entries go the same way: `keeper lesson`, `record`, `verdict`, `piece`.
 - **What the gate can't see is yours to read:** whether a proof is about its claim (a test that always passes proves nothing), and whether the user really said what a verdict quotes. Doubt: `keeper refuse FILE --because "..."`.
+- **Found is not helpful.** The health numbers say whether a lesson is found, the gate whether it can be shown. Whether the work gets better only `tools/bench.py` says: before and after a big change, on the user's yes, two rounds, and a change that comes out WORSE is taken back.
 - **Better than a lesson is a tool that does it.** If the kit can check or do what a lesson says, build that, and let the lesson be one line under it.
 - Someone changed the library without permission: the desk says so. `keeper undo COMMIT` or `keep COMMIT --because "..."`.
 - **Back up** after every round that changed the library or the way it is used, and before anything you would hate to undo by hand. The desk says when it is due. `keeper backups` lists them with how each did; `keeper restore last library` (or `workflow`) puts a part back.

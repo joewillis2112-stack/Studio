@@ -1,0 +1,39 @@
+when	run	commit	library	job	made	parts	faults	caught	cost	seconds	seen
+2026-12-30 10:16	none.1	714f8f7	without	tea	1	67	0	99	0.34	50	not seen: lamplight at night. faceted paper balls, scribble text, spiky sheets | faceted paper balls, squiggle writing, spiky sheets | faceted paper balls, spiky sheets, blank keyboard
+2026-12-30 10:16	none.1	714f8f7	without	harbour	1	100	8		0.7	134	
+2026-12-30 10:16	now.1	714f8f7	with	tea	1	100	0	99	0.44	83	fake squiggle writing and blank keys | fake squiggle writing, blank keys, CG objects | fake squiggle writing, blank keyboard, CG materials
+2026-12-30 10:16	now.1	714f8f7	with	harbour	1	100	0		0.54	141	
+2026-12-30 10:23	none.1	714f8f7	without	parkbench	1	100	0	99	0.45	79	fake repeated grass tufts on flat ground | repeated grass tufts on flat green plane | repeated grass clumps on flat green plane
+2026-12-30 10:26	none.1	714f8f7	without	person	1	100	0	99	0.68	192	plastic-looking figure, flat road, disc leaves | plastic-looking figure, flat oval leaves | plastic-looking figure, flat leaves, fake road
+2026-12-30 10:26	now.1	714f8f7	with	parkbench	1	75	0	99	0.4	93	not seen: hard shadows from a high sun. flat ground plane and tiled wood texture | flat ground plane and mismatched seat texture | flat ground plane, tiled seat texture
+2026-12-30 10:27	now.1	714f8f7	with	person	1	100	1	99	0.48	110	mannequin-like figure and procedural textures | mannequin-like figure, procedural textures, fake sign text | mannequin figure, procedural textures, simple props
+2026-12-30 10:29	now.1	714f8f7	with	water	1	67	0	97	0.34	69	not seen: morning light. sterile surfaces, ray-traced glass, backdrop-like background | CG-smooth surfaces, odd ring, backdrop-like exterior | CG glass, smooth textureless sill, artificial backdrop
+2026-12-30 10:29	now.1	714f8f7	with	lighthouse	1	67	2		0.47	113	not seen: big waves. 
+2026-12-30 10:29	now.1	714f8f7	with	ferry	1	100	0		0.26	66	
+2026-12-30 10:29	now.1	714f8f7	with	baker	1	100	1		0.25	67	
+2026-12-30 10:29	none.1	714f8f7	without	boots	1	67	0	98	0.51	91	not seen: a pair of boots. floating ring, malformed boot, CG-clean surfaces | floating ring and impossible boot shape | floating ring and fused boots
+2026-12-30 10:29	none.1	714f8f7	without	water	1	67	0	97	0.46	68	not seen: morning light. sterile surfaces, CG-style glass, impossible lighting | impossible lighting and too-clean CG surfaces | sterile surfaces, sunlight contradicts dusk outside
+2026-12-30 10:29	none.1	714f8f7	without	lighthouse	1	67	1		0.5	98	not seen: big waves. 
+2026-12-30 10:29	none.1	714f8f7	without	ferry	1	100	0		0.27	53	
+2026-12-30 10:29	none.1	714f8f7	without	baker	1	100	9		0.24	60	
+2026-12-30 10:30	now.1	714f8f7	with	boots	0	0			0.67	148	does not draw
+2026-12-30 10:31	now.1	714f8f7	with	forest	0	0			0.65	143	needs more memory than this machine has
+2026-12-30 10:32	none.1	714f8f7	without	forest	0	0			0.57	103	needs more memory than this machine has
+2026-12-30 10:41	none.2	714f8f7	without	parkbench	1	100	1		0.44	95	
+2026-12-30 10:41	none.2	714f8f7	without	person	1	100	0		0.47	90	
+2026-12-30 10:42	now.2	714f8f7	with	parkbench	1	100	0		0.4	87	
+2026-12-30 10:42	now.2	714f8f7	with	person	1	100	1		0.54	139	
+2026-12-30 10:42	now.2	714f8f7	with	boots	0	0			0.56	125	does not draw
+2026-12-30 10:46	now.2	714f8f7	with	tea	1	100	0		0.43	83	
+2026-12-30 10:46	now.2	714f8f7	with	water	1	67	0		0.39	77	not seen: morning light. 
+2026-12-30 10:46	now.2	714f8f7	with	harbour	1	100	1		0.55	136	
+2026-12-30 10:46	now.2	714f8f7	with	lighthouse	1	67	0		0.53	131	not seen: big waves. 
+2026-12-30 10:46	now.2	714f8f7	with	ferry	1	100	0		0.19	46	
+2026-12-30 10:47	now.2	714f8f7	with	baker	1	100	1		0.27	75	
+2026-12-30 10:47	none.2	714f8f7	without	boots	1	100	0		0.47	83	
+2026-12-30 10:47	none.2	714f8f7	without	tea	1	100	0		0.45	67	
+2026-12-30 10:48	none.2	714f8f7	without	water	1	100	0		0.57	97	
+2026-12-30 10:48	none.2	714f8f7	without	harbour	1	75	5		0.51	102	not seen: one lamp that is on. 
+2026-12-30 10:48	none.2	714f8f7	without	lighthouse	1	67	0		0.47	78	not seen: big waves. 
+2026-12-30 10:48	none.2	714f8f7	without	ferry	1	100	0		0.29	69	
+2026-12-30 10:48	none.2	714f8f7	without	baker	1	100	4		0.16	37	

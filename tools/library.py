@@ -274,21 +274,48 @@ def points():
 WEIGHT = dict(lesson=1.35, record=.9, tool=1, guide=.7, piece=.8, file=.7, command=.9, withdrawn=.7)
 
 
+# ---------------------------------------------------------------- what kind of thing is it about?
+SORT = dict(photograph='photo', film='film', world='3d', pixel='2d', screen='screen', phone='screen', game='game', real='photo', ui='screen', library='itself', tools='itself'); WAY = {'a-picture-that-passes-for-a-photograph': 'photo', 'a-film-or-still': 'film', 'a-2-bit-game': '2d', 'a-3d-game': '3d', 'a-screen': 'screen'}
+UNBACKED = .8  # one instance's word and nothing else comes after what something shows
+STRANGE = 22  # below this nothing here really answers
+FOREIGN = .55  # what is about another kind of thing counts for this much
+GOES = dict(photo={'photo', 'film'}, film={'photo', 'film'}, **{'2d': {'2d', 'game', 'screen'}, '3d': {'3d', 'game', 'screen', 'film'}}, screen={'screen', 'game'}, game={'2d', '3d', 'game', 'screen'})
+PLACE = re.compile(r'(?i)\b(?:at|in|on|under|over|by|near|with|through|behind|inside|beside|against|during|after|before|made of|full of|and)\b'); TALK = re.compile(r"(?i)\b(?:is|are|was|were|does|do|did|don't|can|could|how|what|why|where|which|when|who|should|too|not|no|looks?|look|i|my|me|it|its|you|we|this|that|keeps?|fails?|error|wrong)\b")
+
+
+@once
+def calls(): return [(WAY[n.id], re.compile(r'(?i)\b(?:' + n.get('calls').strip('/') + r')\b')) for n in lessons() if n.id in WAY and n.get('calls')]
+
+
+def sort_of(e):
+    """What an entry is about, or nothing when it is about everything: its folder says so."""
+    return (WAY.get(last(e[1])) or SORT.get(e[1].split('/')[0]) if e[0] == 'lesson' else SORT.get(e[3].split('/')[0]) if e[0] in ('tool', 'file', 'guide') else None)
+
+
+def wanted(q):
+    """What kind of thing a message is about: {'photo', 'film'}, {'2d', 'game', 'screen'} ... or nothing, when it doesn't say. A scene, and no word of what it is to become, is a picture."""
+    hit = {k for k, c in calls() if c.search(q)}; hit |= {'game'} if re.search(r'(?i)\bgames?\b', q) and not hit & {'2d', '3d'} else set(); hit -= {'film'} if hit & {'2d', '3d', 'game', 'screen'} else set()
+    if not hit and len(q.split()) <= 14 and PLACE.search(q) and not TALK.search(q): hit = {'photo'}
+    return set().union(*(GOES[k] for k in hit)) if hit else None
+
+
 def find(q, top=5):
     """Best first. What somebody said brings along the lessons that came of it."""
     Q, S = list(dict.fromkeys(words(q))), shelf(); N = len(S); df = {}
     for _, a, b, c in S:
         for w in set(a) | set(b) | set(c): df[w] = df.get(w, 0) + 1
     Q = list(dict.fromkeys(w if w in df else next(iter(difflib.get_close_matches(w, df, 1, .8)), w) for w in Q))  # a word nobody here has used is probably misspelt
-    mean = [max(1, sum(len(x[k]) for x in S) / N) for k in (1, 2, 3)]; out = []; at_ = points(); me = [round(x * 127) for x in meaning.meaning(q)] if at_ else []
+    mean = [max(1, sum(len(x[k]) for x in S) / N) for k in (1, 2, 3)]; about = wanted(q); out = []; at_ = points(); me = [round(x * 127) for x in meaning.meaning(q)] if at_ else []
     for x in S:
         s = hit = 0
         for w in Q:
             tf = sum(f * x[k + 1].count(w) / (.45 + .55 * len(x[k + 1]) / mean[k]) if len(x[k + 1]) else 0 for k, f in enumerate((2.6, 2.2, 1)))
             if tf: s += math.log(1 + (N - df[w] + .5) / (df[w] + .5)) * tf * 2.2 / (tf + 1.2); hit += 1
         s *= WEIGHT[x[0][0]] * (.7 if x[0][0] == 'tool' and not x[0][5] else 1) * (.55 + .45 * hit / max(1, len(Q))); m = max([0, *(sum(map(operator.mul, me, v)) for v in at_.get((x[0][0], x[0][1]), ()) if v)]) / 16129 if me else 0; s += 30 * m * WEIGHT[x[0][0]]
-        if s > 3: out.append((s, x[0]))
+        if s > 3: out.append((s if about is None or (k := sort_of(x[0])) is None or k in about else s * FOREIGN, x[0]))
+    weak = {n.name for n in lessons() if not n.meta.get('proof') and standing(n) in ('a hunch', 'held twice, for one instance')}; out = [(s * (UNBACKED if e[0] == 'lesson' and e[1] in weak else 1), e) for s, e in out]
     own = {e[1]: s for s, e in out if e[0] == 'lesson'}; out = [(s * (1.7 if e[0] in ('piece', 'record') and e[1] in q.lower().split() else 1), e) for s, e in out]
+    if about is None and out and max(s for s, _ in out) < STRANGE and 1 < len(q.split()) <= 14 and not TALK.search(q): out = [(s * (1 if sort_of(e) in (None, *GOES['photo']) else FOREIGN), e) for s, e in out]  # nobody here has a word for it, and it asks nothing: somebody describes a picture
     out.sort(key=lambda r: -r[0]); best, seen = [], set()
     for s, e in out[:max(top * 3, 15)] + [x for x in out[max(top * 3, 15):] if x[1][0] not in ('lesson', 'withdrawn')][:4]:
         if e[0] == 'record':  # what came of it answers the question; the record itself says why

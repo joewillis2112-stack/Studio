@@ -33,8 +33,12 @@ t = time.time()
 film = studio.Film(name, **{**getattr(mod, 'FILM', {}), **getattr(mod, 'TAKES', {}).get(a.take, {})}); film.take = a.take
 if a.take: name += '_' + a.take
 mod.build(film)
+was, now = film.lighten()
+if now < was: print(f'{was / 1e6:.0f} million faces are more than this machine can draw: leaves and needles thinned, down to {now / 1e6:.0f}')
 s = film.scene
 if a.samples: s.cycles.samples = a.samples
+heavy = sum(i.size[0] * i.size[1] * 4 * (4 if i.is_float else 1) for i in bpy.data.images if i.users) / 2 ** 30  # what the pictures on things take in memory once they are open
+if heavy > 5: s.render.use_simplify = True; s.cycles.texture_limit_render = '1024'; print(f'the pictures on things would take {heavy:.0f} GB: drawn from at 1024 pixels each, or the machine runs out of memory')
 if a.clay: s.view_layers[0].material_override = film.paint((.18, .18, .18), .75)  # (as dark as things really are, or the table throws up light it never would) everything plain grey: only the light is left to look at. Do this before judging any scene's light by eye
 s.render.resolution_percentage = a.size
 out = os.path.abspath(a.out or os.path.join(os.path.dirname(__file__), '..', 'build', 'film', name))

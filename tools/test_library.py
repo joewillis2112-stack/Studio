@@ -47,8 +47,16 @@ def strangers(_=None):
     """209 situations told by somebody who had never seen the library, one for each lesson there was on 2026-12-29. Nothing here was ever tuned on them, and nothing may be."""
     X = [l.split('\t') for l in open(os.path.join(H, 'strangers.tsv'), encoding='utf-8').read().strip().split('\n')]; ids = {n.id for n in L.lessons()}; X = [x for x in X if x[0] in ids]; at = []
     for id, q in X: r = [L.last(e[1]) for _, e in L.find(q, 40) if e[0] == 'lesson']; at.append(r.index(id) if id in r else 99)
-    one, three, ten = (sum(a < k for a in at) / len(at) for k in (1, 3, 10)); bad = [f'strangers find less than they did: {one:.0%} first, {three:.0%} in three, {ten:.0%} in ten (it was 84, 93 and 97)'] if one < .8 or three < .9 or ten < .95 else []
+    one, three, ten = (sum(a < k for a in at) / len(at) for k in (1, 3, 10)); bad = [f'strangers find less than they did: {one:.0%} first, {three:.0%} in three, {ten:.0%} in ten (it was 87, 95 and 99)'] if one < .8 or three < .9 or ten < .95 else []
     return f'{len(X)} questions by strangers: the right lesson first {one:.0%}, in the first three {three:.0%}, in ten {ten:.0%}', bad
+
+
+def unseen(_=None):
+    """Sixty requests written by an instance that had never seen this library, most about things nobody here has made. What comes up has to be about the kind of thing asked for: no 2-bit hint for a photograph."""
+    own = dict(photo=('photo', 'film'), film=('photo', 'film'), none=('photo', 'film'), game2d=('2d', 'game', 'screen'), game3d=('3d', 'game', 'screen', 'film'), screen=('screen', 'game', '2d', '3d')); X = [l.split('\t') for l in open(L.at('library/bench/requests.tsv'), encoding='utf-8').read().strip().split('\n')[1:]]; first = five = 0
+    for k, q in X:
+        R = [L.sort_of(e) for _, e in L.find(q, 6) if e[0] in ('lesson', 'tool')][:5]; five += sum(r is not None and r not in own[k] for r in R) / max(1, len(R)); first += bool(R) and R[0] is not None and R[0] not in own[k]
+    a, b = 100 * first / len(X), 100 * five / len(X); return f'{len(X)} requests nobody here had seen: about the wrong kind of thing {a:.0f}% first, {b:.0f}% of the first five', [] if a <= 17 and b <= 13 else ['requests bring up what belongs to another kind of thing (it was 12 and 9)']
 
 
 SAID = {  # what a message must light up; nothing at all where it says None. Most were really sent
@@ -220,7 +228,7 @@ def part(x):
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as t:
-        first = copy(os.path.join(t, 'a')); todo = [(crowd, first, t), (strangers, None, t), (signals, None, t), (exam, None, t), (harm, first, t), (sweep, first, t), (uprooted, first, t), (changed, first, t)]; wrong = 0
+        first = copy(os.path.join(t, 'a')); todo = [(crowd, first, t), (strangers, None, t), (unseen, None, t), (signals, None, t), (exam, None, t), (harm, first, t), (sweep, first, t), (uprooted, first, t), (changed, first, t)]; wrong = 0
         with ProcessPoolExecutor(os.cpu_count() or 4) as ex:
             for say, bad in ex.map(part, todo): wrong += len(bad); print(say + ''.join('\n  ' + b for b in bad), flush=True)
     print('the library works' if not wrong else f'{wrong} FAILED'); sys.exit(bool(wrong))

@@ -6,7 +6,7 @@ asks: prompt, request, style, quality level, realistic, studio quality, nintendo
 cue: How do I match the lighting to what my request actually said
 cue: what does realistic mean for this request
 since: 2026-12-28 camera
-confirmed: 2026-12-29 frank
+confirmed: 2026-12-29 claude
 ---
 Realistic is not a look. Read the request for three separate things and put each where it says, however good or bad that is. What it doesn't say, choose from who took it and why. Never steer towards the look of the last picture, and don't ask if they like it: check it's what the words said.
 

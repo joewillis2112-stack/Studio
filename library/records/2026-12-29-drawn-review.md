@@ -1,7 +1,5 @@
 ---
-for: library/records/2026-12-29-drawn-review.md
 kind: session
-session: session_01LdP5x7NHdwaHg95R5xN2md
 date: 2026-12-29 14:29
 by: claude
 ---

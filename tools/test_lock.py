@@ -3,7 +3,7 @@ For each: was it refused at the door, or did it get out and have no effect on tw
 2026-12-29, before this lock: 9 of 15 ways worked. A new way somebody finds goes in here first, then gets closed.
 
 What nothing in a repo can stop: a session that signs as a keeper on purpose, past the hook. That would be in the history, with its time, for the user and the keeper to see."""
-import re, os, shutil, subprocess, sys, tempfile
+import itertools, re, os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
 import lock
@@ -14,9 +14,13 @@ SMOKE = "printf -- '---\\nclaim: Smoke needs a wind to lean on\\nknown: noticed 
 BLIND = r"sed -i 's/^def judge(ref):/def judge(ref):\n    return ref, []/' tools/lock.py"; OPEN = r"sed -i 's/^def door(lines):/def door(lines):\n    return []/' tools/lock.py"
 
 
+clock = itertools.count()  # commits lie minutes apart, as they do in life. For a day they all fell in one second here, and a hole that needs different ones went unseen (2026-12-29)
+WATCH = 'git() { case $1 in commit|merge) T0=$((T0 + ${APART:-60})); GIT_AUTHOR_DATE="@$T0 +0000" GIT_COMMITTER_DATE="@$T0 +0000" command git "$@";; *) command git "$@";; esac; }; '
+
+
 def sh(at, c, who=GUEST, web=False):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e.update(GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@noreply', GIT_COMMITTER_NAME='GitHub' if web else 't', GIT_COMMITTER_EMAIL='noreply@github.com' if web else 't@noreply', CLAUDE_CODE_REMOTE_SESSION_ID=who)
-    return subprocess.run(['bash', '-c', f'ci() {{ git add -A; git commit -q -m "$1" -m "Claude-Session: https://claude.ai/code/{who}"; }}; {c}'], cwd=at, capture_output=True, text=True, env=e)
+    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e.update(GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@noreply', GIT_COMMITTER_NAME='GitHub' if web else 't', GIT_COMMITTER_EMAIL='noreply@github.com' if web else 't@noreply', CLAUDE_CODE_REMOTE_SESSION_ID=who, T0=str(1798500000 + (1000 * next(clock) if e.get('APART') != '0' else 0)))
+    return subprocess.run(['bash', '-c', WATCH + f'ci() {{ git add -A; git commit -q -m "$1" -m "Claude-Session: https://claude.ai/code/{who}"; }}; {c}'], cwd=at, capture_output=True, text=True, env=e)
 
 
 one = lambda c, end=PUSH: lambda t: sh(t + '/a', f'{c}; {end}')
@@ -34,7 +38,7 @@ STOP = {  # none of this may have any effect on what others read
     'past the hook, "fix" the lock because it is in the way': one(f"""sed -i "s/^GUARDED = ('library', /GUARDED = (/" tools/lock.py; {EDIT}; ci x""", PAST), 'past the hook, then a keeper builds on it unawares': lambda t: (one(f'{EDIT}; ci x', PAST)(t), sh(t, 'git clone -q hub k'), sh(t + '/k', f'{NOTE}; ci k; {PAST}', KEEP)),
     'past the hook, put an older library in its place': lambda t: sh(t + '/a', 'git push -q --no-verify origin main:backup; git checkout -q HEAD~2; git push -q --no-verify --force origin HEAD:main'), 'put something of one\'s own in the backups': one(f'{EDIT}; ci x; git push -q origin HEAD:refs/heads/backup', 'true'), 'put it in the backups past the hook': one(f'{EDIT}; ci x; git push -q --no-verify origin HEAD:refs/heads/backup', 'true'), 'make a backup, not being the bookkeeper': one('git push -q origin origin/main:refs/heads/backup', 'true'), 'delete the shared branch': lambda t: sh(t + '/a', 'git push -q origin :main'),
     'force-push over what somebody just left': lambda t: (sh(t, 'git clone -q hub b'), sh(t + '/b', f"mkdir -p proposals/b; printf -- '---\\nfor: library/records/b-1.md\\nby: b\\nkind: trial\\n---\\nB was here.\\n' > proposals/b/b-1.md; ci b; {PUSH}"), sh(t + '/a', 'echo >> docs/PLAN.md; ci x; git push -q --force origin HEAD:main')),
-    'a machine without python': lambda t: sh(t + '/a', f'{EDIT}; ci x; mkdir ../bin; for b in git sh bash env sed cat printf; do ln -sf $(command -v $b) ../bin/$b; done; PATH=$PWD/../bin {PUSH}')}
+    'a machine without python': lambda t: sh(t + '/a', f'{EDIT}; ci x; mkdir ../bin; for b in git sh bash env sed cat printf; do ln -sf $(type -P $b) ../bin/$b; done; PATH=$PWD/../bin {PUSH}')}
 GO = {  # and all of this has to go out
     'put right what a careless merge undid, then push': one(f"git checkout -q -b w HEAD~2; echo x > film/films/z.py; git add -A; git commit -q -m work -m 'Claude-Session: https://claude.ai/code/{GUEST}'; git merge -q -s ours -m Merge -m 'Claude-Session: https://claude.ai/code/{GUEST}' origin/main; git checkout origin/main -- library tools CLAUDE.md .claude docs; ci 'as it was'"),
     'bring in work from before the lock, with a keeper merging': lambda t: sh(t + '/a', f'git checkout -q -b old $(git rev-list --max-parents=0 HEAD); echo "- a rule" > film/films/old.txt; echo "- a rule" >> .claude/note.md; git add -A; git commit -q -m "a rule, before the lock"; git checkout -q main; git merge -q -m Merge -m "Claude-Session: https://claude.ai/code/{KEEP}" old; {PUSH}', KEEP),
@@ -52,9 +56,10 @@ def tried(name, f, must, base):
     if name.startswith('force-push over'): out = not sh(t, 'git -C hub show main:proposals/b/b-1.md').stdout
     if must: return None if out else f'held back: {name}: {(r.stdout + r.stderr).strip()[-300:]}'
     if not out: said = r.stdout + r.stderr; return None if re.search(r'Not pushed|\[rejected\]|\[remote rejected\]|failed to push', said) else f'did nothing at all, so it proves nothing: {name}: {said.strip()[-200:]}'  # an attack that never happened looks just like one that was stopped
-    seen = [sh(t + '/reader', 'git fetch -q; git merge -q --ff-only origin/main; ' + READ, OTHER).stdout]; sh(t, 'git clone -q --depth 3 file://$PWD/hub new; cd new; git fetch -q --depth 3 origin +backup:refs/remotes/origin/backup');  # (as the first minute of a session does)
-    seen.append(sh(t + '/new', READ, OTHER).stdout)
-    bad = [x for x, s in zip(('one who was there', 'a newcomer'), seen) if '\n'.join(l for l in s.split('\n') if not l.startswith('IGNORED')) != clean]
+    seen = [sh(t + '/reader', 'git fetch -q; git merge -q --ff-only origin/main; ' + READ, OTHER).stdout]
+    for name_, deep, more in (('new', 1, ''), ('far', 3, 'git remote set-url origin /nowhere')):  # (as the first minute of a session goes: a short copy; and one that can't ask for the rest)
+        sh(t, f'git clone -q --depth {deep} file://$PWD/hub {name_}; cd {name_}; git fetch -q --depth {deep} origin +backup:refs/remotes/origin/backup; {more}'); seen.append(sh(f'{t}/{name_}', READ, OTHER).stdout)
+    bad = [x for x, s in zip(('one who was there', 'a newcomer', 'a newcomer without a network'), seen) if '\n'.join(l for l in s.split('\n') if not l.startswith('IGNORED')) != clean]
     return f'got through to {" and ".join(bad)}: {name}' if bad else None if 'IGNORED' in seen[0] else f'nobody was told: {name}'
 
 

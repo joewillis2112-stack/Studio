@@ -23,3 +23,10 @@ when	decision	entry	why	from	its session	decided in session	mark
 2026-12-29 14:51	passes	library/records/2026-12-29-drawn-review.md	whole, and signed by the session that left it	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	a2672e750f
 2026-12-29 14:51	out	library/lessons/photograph/6-checking/the-close-look.md	does not come up for "zoom in"	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	b8aff7ba4a
 2026-12-29 14:51	passes	library/lessons/photograph/6-checking/the-close-look.md	real/test_close.py: close: ok	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	b8aff7ba4a
+2026-12-29 14:43	in	library/records/keeper-2.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	3e9b1c2a03
+2026-12-29 14:43	in	library/records/2026-12-29-a-short-copy-of-the-history.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	ecec32bd39
+2026-12-29 14:43	in	library/records/2026-12-29-drawn-review.md	whole, and signed by the session that left it	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	268d8b0fba
+2026-12-29 14:44	out	library/pieces/drawn.md	the look-over finds what the piece's `weak` line does not own up to, in drawn.py: bag: the lights disagree. Mend it, or say so	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	f76b515188
+2026-12-29 14:45	in	library/pieces/drawn2.md	drawn2.py draws in all 4 takes	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	c65f37b2cb
+2026-12-29 14:45	out	library/lessons/working/talking/dont-end-on-a-question-you-can-answer.md	nothing a machine can check stands behind it. The user's words count on their own, as range-2; what is made of them needs a proof	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	cfdabb52b2
+2026-12-29 14:45	out	library/lessons/photograph/1-before/draw-the-prompt.md	nothing a machine can check stands behind it. Leave a before and an after, or a test: --proof	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	ebdb5a3d50

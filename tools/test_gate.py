@@ -52,6 +52,8 @@ def shapes(at):
 
 def scripts(at):
     """A test that would pass anyway, a script that can't tell, one that can; a session that signs for another; something private."""
+    one = lambda names: sh(at, 'python3', '-B', '-c', f"import sys; sys.path.insert(0, 'tools'); import library as L; n = L.lessons()[0]; n.meta['known'] = ['noticed camp, four by {names}']; print(L.standing(n))").strip()
+    if 'one instance' not in one('studio, frank') or 'two instances' not in one('studio, claude'): return ['one session under two names counts as two witnesses, or two sessions as one: ' + one('studio, frank') + ' / ' + one('studio, claude')]
     bad = []; go = lambda: (studio(at, 'gate'), shutil.rmtree(at + '/proposals/tester', ignore_errors=True))[0]
     studio(at, *SHAPE, '--proof', 'run tools/test_physics_.py /well/'); put(at, 'tools/test_physics_.py', "print('all well')"); o = go()
     if 'does not name no-neon' not in o: bad.append('a test that has nothing to do with it was proof enough: ' + o[-200:])
@@ -73,6 +75,10 @@ def renders(at):
     """Two scenes, built and looked over; a tool that changed, and one that didn't."""
     bad = []; put(at, 'film/films/a.py', SCENE % .2); put(at, 'film/films/b.py', SCENE % 0); studio(at, *SHAPE, '--proof', 'look film/films/a.py -> film/films/b.py /hovers/'); o = studio(at, 'gate')
     if 'IN ' not in o: bad.append('a crate that hovers before and stands after was not proof enough: ' + o[-300:])
+    studio(at, 'learn', 'piece', 'crate', 'about=A crate', 'files=film/films/c.py', 'cost=1', 'weak=it is only a crate', '--by', 'tester'); put(at, 'film/films/c.py', SCENE % .2); o = studio(at, 'gate')
+    if 'OUT ' not in o or 'hovers' not in o: bad.append('a piece with a fault it says nothing about got in: ' + o[-300:])
+    put(at, 'film/films/c.py', SCENE % 0); o = studio(at, 'gate')
+    if 'IN ' not in o: bad.append('a piece whose scene was mended was not asked again: ' + o[-300:])
     studio(at, 'learn', 'still', 'grain-comes-last', '--by', 'tester', '--because', 'looked again'); o = studio(at, 'gate')
     if 'IN ' not in o or 'all the same' not in o: bad.append('a tool that gives the same was not confirmed: ' + o[-300:])
     commit(at, 'y'); s = open(at + '/real/develop.py').read(); assert 'contrast=1.0' in s; put(at, 'real/develop.py', s.replace('contrast=1.0', 'contrast=1.3', 1)); studio(at, 'learn', 'still', 'grain-comes-last', '--by', 'tester', '--because', 'looks fine to me'); o = studio(at, 'gate')
@@ -97,6 +103,8 @@ def role(at):
     if 'Not pushed' not in push(ME): bad.append('the one before still changes the library')
     git('reset', '-q', '--hard', 'origin/main'); studio(at, 'keeper', 'record', 'first-day', '--kind', 'trial', '--by', 'moss', '--text', 'The new one writes something down.', who=NEXT); commit(at, 'first day', NEXT); p = push(NEXT); git('fetch', '-q')
     if git('rev-parse', 'HEAD') != git('rev-parse', 'origin/main'): bad.append('the new bookkeeper cannot work: ' + p[-300:])
+    put(at, 'tools/lock.py', open(at + '/tools/lock.py').read().replace('KEEP = set()', 'MOSS = 1\nKEEP = set()', 1)); commit(at, 'a better lock', NEXT); push(NEXT); git('fetch', '-q')
+    if 'True' not in sh(at, 'python3', '-B', '-c', "import sys; sys.path.insert(0, 'tools'); import library as L; print(hasattr(L.lock, 'MOSS'))", who=GUEST): bad.append('nobody uses the lock the new bookkeeper has mended: they fall back on the one from before the role passed on')
     return bad
 
 

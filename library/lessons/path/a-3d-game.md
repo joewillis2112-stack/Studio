@@ -1,7 +1,7 @@
 ---
 claim: The way to a 3D game
 known: noticed watch by studio
-calls: /3-?d (?:\w+ )?(?:game|world|place)s?|first.person|walk around|open world|triple.?a|high.end (?:\w+ )?(?:graphics?|games?)|graphics? games?/
+calls: /3-?d (?:\w+ )?(?:game|world|place|run|track|course|maze|simulator)s?|low.?poly|(?:playable|games?) in (?:a|the|my|your) browser|browser games?|first.person|walk around|open world|triple.?a|high.end (?:\w+ )?(?:graphics?|games?)|graphics? games?/
 asks: which example to copy from, first person, 3d game, walk around, high end graphics, triple a, steps, order
 cue: Starting a browser 3D game, what should I build first
 cue: steps to build a browser 3D game

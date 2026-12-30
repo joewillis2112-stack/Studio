@@ -1,7 +1,7 @@
 ---
 claim: The way to a film or a still
 known: noticed camp, regret by studio
-calls: /videos?(?! (?:model|gen))|films?|movies?|footage|clips?|trailers?|animat\w+|(?:seconds|minutes?) of (?!(?:my|your|our|his|her|their|its|it|this|that|the|time|work|waiting|silence|sleep)\b)|film\/films\/\w+\.py|shots? of|scenes? of|cinematic/
+calls: /videos?(?! (?:model|gen))|films?|movies?|footage|newsreels?|time.?lapses?|clips?|trailers?|animat\w+|(?:seconds|minutes?) of (?!(?:my|your|our|his|her|their|its|it|this|that|the|time|work|waiting|silence|sleep)\b)|film\/films\/\w+\.py|shots? of|scenes? of|cinematic/
 asks: which example to copy from, make a video, movie, film, shot, scene, seconds of footage, animation, clip, steps, order, render
 cue: Making a realistic short film, where do I even start in the pipeline
 cue: steps to make a short rendered film

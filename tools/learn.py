@@ -16,7 +16,8 @@ Each becomes a file in proposals/NAME/ that goes out with your work. `node studi
 """
 KEEPER = """The keeper's desk (library/KEEPERS.md says who).
   keeper                          what is waiting, what came in without permission, what needs looking after
-  gate                            decides about every proposal, and brings in what passes. Nothing gets in another way
+  gate                            decides about every proposal. Nothing gets in another way. Your own goes in at once; what others left, once you have read it:
+  keeper take FILE                              in: it passed, and you read what stands behind it
   keeper begin --name NAME --words "the user's own line"         take the role (library/HANDOFF.md). The user is asked to allow it
   keeper refuse FILE --because "..."                            out, for a reason a machine can't see
   keeper undo COMMIT | keep COMMIT --because "..."              a change that came in without permission
@@ -50,7 +51,7 @@ def options(a):
 def who(opt):
     f = private('studio-name'); by = (opt.get('by') or [''])[0] or (open(f).read().strip() if os.path.exists(f) else '')
     if not re.fullmatch(r'[a-z][a-z0-9-]{1,20}', by): sys.exit('Say who you are once: --by NAME, a short one in small letters that nobody else here has, like "camera"')
-    me = next(iter(lock.me()), ''); lock.truth(); row = next((l for l in read(lock.KEEPERS).split('\n') if l.startswith('| session_')), '|||').split('|'); used = {r[5] for r in L.ledger() if len(r) > 5 and r[4] == by and r[5]}
+    me = next(iter(lock.me()), ''); lock.truth(); row = next((l for l in read(lock.KEEPERS).split('\n') if l.startswith('| session_')), '|||').split('|'); used = {r[5] for r in L.ledger() if len(r) > 5 and r[4] == by and r[5]} | {i for n in L.notes('proposals') if n.get('by') == by for i in lock.ids(n.get('session'))} | {i for l in read(lock.KEEPERS).split('\n') if re.match(rf'- session_\w+, {re.escape(by)}, until ', l) for i in lock.ids(l)}
     if me and me not in lock.KEEP and (row[2].strip() == by or used and me not in used): sys.exit(f'{by} is somebody else here' + (', the bookkeeper' if row[2].strip() == by else '') + '. Pick a name of your own: --by NAME')
     open(f, 'w').write(by); return by
 
@@ -202,7 +203,7 @@ def begin(opt):
     nobody = [] if L.git('config', 'user.email').strip() else ['-c', 'user.name=Claude', '-c', 'user.email=noreply@anthropic.com']  # (a new machine)
     r = subprocess.run(['git', '-C', L.ROOT, *nobody, 'commit', '-q', '--only', '-m', f'{by} keeps the library now', '-m', f'> "{words}" (the user)', '-m', f'Claude-Session: https://claude.ai/code/session_{me}', '--', lock.KEEPERS], capture_output=True, text=True)
     if r.returncode: subprocess.run(['git', '-C', L.ROOT, 'checkout', '-q', '--', lock.KEEPERS]); sys.exit('Nothing has changed hands. Git said: ' + (r.stdout + r.stderr).strip()[-300:])
-    print('You keep the library now, once this is on main: git push origin HEAD:main\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
+    print(f'You keep the library now, as {by}, once this is on main: git push origin HEAD:main\nThen tell the user, in these words or yours, that the role changed hands and what they said. Next: node studio.mjs keeper')
 
 
 def keeper(a):

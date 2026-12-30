@@ -1,7 +1,7 @@
 ---
 claim: The way to a picture that passes for a photograph
 known: noticed bench, three, found, four by studio, camera
-calls: /photos?|photograph\w*|photo-?real\w*|snapshots?|(?:realistic|real) (?:picture|image|still)s?|(?:cell ?phone|phone|camera|polaroid) (?:picture|image|shot|quality|level)s?|(?:picture|image|still)s? of|product shots?|studio lighting/
+calls: /photos?|photograph\w*|photo-?real\w*|snapshots?|(?:macro|close.?up|aerial|drone) shots?|portraits?(?= of)|still li(?:fe|ves)(?= (?:with|of))|(?:realistic|real) (?:picture|image|still)s?|(?:cell ?phone|phone|camera|polaroid) (?:picture|image|shot|quality|level)s?|(?:picture|image|still)s? of|product shots?|studio lighting/
 asks: which example to copy from, photo, photorealistic, photograph, realistic picture, cell phone image, snapshot, product photo, looks real, steps, order
 cue: Need a picture that looks like a real snapshot, where to start
 cue: how to make a photorealistic picture

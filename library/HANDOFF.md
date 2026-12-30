@@ -18,13 +18,14 @@ NAME is short, small letters, and nobody else's here (see the names in `proposal
 
 ```
 node studio.mjs keeper        what waits, what others pushed without leaving what it taught, what has gone stale
-node studio.mjs gate          decides about everything that waits: in, or out with the reason
+node studio.mjs gate          decides about everything that waits, with the reason, and says what you have to read
+node studio.mjs keeper take FILE          in, once you have read it. Or: keeper refuse FILE --because "..."
 node studio.mjs test library  then commit it all, ledger too, and push: git push origin HEAD:main
 node studio.mjs keeper backup         keeps this version, once everything passes and it does no worse than the last
 ```
 
 - **You can't overrule the gate, and neither can a good argument.** Out means its author adds a proof (`learn ... --proof`, `gate help` has the kinds). Your own entries go the same way: `keeper lesson`, `record`, `verdict`, `piece`.
-- **What the gate can't see is yours to read:** whether a proof is about its claim (a test that always passes proves nothing), and whether the user really said what a verdict quotes. Doubt: `keeper refuse FILE --because "..."`.
+- **What the gate can't see is yours to read, before it goes in:** whether a proof is about its claim (one that works out 1000/48 says nothing of what people take for real), whether the numbers in the text are the ones it prints, and whether the user said what a verdict quotes: only they know, so ask them, with the quote. Doubt: refuse. A wrong word: mend it in `proposals/`, then take it. In `library/` nothing is edited by hand, not by you either.
 - **Found is not helpful.** The health numbers say whether a lesson is found, the gate whether it can be shown. Whether the work gets better only `tools/bench.py` says: before and after a big change, on the user's yes, two rounds, and a change that comes out WORSE is taken back.
 - **Better than a lesson is a tool that does it.** If the kit can check or do what a lesson says, build that, and let the lesson be one line under it.
 - Someone changed the library without permission: the desk says so. `keeper undo COMMIT` or `keep COMMIT --because "..."`.

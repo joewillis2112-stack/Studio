@@ -2,7 +2,7 @@
 claim: The way to a screen
 known: eye screens-1
 known: held watch-2
-calls: /menus?|hud|ui.?s?|interfaces?|title screens?|(?:start|pause|settings|loading) screens?|buttons?|posters?|logos?|app screens?|web ?pages?|dashboards?/
+calls: /menus?|hud|ui.?s?|interfaces?|title screens?|(?:start|pause|settings|loading|lock|home) screens?|(?!(?:the|my|your|this|that|a|full|phone|whole|black|green|blue|touch|on|off)\b)\w+ screens?(?= (?:for|from|with|of|where)\b)|high.?score tables?|\w+ apps?(?= (?:for|where|that|with)\b)|buttons?|posters?|logos?|app screens?|web ?pages?|dashboards?/
 asks: menu, hud, ui, interface, design, title screen, buttons, label, poster, page layout, steps
 cue: Designing a game menu screen, what should I decide before laying it out
 cue: designing a new UI screen

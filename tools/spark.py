@@ -119,19 +119,35 @@ NUMBER = 'one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty
 LASTS = re.compile(r'(?i)\W*(?:an?|some|two|three)\s+(?!(?:render|test|run|build|look|minute|second|bit|lot|few)\b)[^.!?]*?(?<!took )(?<!takes )(?<!take )(?<!after )(?<!every )(?<!within )(?<!wait )\b(?:(?:\d+|' + NUMBER + r')[- ]|half a )(?:seconds?|secs?|minutes?)\b')  # a thing described, and how long it lasts
 
 
+def opening(text):
+    """The first sentence, and what comes after a colon in it."""
+    one = (re.split(r'(?<=[.!?])\s+|\n+', text.strip()) or [''])[0]; return [one, *re.split(r':\s+', one, maxsplit=1)[1:]]
+
+
+def described(x, call=None):
+    """Somebody just says what it is to be: "main menu for a submarine game, brass dials". Not "the main menu is broken", not "I like the main menu". Rather too seldom than wrongly: the skill names the ways too."""
+    x = re.sub(r"(?i)\b(?:where|that lets?|in which) (?:i|u|you|we)\b", '', x)
+    if not 4 <= len(x.split()) <= 40 or re.match(r"(?i)\W*(?:ha+(?:ha)*|lol|ngl|ok(?:ay)?|yeah|yes|no|thanks?|thx|wow|damn|oh|hey|hi|so|but|and|also|before|after|when|if|once|just|every|all)\b", x): return False
+    if re.match(r'(?i)\W*(?:the|this|that|these|those|ur|your)\b', x) and not (call and any(re.match(r'(?i)(?: of|\s+(?:for|of|with|where|about|from))\b', x[m.end():]) or m[0].lower().endswith(' of') for m in call.finditer(x))): return False
+    return not re.search(r"(?i)\b(?:i|u|me|you|we|they|she|he|is|are|was|were|has|have|had|does|did|do|gave|made|forgot|broke|crash\w*|lags?|played|look(?:s|ed) (?!like)|seems?|feels?|works?|gets?|goes|went|came|still|again|yesterday|last night|why|what|whats|how)\b|n['’]t\b|\b(?:it|that|there)['’]\w+|\?", x)
+
+
 def called(text):
     """The ways of working this calls for. A thing has to be asked for, not only mentioned; a complaint has to sound like one twice, or touch something."""
     out = []
     for w in ways():
         call = re.compile(r'(?i)\b(?:' + w.get('calls').strip('/') + r')\b') if w.get('calls') else None
         if not call: continue
-        if w.id == 'from-a-complaint-to-a-cure': n = len({m.lower() for m in call.findall(text)}); n and out.append((n, w)); continue
+        if w.id == 'from-a-complaint-to-a-cure': n = 0 if described(opening(text)[0]) else len({m.lower() for m in call.findall(text)}); n and out.append((n, w)); continue
         short = len(text.split()) < 40
         for x in [text] if short else sentences(text):
             m = call.search(x)
-            if m and (w.id == 'before-you-leave' or ASKING.search(x) or re.search(r"(?i)\b(?:an?|some|\d+|half an?|" + NUMBER + r")\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
+            if m and (w.id == 'before-you-leave' or ASKING.search(x) or (w.name.startswith('path/a-') and any(call.search(y) and described(y, call) for y in opening(text))) or re.search(r"(?i)\b(?:an?|some|\d+|half an?|" + NUMBER + r")\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
+    made = [(re.search(r'(?i)\b(?:' + w.get('calls').strip('/') + r')\b', text).start(), w) for _, w in out if w.name.startswith('path/a-')]  # what is named first is what is wanted: a screen of a game, not the game; a picture inside of it is no photograph
+    if made and any(w.id == 'a-picture-that-passes-for-a-photograph' for _, w in made) and not re.sub(r'(?i)(?:shots?|scenes?) of', '', text) == text: out = [x for x in out if x[1].id != 'a-film-or-still' or re.search(r'(?i)\b(?:videos?|films?|movies?|clips?|footage|animat\w+|seconds)\b', text)]
+    if made: first = min(made, key=lambda x: x[0])[1].id; drop = {'a-screen': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still'), 'a-2-bit-game': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still', 'a-3d-game'), 'a-3d-game': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still')}.get(first, ()); out = sorted((x for x in out if x[1].id not in drop), key=lambda x: (x[1].id != first, 0))
     if not any(w.name.startswith('path/a-') for _, w in out) and any(LASTS.match(x) for x in sentences(text) or [text]): out.append((9, by_id()['a-film-or-still']))
-    if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
+    if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and described(x) or GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
     return out
 
 

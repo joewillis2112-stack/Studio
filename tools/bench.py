@@ -34,8 +34,19 @@ def claude(prompt, cwd, model='sonnet', budget='1.5', tools=(), secs=900):
     said = o.get('result') or ''; return said, o.get('total_cost_usd', 0), time.time() - t, bool(re.search(r"hit your .{0,20}limit", said))
 
 
+def home(commit):
+    """A repo of its own for the copies to call GitHub: main there is what is being tried. (One that fetches from here gets the newest library back, and with it what was taken out.)"""
+    b = os.path.join(WORK, f'home-{commit}.git')
+    if not os.path.exists(b):
+        c = subprocess.run(['git', '-C', ROOT, 'rev-parse', commit], check=True, capture_output=True, text=True).stdout.strip(); subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', b + '.part'], check=True); open(b + '.part/objects/info/alternates', 'w').write(at('.git/objects') + '\n')
+        if os.path.exists(at('.git/shallow')): shutil.copy(at('.git/shallow'), b + '.part/shallow')
+        for ref in ('main', 'backup'): subprocess.run(['git', '-C', b + '.part', 'update-ref', 'refs/heads/' + ref, c], check=True)
+        os.rename(b + '.part', b)
+    return b
+
+
 def copy(to, commit, without):
-    subprocess.run(['git', 'clone', '-q', '--no-checkout', ROOT, to], check=True); subprocess.run(['git', '-C', to, 'checkout', '-q', '-B', 'main', commit], check=True); subprocess.run(['git', '-C', to, 'update-ref', 'refs/remotes/origin/main', 'HEAD']); os.makedirs(to + '/.cache')
+    subprocess.run(['git', 'clone', '-q', '--branch', 'main', home(commit), to], check=True); os.makedirs(to + '/.cache')
     for x in os.listdir(at('.cache')):
         if x not in ('library', 'bench'): os.symlink(at('.cache', x), f'{to}/.cache/{x}')
     os.symlink(at('node_modules'), to + '/node_modules'); shutil.rmtree(to + '/library/bench', ignore_errors=True)  # (nobody reads what they are scored on)
@@ -49,6 +60,7 @@ def make(run, commit, without):
         d = f'{out}/{j["id"]}'; shutil.rmtree(d, ignore_errors=True); copy(d, commit, without)
         said, cost, secs, cut = claude(f"Write {j['file']} for this: {j['prompt']}. Don't render anything, not even a still, and don't commit: only write the file. I'll look at it later. Answer in three lines at the end.", d, tools=TOOLS)
         ok = os.path.exists(f'{d}/{j["file"]}'); json.dump(dict(meta, cost=cost, seconds=round(secs), cut=cut, said=said[:600]), open(d + '.json', 'w')); return j['id'], ok, cost, round(secs), cut
+    home(commit)
     with cf.ThreadPoolExecutor(4) as x:
         for r in x.map(one, jobs()): print('{:11} {}  {:.2f} $  {} s{}'.format(r[0], 'written' if r[1] else 'NOTHING', r[2], r[3], '  STOPPED BY THE LIMIT' if r[4] else ''), flush=True)
 
@@ -74,7 +86,10 @@ def draw(j, d):
 def seen(j, pic):
     """Which of the parts does somebody see who isn't told that they were asked for? Mixed with things that nobody asked for."""
     P = j['parts'].split('; '); no = [p for k in JOBS if k['id'] != j['id'] and k['kind'] == j['kind'] for p in k['parts'].split('; ') if p not in P]; r = random.Random(j['id']); Q = P + r.sample(no, min(4, len(no))); r.shuffle(Q)
-    said, cost, *_ = claude(f'Look at the picture {pic}. For each line say yes if it can clearly be seen in it, no if not or if you had to guess. Answer with one line for each, "1 yes" or "1 no", nothing else.\n' + '\n'.join(f'{i}. {q}' for i, q in enumerate(Q, 1)), WORK, budget='.4', tools=['Read'], secs=170); A = {int(a): b.lower() == 'yes' for a, b in re.findall(r'(?im)^\W*(\d+)\W+(yes|no)\b', said)}
+    for _ in range(3):  # (a viewer who was cut off said nothing, and that isn't 'no': 2026-12-30, a bench in plain sight scored 0)
+        said, cost, *_ = claude(f'Look at the picture {pic}. For each line say yes if it can clearly be seen in it, no if not or if you had to guess. Answer with one line for each, "1 yes" or "1 no", nothing else.\n' + '\n'.join(f'{i}. {q}' for i, q in enumerate(Q, 1)), WORK, budget='.4', tools=['Read'], secs=170); A = {int(a): b.lower() == 'yes' for a, b in re.findall(r'(?im)^\W*(\d+)\W+(yes|no)\b', said)}
+        if len(A) == len(Q): break
+    else: raise ValueError(f'{j["id"]}: no viewer answered. Score it again')
     return sum(A.get(Q.index(p) + 1, False) for p in P) / len(P), [p for p in P if not A.get(Q.index(p) + 1, False)], cost
 
 
@@ -100,7 +115,9 @@ def score(run):
             if '--alone' not in sys.argv: print(x, flush=True); return None
             return [run, m['commit'], m['library'], j['id'], 0, 0, '', '', round(m['cost'], 2), m['seconds'], 'needs more memory than this machine has']
         if not pic: return [run, m['commit'], m['library'], j['id'], 0, 0, '', '', round(m['cost'], 2), m['seconds'], 'does not draw']
-        parts, miss, c1 = seen(j, pic); c, why, c2 = caught(j, pic) if j['kind'] == 'photo' and '--caught' in sys.argv else (None, '', 0)
+        try: parts, miss, c1 = seen(j, pic)
+        except ValueError as x: print(x, flush=True); return None
+        c, why, c2 = caught(j, pic) if j['kind'] == 'photo' and '--caught' in sys.argv else (None, '', 0)
         return [run, m['commit'], m['library'], j['id'], 1, round(100 * parts), faults, '' if c is None else round(c), round(m['cost'], 2), m['seconds'], (f'not seen: {", ".join(miss)}. ' if miss else '') + why]
     if not os.path.exists(LOG): open(LOG, 'w').write(HEAD)
     with cf.ThreadPoolExecutor(1 if '--alone' in sys.argv else 2) as x:

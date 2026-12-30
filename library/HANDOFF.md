@@ -31,5 +31,5 @@ node studio.mjs keeper backup         keeps this version, once everything passes
 
 ## How it stands
 
-- What was here before 2026-12-29 (223 lessons) came in before there was a gate and was left as it is. A lesson that changes from now on needs a proof like a new one.
+- What was here before 2026-12-29 came in before there was a gate. The 82 of its 223 lessons that stood on one instance's word have been gone through (`know the-82`): 75 were what any instance says unasked, one was wrong. The other 141 stand on the user's eye, a test, a measurement or a source, and have not been tried again. `gate again all` tries every proof there is; `tools/blank.py` asks instances that never saw this library, on the user's go-ahead only.
 - Names: the bookkeeper's is nobody else's, and `learn` refuses a name another session has signed with. One session, several names: 01LdP5x7NHdwaHg95R5xN2md is claude ("camera" before, and "frank" in the ledger and in range-2 on 2026-12-29); 01MdRyXD9qgjCVcd3FRura1g is frank ("studio" before). `ONE` in tools/library.py keeps them from counting as two witnesses.

@@ -119,19 +119,35 @@ NUMBER = 'one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty
 LASTS = re.compile(r'(?i)\W*(?:an?|some|two|three)\s+(?!(?:render|test|run|build|look|minute|second|bit|lot|few)\b)[^.!?]*?(?<!took )(?<!takes )(?<!take )(?<!after )(?<!every )(?<!within )(?<!wait )\b(?:(?:\d+|' + NUMBER + r')[- ]|half a )(?:seconds?|secs?|minutes?)\b')  # a thing described, and how long it lasts
 
 
+def opening(text):
+    """The first sentence, and what comes after a colon in it."""
+    one = (re.split(r'(?<=[.!?])\s+|\n+', text.strip()) or [''])[0]; return [one, *re.split(r':\s+', one, maxsplit=1)[1:]]
+
+
+def described(x, call=None):
+    """Somebody just says what it is to be: "main menu for a submarine game, brass dials". Not "the main menu is broken", not "I like the main menu". Rather too seldom than wrongly: the skill names the ways too."""
+    x = re.sub(r"(?i)\b(?:where|that lets?|in which) (?:i|u|you|we)\b", '', x)
+    if not 4 <= len(x.split()) <= 40 or re.match(r"(?i)\W*(?:ha+(?:ha)*|lol|ngl|ok(?:ay)?|yeah|yes|no|thanks?|thx|wow|damn|oh|hey|hi|so|but|and|also|before|after|when|if|once|just|every|all)\b", x): return False
+    if re.match(r'(?i)\W*(?:the|this|that|these|those|ur|your)\b', x) and not (call and any(re.match(r'(?i)(?: of|\s+(?:for|of|with|where|about|from))\b', x[m.end():]) or m[0].lower().endswith(' of') for m in call.finditer(x))): return False
+    return not re.search(r"(?i)\b(?:i|u|me|you|we|they|she|he|is|are|was|were|has|have|had|does|did|do|gave|made|forgot|broke|crash\w*|lags?|played|look(?:s|ed) (?!like)|seems?|feels?|works?|gets?|goes|went|came|still|again|yesterday|last night|why|what|whats|how)\b|n['’]t\b|\b(?:it|that|there)['’]\w+|\?", x)
+
+
 def called(text):
     """The ways of working this calls for. A thing has to be asked for, not only mentioned; a complaint has to sound like one twice, or touch something."""
     out = []
     for w in ways():
         call = re.compile(r'(?i)\b(?:' + w.get('calls').strip('/') + r')\b') if w.get('calls') else None
         if not call: continue
-        if w.id == 'from-a-complaint-to-a-cure': n = len({m.lower() for m in call.findall(text)}); n and out.append((n, w)); continue
+        if w.id == 'from-a-complaint-to-a-cure': n = 0 if described(opening(text)[0]) else len({m.lower() for m in call.findall(text)}); n and out.append((n, w)); continue
         short = len(text.split()) < 40
         for x in [text] if short else sentences(text):
             m = call.search(x)
-            if m and (w.id == 'before-you-leave' or ASKING.search(x) or re.search(r"(?i)\b(?:an?|some|\d+|half an?|" + NUMBER + r")\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
+            if m and (w.id == 'before-you-leave' or ASKING.search(x) or (w.name.startswith('path/a-') and any(call.search(y) and described(y, call) for y in opening(text))) or re.search(r"(?i)\b(?:an?|some|\d+|half an?|" + NUMBER + r")\s+(?:[\w'’-]+,?\s+){0,7}?$", x[:m.start()])): out.append((9, w)); break
+    made = [(re.search(r'(?i)\b(?:' + w.get('calls').strip('/') + r')\b', text).start(), w) for _, w in out if w.name.startswith('path/a-')]  # what is named first is what is wanted: a screen of a game, not the game; a picture inside of it is no photograph
+    if made and any(w.id == 'a-picture-that-passes-for-a-photograph' for _, w in made) and not re.sub(r'(?i)(?:shots?|scenes?) of', '', text) == text: out = [x for x in out if x[1].id != 'a-film-or-still' or re.search(r'(?i)\b(?:videos?|films?|movies?|clips?|footage|animat\w+|seconds)\b', text)]
+    if made: first = min(made, key=lambda x: x[0])[1].id; drop = {'a-screen': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still'), 'a-2-bit-game': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still', 'a-3d-game'), 'a-3d-game': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still')}.get(first, ()); out = sorted((x for x in out if x[1].id not in drop), key=lambda x: (x[1].id != first, 0))
     if not any(w.name.startswith('path/a-') for _, w in out) and any(LASTS.match(x) for x in sentences(text) or [text]): out.append((9, by_id()['a-film-or-still']))
-    if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
+    if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and described(x) or GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
     return out
 
 
@@ -191,8 +207,11 @@ who doesn't trust electricity, who writes to the newspaper, who only likes one c
 who owes a neighbour, who wins raffles, who paints on Sundays, who swears it was better before, who is colour-blind, who forgets names, who sings in a choir, who was told to make it cheaper, who made it twice as strong as it needs to be, who took a photograph of it first, who is moving out tomorrow"""
 
 
+OPEN = re.compile(r"(?i)\b(?:surprise me|any ?thing|some ?thing (?:\w+ )?(?:nice|new|different|cool|fun|cosy|cozy|weird|strange|else|you)|what ?ever|your (?:own )?(?:idea|choice|pick|call)|(?:you|u) (?:choose|pick|decide)|up to (?:you|u)|don'?t (?:care|mind) what|some idea|ideas? of your own)\b")  # nobody said what it is to be
+
+
 def stranger():
-    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request, drawn at random: somebody, a way of being, a place, a year."""
+    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request that leaves it open (and with no other: bench-two), drawn at random: somebody, a way of being, a place, a year."""
     import random, zoneinfo
     g = random.SystemRandom(); pick = lambda t: g.choice([x.strip() for x in t.replace('\n', ' ').split(',')])
     places = [z.split('/')[-1].replace('_', ' ') for z in zoneinfo.available_timezones() if z.split('/')[0] in ('Africa', 'America', 'Asia', 'Atlantic', 'Australia', 'Europe', 'Indian', 'Pacific', 'Arctic') and not re.search(r'GMT|UTC|\d|_(?:East|West|North|South|ACT|NSW)$', z)] or ['somewhere cold']
@@ -208,7 +227,7 @@ def request(text, seen):
     fresh = [w for w in make if w.id not in seen.names and w.name.startswith('path/a-') and w.id != 'a-voice']; out = [route(w) for w in [*make, *wrong[:1]] if w.id not in seen.names]; seen.add([w.id for w in [*make, *wrong[:1]]])
     if make: seen.d['way'] = make[0].id
     new = [n for _, n in lit if n.id not in seen.names][:5]; seen.add([n.id for n in new]); out += [says(n) for n in new]
-    if fresh: out.append(f'Every instance has the same first idea (what-comes-first-came-to-everybody). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none; the request wins.')
+    if (fresh and OPEN.search(text)) or not make and not wrong and 'stranger' not in seen.names and re.match(r'(?i)\W*(?:(?:can you|please|just|ok(?:ay)?|now)\W+)*(?:surprise me|(?:make|create|build)(?: me)? some ?thing)\b', text): seen.add(['stranger']); out.append(f'What it is to be is left to you, and every instance has the same first idea (do-what-a-clear-request-says). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none.')
     if make and (u := unknown(text)): out.append(f'Nobody here has dealt with: {", ".join(u)}. Look at real ones first, and leave what you find out.')
     return '\n'.join(out)
 
@@ -347,11 +366,16 @@ def hook(d):
     seen.save(); return say
 
 
+HANGS = re.compile(r"\b(?:while|until)\b[^;\n]*\bpgrep\s+(?:-\w+\s+)*-\w*f\w*\s+(?!['\"]?[^'\"\s]*\[)")  # (a pattern with a [ in it doesn't find itself)
+
+
 def before(d):
-    """Before a command runs. One of them is the user's to allow: a session taking the bookkeeper's role. The card they get quotes their own words back."""
-    c = (d.get('tool_input') or {}).get('command') or ''; m = re.search(r'\bkeeper\s+begin\b', c)
+    """(what to do, why) before a command runs, or nothing. One command is the user's to allow: a session taking the bookkeeper's role. The card they get quotes their own words back. One never ends, and a word about it afterwards comes ten minutes late (a new bookkeeper, 2026-12-30)."""
+    c = (d.get('tool_input') or {}).get('command') or ''
+    if HANGS.search(c): return 'deny', 'This would wait for ever: `pgrep -f` finds its own command line. Wait on the process you started, by its id (id=$!; wait $id, or kill -0 $id in the loop), or for the file it writes (wait-by-process-id).'
+    m = re.search(r'\bkeeper\s+begin\b', c)
     if not m: return None
-    w = re.search(r'--words[= ]+("[^"]*"|\'[^\']*\'|\S+)', c); return 'This session wants to become the library\'s bookkeeper, and says you told it to: ' + (w[1] if w else 'nothing at all') + '. Allow only if those are your words.'
+    w = re.search(r'--words[= ]+("[^"]*"|\'[^\']*\'|\S+)', c); return 'ask', 'This session wants to become the library\'s bookkeeper, and says you told it to: ' + (w[1] if w else 'nothing at all') + '. Allow only if those are your words.'
 
 
 if __name__ == '__main__':
@@ -359,7 +383,7 @@ if __name__ == '__main__':
     if a[:1] == ['hook']:
         try:
             d = json.load(sys.stdin)
-            if d.get('hook_event_name') == 'PreToolUse': say = before(d); say and print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'ask', 'permissionDecisionReason': say}})); sys.exit()
+            if d.get('hook_event_name') == 'PreToolUse': say = before(d); say and print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': say[0], 'permissionDecisionReason': say[1]}})); sys.exit()
             say = hook(d); say and print(json.dumps({'decision': 'block', 'reason': say} if d.get('hook_event_name') == 'Stop' else {'hookSpecificOutput': {'hookEventName': d.get('hook_event_name'), 'additionalContext': say}}))
         except Exception as x:  # never in the way of the work; the keeper sees it
             try: open(os.path.join(L.ROOT, L.git('rev-parse', '--git-path', 'studio-signals.log').strip()), 'a').write(f'{time.strftime("%F %T")} {type(x).__name__}: {x}\n')

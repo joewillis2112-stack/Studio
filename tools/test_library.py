@@ -83,6 +83,9 @@ def signals(_=None):
     for (c, o), want in TYPED.items():
         a = S.typed(c, o, new())
         if (want or 'x' * 9) not in a and want or a and not want: bad.append(f'{c[:40]}: {a[:60] or "nothing"}')
+    K = dict(film='a-film-or-still', photo='a-picture-that-passes-for-a-photograph', screen='a-screen', game2d='a-2-bit-game', game3d='a-3d-game'); M = [l.split('\t') for l in L.read('tools/said.tsv').strip().split('\n')[1:]]  # 86 messages as people type them, by an instance that had never seen this (2026-12-30)
+    got = [(k, t, [w.id for _, w in S.called(t) if w.id in K.values()]) for k, t in M]; wrong = [t for k, t, w in got if k in K and w and w[0] != K[k] and not (k[:4] == 'game' and w[0][-4:] == 'game')]; loud = [t for k, t, w in got if k == 'none' and w]; right = sum(k in K and K[k] in w for k, t, w in got)
+    if len(wrong) > 1 or len(loud) > 4 or right < 17: bad.append(f'which way a message calls for: {right} right (it was 19 of 54), {len(wrong)} wrong {wrong[:3]}, {len(loud)} that ask for nothing new (it was 3) {loud[:5]}')
     s = new(); one = S.request('make a photo of a cake', s); two = S.request('make a photo of a cake', s)
     if not one or two: bad.append('it repeats itself')
     d = S.dark(); bad += [f'nothing would ever light {x}' for x in d]

@@ -10,7 +10,7 @@ since: 2026-12-26 studio
 ---
 Skip what the request doesn't need. Copy how it is built, not how it looks: `pixel/games/long_dusk/`, or the smallest one in `README.md`.
 
-1. **Read the sentence.** List each separate thing it asks for, and tick them off at the end (what-comes-first-came-to-everybody, match-a-famous-relative-first, examples-are-ideas)
+1. **Read the sentence.** List each separate thing it asks for, and tick them off at the end (match-a-famous-relative-first, examples-are-ideas)
 2. **The rules, with nothing drawn.** Then bots play hundreds of games in seconds (`bots.js`), seeing only what a player could. One that always wins may be standing where nothing reaches it
 3. **Pictures.** Small film scenes baked to two bits, ten lines each: `pixel/bake.py`. Look at them enlarged as well as at their size. Fog goes behind whoever acts; feet stay on the ground
 4. **Faces, sounds and one tune, in one voice.** `pixel/faces.js` `P.music` `P.say`. A line seen five times needs four others (one-idea-through-everything, every-person-has-a-face, alive-means-breath-feet-and-voice)

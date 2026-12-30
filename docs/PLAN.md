@@ -29,8 +29,8 @@ The studio is "done" when all six exist, finished and seen by the user.
 
 Lights up by itself, locked, and since 2026-12-29 the repo decides what gets in (`studio.mjs gate`), any session can keep it on the user's word (`library/HANDOFF.md`), and versions that work are kept on the branch `backup` (`keeper backups`). Next, in this order:
 
-1. **Make the library earn its place.** Ten fixed jobs with it and without it (`know bench-one`): no gain shown on first drafts, perhaps a loss. Next: the same with its push away from the first idea taken out, then with only the ways, then only the kits' own checks. What doesn't beat "none" goes. On the user's yes, about a fifth of a five-hour window for each round.
-2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned, could it take over from HANDOFF.md?
+1. **The next round (the user, 2026-12-30: keep it pinned as the next task).** Ten fixed jobs, with the library and without. So far, on first drafts nobody looked at: with its push away from the first idea 36% over none, without it 58%, no telling either way (`know bench-two`). Most lessons are about looking and mending, so now each maker gets to see its own picture and mend it twice, with the library and without. What doesn't beat "none" there goes. On the user's yes: more than a fifth of a five-hour window.
+2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned? (Taking over from HANDOFF.md: done twice on a copy, 2026-12-30.)
 3. **A running game that looks itself over,** as films, screens and places do: a creature nobody can hit goes by unsaid.
 4. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.
 

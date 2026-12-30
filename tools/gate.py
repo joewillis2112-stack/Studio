@@ -4,7 +4,7 @@
   node studio.mjs gate FILE ...     only these
   node studio.mjs gate again [all]  does everything that got in on a proof still hold?
 
-Anybody can run it. When the bookkeeper runs it (library/HANDOFF.md), what passes goes in; for anybody else it only says. Every decision is one line in proposals/LEDGER.tsv, with its reason.
+Anybody can run it. For everybody else it only says; when the bookkeeper runs it (library/HANDOFF.md), their own goes in, and what others left waits until they have read it (`keeper take FILE`, `keeper refuse FILE`). Every decision is one line in proposals/LEDGER.tsv, with its reason.
 
 A lesson gets in on something a machine can check, given as `--proof` (more than one: all must hold):
   shape BEFORE -> AFTER          its own `--catches` fires on the file before and not on the file after. A file is a path, or COMMIT:PATH
@@ -252,6 +252,13 @@ def log(n, word, why, mark):
         h.write('\t'.join(re.sub(r'\s+', ' ', str(x)).strip() for x in (datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M'), word, n.get('for'), why, n.get('by'), who, me, mark)) + '\n')
 
 
+def reading(n):
+    """What only a reader can tell of a proposal that passes, and where to look. (2026-12-30: a proof that worked out 1000/48 stood behind "people take it for real", and passed)"""
+    if n.get('kind') == 'verdict': return 'Only the user knows whether they said this: ask them, with the quote, before you take it. And is what was made of it no more than what they said?'
+    seen = list(dict.fromkeys(re.findall(r'[\w./-]+\.(?:py|mjs|js|css|html)\b', ' '.join([*n.meta.get('proof', []), *n.meta.get('files', [])]))))
+    return f'Read {" and ".join([n.path, *seen[:4]])}. ' + ('Does the proof show what the claim says, or something else that is true? Do the numbers in the text match what it prints? (A wrong word: mend it in the proposal, then take it)' if n.get('for').startswith((L.LESSONS, 'withdraw', 'confirm')) else 'Is it what happened, and does it name nobody?')
+
+
 def run(paths=None, say=print):
     """Every proposal, or these. (how many in, how many out)"""
     book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(r[2], r[7]): r[1] for r in L.ledger()}; because = {(r[2], r[7]): r[3] for r in L.ledger()}; got = lost = 0
@@ -259,14 +266,16 @@ def run(paths=None, say=print):
     for n in sorted(N, key=order):
         proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(n.meta.get('weak', []))  # (a mended proof, scene or `weak` line is asked again)
         mark = hashlib.sha1('|'.join([digest(n), proof, says, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
-        if not paths and done.get((to, mark)) in ('out', 'passes') and not (book and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (nothing in it has changed since)\n       {because[to, mark]}'); continue
-        try: ok, why = decide(n, book)
+        mine = book and (bool(paths) or bool(lock.ids(n.get('session')) & lock.me())); read = f'       NOT IN YET: another session left it, and you are the one who reads. {reading(n)}\n       Then: node studio.mjs keeper take {n.path}   or: keeper refuse {n.path} --because "..."' if book and not mine else ''
+        if not paths and done.get((to, mark)) in ('out', 'passes') and not (mine and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (nothing in it has changed since)\n       {because[to, mark]}' + ('\n' + read if read and done[to, mark] == 'passes' else '')); continue
+        try: ok, why = decide(n, mine)
         except Later as x: say(f'LATER  {to}\n       {x}'); continue
-        word = 'in' if ok and book else 'passes' if ok else 'out'; got += ok; lost += not ok
-        if ok and book and to.startswith((L.LESSONS, L.RECORDS, L.PIECES)): mark = digest(L.Note(to))  # (what is in the library now, so that a later change can't pass for it)
+        word = 'in' if ok and mine else 'passes' if ok else 'out'; got += ok; lost += not ok
+        if ok and mine and to.startswith((L.LESSONS, L.RECORDS, L.PIECES)): mark = digest(L.Note(to))  # (what is in the library now, so that a later change can't pass for it)
         log(n, word, why, mark); say(f'{word.upper():6} {to}\n       {why}')
         if ok and to.startswith(L.LESSONS) and (near := [e[1] for _, e in L.find(n.get('claim'), 8) if e[0] == 'lesson' and L.last(e[1]) != L.last(to)[:-3]][:2]): say(f'       A machine can\'t tell whether that is new. Closest: {", ".join(near)}')
-        if ok and book: os.remove(at(n.path)); L._memo.clear()
+        if ok and read: say(read)
+        if ok and mine: os.remove(at(n.path)); L._memo.clear()
     if not N: say('Nothing is waiting.')
     elif got and not book: say('What passes goes in when the bookkeeper runs this. Commit your proposals and the ledger with your work.')
     return got, lost

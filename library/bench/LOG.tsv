@@ -37,3 +37,25 @@ when	run	commit	library	job	made	parts	faults	caught	cost	seconds	seen
 2026-12-30 10:48	none.2	714f8f7	without	lighthouse	1	67	0		0.47	78	not seen: big waves. 
 2026-12-30 10:48	none.2	714f8f7	without	ferry	1	100	0		0.29	69	
 2026-12-30 10:48	none.2	714f8f7	without	baker	1	100	4		0.16	37	
+2026-12-30 13:02	plain.1	ce65b17	with	parkbench	1	0	1		0.4	82	not seen: a park bench, hard shadows from a high sun, grass or a path, nobody on the bench. 
+2026-12-30 13:04	plain.1	ce65b17	with	person	1	100	0		0.52	134	
+2026-12-30 13:05	plain.1	ce65b17	with	boots	1	100	0		0.51	111	
+2026-12-30 13:09	plain.1	ce65b17	with	tea	1	67	0		0.33	71	not seen: lamplight at night. 
+2026-12-30 13:09	plain.1	ce65b17	with	water	1	67	0		0.46	103	not seen: morning light. 
+2026-12-30 13:09	plain.1	ce65b17	with	harbour	1	100	6		0.67	172	
+2026-12-30 13:09	plain.1	ce65b17	with	lighthouse	1	67	0		0.4	94	not seen: big waves. 
+2026-12-30 13:09	plain.1	ce65b17	with	ferry	1	100	0		0.22	54	
+2026-12-30 13:09	plain.1	ce65b17	with	baker	1	75	1		0.27	75	not seen: only two or a few colours. 
+2026-12-30 13:17	plain.2	ce65b17	with	forest	1	100	0		0.5	183	
+2026-12-30 13:17	plain.2	ce65b17	with	parkbench	1	100	0		0.41	84	
+2026-12-30 13:17	plain.2	ce65b17	with	boots	1	100	1		0.37	85	
+2026-12-30 13:20	plain.2	ce65b17	with	tea	1	100	1		0.35	70	
+2026-12-30 13:20	plain.2	ce65b17	with	water	1	67	0		0.36	75	not seen: morning light. 
+2026-12-30 13:20	plain.2	ce65b17	with	harbour	1	100	2		0.62	155	
+2026-12-30 13:20	plain.2	ce65b17	with	lighthouse	1	67	0		0.47	118	not seen: big waves. 
+2026-12-30 13:20	plain.2	ce65b17	with	ferry	1	100	0		0.19	43	
+2026-12-30 13:20	plain.2	ce65b17	with	baker	1	100	6		0.28	75	
+2026-12-30 13:21	plain.2	ce65b17	with	person	0	0			0.5	112	needs more memory than this machine has
+2026-12-30 13:22	plain.1	ce65b17	with	forest	0	0			0.44	84	needs more memory than this machine has
+2026-12-30 13:23	plain.1	ce65b17	with	parkbench	1	100	1		0.4	82	
+2026-12-30 13:46	plain.2	ce65b17	with	person	1	100	0		0.5	112	drawn once the kit was mended: it had crashed, and was put down as lack of memory

@@ -18,9 +18,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
 def whole(here, run):
-    """A new session's copy is a short one, and what it can't see it would have to take on trust: a lock somebody has blinded, an older library somebody merged back. So it fetches the history as far as the lock goes, once (about a second)."""
+    """Is all of the lock's history here? A new session's copy is a short one, and what it can't see it would have to take on trust: a lock somebody has blinded, an older library somebody merged back. So it fetches the history as far as the lock goes, once (about a second)."""
     f = os.path.join(here, run('rev-parse', '--git-path', 'shallow').strip()); cut = open(f).read() if os.path.isfile(f) else ''; tried = f + '-asked'
-    if not cut or not any(run('rev-parse', '-q', '--verify', f'{c}:library/KEEPERS.md') for c in cut.split()) or os.path.exists(tried) and open(tried).read() == cut and time.time() - os.path.getmtime(tried) < 900: return
+    if not cut or not any(run('rev-parse', '-q', '--verify', f'{c}:library/KEEPERS.md') for c in cut.split()): return True
+    if os.path.exists(tried) and open(tried).read() == cut and time.time() - os.path.getmtime(tried) < 900: return False
     for b in ('main', 'backup'):
         try: subprocess.run(['git', '-C', here, 'fetch', '-q', '--shallow-since=2026-12-28', 'origin', f'+{b}:refs/remotes/origin/{b}'], capture_output=True, timeout=40)
         except subprocess.TimeoutExpired: break
@@ -28,18 +29,35 @@ def whole(here, run):
     except OSError: pass
 
 
+def trusted(run):
+    """The commit whose lock counts, if it is not the one here ('-')."""
+    row = lambda c: set(re.findall(r'(?m)^\| (?:session|cse)_(\w+)', run('show', f'{c}:library/KEEPERS.md'))); ok = None
+    for l in run('log', '--topo-order', '--reverse', '--format=%H %ce %(trailers:key=Claude-Session,valueonly,separator=%x2C)', '--', 'tools/lock.py', 'library/KEEPERS.md').split('\n'):
+        c, mail, who = (l + '  ').split(' ')[:3]; now = row(c) if c else None; who = set(re.findall(r'(?:session|cse)_(\w+)', who))
+        if not now: continue
+        if ok is None or mail == 'noreply@github.com' or who & ok or len(now) == 1 and who == now and run('show', '--format=', '--name-only', c).split() == ['library/KEEPERS.md']: ok = now
+        else: return f'{c}^'
+    return '-'
+
+
 def the_lock():
     """tools/lock.py watches everything but itself, so this watches the lock: if somebody who may not has changed it, or the list of keepers, the version before that is used. The role may pass on (library/HANDOFF.md): a commit that changes the table and nothing else, signed by the one it names."""
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); run = lambda *a: subprocess.run(['git', '-C', here, *a], capture_output=True, text=True).stdout; row = lambda c: set(re.findall(r'(?m)^\| (?:session|cse)_(\w+)', run('show', f'{c}:library/KEEPERS.md'))); ok = None
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); run = lambda *a: subprocess.run(['git', '-C', here, *a], capture_output=True, text=True).stdout
     if not os.environ.get('LIBRARY_HOME') and not os.environ.get('LIBRARY_ROOT'):
-        whole(here, run)
-        for l in run('log', '--topo-order', '--reverse', '--format=%H %ce %(trailers:key=Claude-Session,valueonly,separator=%x2C)', '--', 'tools/lock.py', 'library/KEEPERS.md').split('\n'):
-            c, mail, who = (l + '  ').split(' ')[:3]; now = row(c) if c else None; who = set(re.findall(r'(?:session|cse)_(\w+)', who))
-            if not now: continue
-            if ok is None or mail == 'noreply@github.com' or who & ok or len(now) == 1 and who == now and run('show', '--format=', '--name-only', c).split() == ['library/KEEPERS.md']: ok = now
-            else:
-                import types
-                m = types.ModuleType('lock'); m.__file__ = os.path.join(here, 'tools/lock.py'); exec(compile(run('show', f'{c}^:tools/lock.py'), m.__file__, 'exec'), m.__dict__); sys.modules['lock'] = m; break
+        def key():  # what the answer hangs on: the last commit here, how far back this copy goes, and the lock as it is on disk
+            head, cut, note = (run('rev-parse', 'HEAD', '--git-path', 'shallow', '--git-path', 'studio-lock').split('\n') + ['', '', ''])[:3]; there = lambda p: open(p, 'rb').read() if p and os.path.isfile(p) else b''
+            return hashlib.sha1(b'|'.join([head.encode(), there(os.path.join(here, cut)), there(os.path.join(here, 'tools/lock.py'))])).hexdigest(), os.path.join(here, note) if head and note else ''
+        now, note = key()
+        try: at_, use = open(note).read().split(' ')  # (every hook asks this, dozens of times in a session, and it was a git call for each commit that ever changed the table: 17 on 2026-12-30)
+        except (OSError, ValueError): at_, use = '', ''
+        if at_ != now:
+            sure = whole(here, run); use = trusted(run)
+            if sure and note:
+                try: open(f'{note}-{os.getpid()}', 'w').write(f'{key()[0]} {use}'); os.replace(f'{note}-{os.getpid()}', note)
+                except OSError: pass
+        if use != '-':
+            import types
+            m = types.ModuleType('lock'); m.__file__ = os.path.join(here, 'tools/lock.py'); exec(compile(run('show', f'{use}:tools/lock.py'), m.__file__, 'exec'), m.__dict__); sys.modules['lock'] = m
     import lock
     return lock
 

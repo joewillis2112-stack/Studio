@@ -7,8 +7,8 @@ SRC = lock.ROOT; GUEST, NEXT, ME = 'session_01GuestGuestGuestGuest99', 'session_
 SHAPE = ('learn', 'lesson', 'film/no-neon', '--by', 'tester', '--claim', 'Neon paint has no place on an old boat', '--known', 'noticed camp', '--asks', 'garish hull colour on a trawler', '--text', 'Salt eats it in a season.', '--catches', 'film /neon_hull/')
 
 
-def sh(at, *a, who=None, secs=170):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME; e['GIT_CONFIG_GLOBAL'] = os.devnull  # (a new machine: git knows nobody)
+def sh(at, *a, who=None, secs=170, blank='0'):
+    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME; e['STUDIO_BLANK'] = blank; e['GIT_CONFIG_GLOBAL'] = os.devnull  # (a new machine: git knows nobody)
     r = subprocess.run(a, cwd=at, capture_output=True, text=True, env=e, timeout=secs); return r.stdout + r.stderr
 
 
@@ -61,7 +61,12 @@ def scripts(at):
     if 'does not name no-neon' not in o: bad.append('a test that has nothing to do with it was proof enough: ' + o[-200:])
     put(at, 'proofs/p.py', "print('fine')"); studio(at, *SHAPE, '--proof', 'run proofs/p.py /fine/'); o = go()
     if 'cannot tell' not in o: bad.append('a script that passes before and after was proof enough: ' + o[-200:])
-    put(at, 'proofs/p.py', "import sys; print('fine' if sys.argv[1] == 'after' else 'broken')"); studio(at, *SHAPE, '--proof', 'run proofs/p.py /fine/'); o = go()
+    put(at, 'proofs/p.py', "import sys; print('fine, 41.6% of it' if sys.argv[1] == 'after' else 'broken')"); one = lambda text, catches=False, **k: (lambda left: (left + studio(at, 'gate', **k), shutil.rmtree(at + '/proposals/tester', ignore_errors=True))[0])(studio(at, *SHAPE[:-4], '--text', text, *(SHAPE[-2:] if catches else ()), '--proof', 'run proofs/p.py /fine/'))
+    if 'no proof prints that' not in (o := one('Salt eats 58% of it in a season.')): bad.append('a number that no proof prints got in: ' + o[-300:])
+    if 'say it by themselves' not in (o := one('Salt eats 42% of it in a season.', blank='3')): bad.append('what any Claude says by itself got in, or a number its proof prints was turned away: ' + o[-300:])
+    if 'speaks up when the mistake is typed' not in (o := one('Salt eats 42% of it in a season.', True, blank='3')): bad.append('what is known but speaks up at the mistake was turned away: ' + o[-300:])
+    os.remove(at + '/library/lessons/film/no-neon.md') if os.path.exists(at + '/library/lessons/film/no-neon.md') else None
+    studio(at, *SHAPE, '--proof', 'run proofs/p.py /fine/'); o = go()
     if 'IN ' not in o: bad.append('a script that fails before and passes after was turned away: ' + o[-300:])
     put(at, 'proposals/tester/liar-1.md', f'---\nfor: library/records/liar-1.md\nkind: verdict\nsession: {ME}\ndate: 2026-12-29\nby: tester\n---\n> "I said this, honest"\n'); commit(at, 'x', GUEST); o = go()
     if 'is not the one that committed it' not in o: bad.append('a quote signed in another session\'s name got in: ' + o[-200:])

@@ -230,6 +230,7 @@ def part(x):
 
 
 if __name__ == '__main__':
+    os.environ['STUDIO_BLANK'] = '0'  # (nobody is really asked by a test: tools/blank.py. Here and not at the top: the gate borrows from this file, and then nobody was ever asked)
     with tempfile.TemporaryDirectory() as t:
         first = copy(os.path.join(t, 'a')); todo = [(crowd, first, t), (strangers, None, t), (unseen, None, t), (signals, None, t), (exam, None, t), (harm, first, t), (sweep, first, t), (uprooted, first, t), (changed, first, t)]; wrong = 0
         with ProcessPoolExecutor(os.cpu_count() or 4) as ex:

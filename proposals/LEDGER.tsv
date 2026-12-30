@@ -30,3 +30,7 @@ when	decision	entry	why	from	its session	decided in session	mark
 2026-12-29 14:45	in	library/pieces/drawn2.md	drawn2.py draws in all 4 takes	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	c65f37b2cb
 2026-12-29 14:45	out	library/lessons/working/talking/dont-end-on-a-question-you-can-answer.md	nothing a machine can check stands behind it. The user's words count on their own, as range-2; what is made of them needs a proof	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	cfdabb52b2
 2026-12-29 14:45	out	library/lessons/photograph/1-before/draw-the-prompt.md	nothing a machine can check stands behind it. Leave a before and an after, or a test: --proof	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	ebdb5a3d50
+2026-12-30 10:08	out	library/records/drawn-1.md	it is about a piece that is not in: drawn	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	b9e8df7058
+2026-12-30 10:08	out	library/lessons/photograph/6-checking/the-close-look.md	its claim is longer than a line	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	e8c675f048
+2026-12-30 10:08	passes	library/records/drawn-1.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	f6860c4875
+2026-12-30 10:08	passes	library/lessons/photograph/6-checking/the-close-look.md	real/test_close.py: close: ok	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	881bb00887

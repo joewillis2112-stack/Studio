@@ -9,4 +9,5 @@ assert b[0] <= 60 and b[2] >= 260 and b[1] <= 1290 and b[3] >= 1410, f'missed th
 assert all(0 <= p[0] and 0 <= p[1] and p[2] <= 2200 and p[3] <= 1500 for p in P), 'a place hangs over the edge'
 assert len(close.places(Image.fromarray(a[:300, :400]), 8)) == 1, 'a small picture is one place'
 q = close.places(Image.fromarray(a), 3, at=[(.5, .5)])[0]; assert q[0] < 1100 < q[2] and q[1] < 750 < q[3], 'the subject was not looked at first'
+import tempfile; f = os.path.join(tempfile.mkdtemp(), 'x.png'); Image.fromarray(a).save(f); assert Image.open(close.glance([f, f, f])).size == (540, 180), 'the far look lays them side by side'
 print('close: ok')

@@ -211,7 +211,7 @@ OPEN = re.compile(r"(?i)\b(?:surprise me|any ?thing|some ?thing (?:\w+ )?(?:nice
 
 
 def stranger():
-    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request that leaves it open (and with no other: bench-two), drawn at random: somebody, a way of being, a place, a year."""
+    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request that leaves it open (and with no other: nothing speaks for it there, bench-three), drawn at random: somebody, a way of being, a place, a year."""
     import random, zoneinfo
     g = random.SystemRandom(); pick = lambda t: g.choice([x.strip() for x in t.replace('\n', ' ').split(',')])
     places = [z.split('/')[-1].replace('_', ' ') for z in zoneinfo.available_timezones() if z.split('/')[0] in ('Africa', 'America', 'Asia', 'Atlantic', 'Australia', 'Europe', 'Indian', 'Pacific', 'Arctic') and not re.search(r'GMT|UTC|\d|_(?:East|West|North|South|ACT|NSW)$', z)] or ['somewhere cold']
@@ -227,7 +227,7 @@ def request(text, seen):
     fresh = [w for w in make if w.id not in seen.names and w.name.startswith('path/a-') and w.id != 'a-voice']; out = [route(w) for w in [*make, *wrong[:1]] if w.id not in seen.names]; seen.add([w.id for w in [*make, *wrong[:1]]])
     if make: seen.d['way'] = make[0].id
     new = [n for _, n in lit if n.id not in seen.names][:5]; seen.add([n.id for n in new]); out += [says(n) for n in new]
-    if (fresh and OPEN.search(text)) or not make and not wrong and 'stranger' not in seen.names and re.match(r'(?i)\W*(?:(?:can you|please|just|ok(?:ay)?|now)\W+)*(?:surprise me|(?:make|create|build)(?: me)? some ?thing)\b', text): seen.add(['stranger']); out.append(f'What it is to be is left to you, and every instance has the same first idea (do-what-a-clear-request-says). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none.')
+    if (fresh and OPEN.search(text)) or not make and not wrong and 'stranger' not in seen.names and re.match(r'(?i)\W*(?:(?:can you|please|just|ok(?:ay)?|now)\W+)*(?:surprise me|(?:make|create|build)(?: me)? some ?thing)\b', text): seen.add(['stranger']); out.append(f'What it is to be is left to you, and every instance has the same first idea. Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none.')
     if make and (u := unknown(text)): out.append(f'Nobody here has dealt with: {", ".join(u)}. Look at real ones first, and leave what you find out.')
     return '\n'.join(out)
 

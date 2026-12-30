@@ -12,7 +12,7 @@ A lesson gets in on something a machine can check, given as `--proof` (more than
   run SCRIPT /what it prints/    a script in the repo. A self-test (test_*) must name the lesson. Any other is run twice, as `SCRIPT before` and `SCRIPT after`: the first has to fail, the second to pass
   way                            for a way of working (path/...): every step says something, all it names is there, and it is read in one go
   same                           for `learn still`: the tool gives the same as when the lesson was last confirmed (tried by itself when there is no other proof)
-Then it must also be found by its own questions, say nothing that is there already, and drown nothing out.
+Every number in it (42%, 3 times, 18 ms) must be one that a proof prints. Then it must also be found by its own questions, say nothing that is there already, and drown nothing out. And it must be news: three Claudes who never saw this library get its questions, and what two of them say by themselves stays out, unless it speaks up when the mistake is typed (--catches). That starts four short sessions on the user's plan, once for each lesson.
 A piece gets in when its scenes still build and draw, in every take, and its `weak` line owns up to whatever the look-over finds wrong in them. A record gets in when it is whole and signed by the session that left it; the user's words are evidence, and nothing here can check that they were said."""
 import concurrent.futures, contextlib, datetime, hashlib, io, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +48,9 @@ def tail(s): return L.clip(' '.join([l for l in s.strip().split('\n') if l.strip
 
 
 # ---------------------------------------------------------------- proofs: each gives (does it hold, what was seen)
+
+RAW = []  # everything the proofs of the lesson at hand printed
+
 
 def shape(n, rest):
     m = re.fullmatch(r'(\S+)\s*->\s*(\S+)', rest.strip()); S = spark.shapes(n)
@@ -89,8 +92,8 @@ def script(n, rest):
     want = re.compile(m[2] or r'\S'); bin_ = ['node'] if m[1].endswith('.mjs') else [PY if os.path.exists(PY) else sys.executable]
     if os.path.basename(m[1]).startswith('test_'):
         if n.id not in open(at(m[1])).read(): return False, f'{m[1]} does not name {n.id}: a test that passes anyway proves nothing about it'
-        code, out = sh([*bin_, m[1]]); return code == 0 and bool(want.search(out)), f'{m[1]}: {tail(out)}'
-    (c1, o1), (c2, o2) = sh([*bin_, m[1], 'before']), sh([*bin_, m[1], 'after']); one, two = c1 == 0 and bool(want.search(o1)), c2 == 0 and bool(want.search(o2))
+        code, out = sh([*bin_, m[1]]); RAW.append(out); return code == 0 and bool(want.search(out)), f'{m[1]}: {tail(out)}'
+    (c1, o1), (c2, o2) = sh([*bin_, m[1], 'before']), sh([*bin_, m[1], 'after']); RAW.extend([o1, o2]); one, two = c1 == 0 and bool(want.search(o1)), c2 == 0 and bool(want.search(o2))
     return two and not one, f'{m[1]}: before {"passes, so it cannot tell" if one else "fails"} ({tail(o1)}), after {"passes" if two else "fails"} ({tail(o2)})'
 
 
@@ -149,11 +152,32 @@ PROOFS = dict(shape=shape, look=look, run=script, same=same, way=way)
 
 def prove(n):
     """(does everything it stands on hold, what was seen)"""
-    out = []
+    out = []; RAW.clear()
     for p in n.meta.get('proof', []):
         kind, _, rest = p.partition(' '); ok, seen = PROOFS[kind](n, rest) if kind in PROOFS else (False, f'no such proof: {kind}. There are {", ".join(PROOFS)}'); out.append(seen)
         if not ok: return False, seen
     return bool(out), '; '.join(out)
+
+
+def loose(n):
+    """Numbers in a lesson that say how much, and that nothing it stands on prints: '42%', '3 times', '18 ms'. (2026-12-30: "a fifth lower", and its own proof said 8%.)"""
+    if any(k.startswith('source ') for k in n.meta.get('known', [])): return []
+    seen = [float(x) for o in RAW for x in re.findall(r'\d+(?:\.\d+)?', o)]; out = []
+    for m in re.finditer(r'(?<![\w.,/@-])(\d+(?:\.\d+)?) ?(%|times\b|ms\b|fps\b|s\b|seconds?\b|minutes?\b|[MG]B\b)', re.sub(r'`[^`]*`', '', n.get('claim') + '. ' + n.body)):
+        d = len(m[1].partition('.')[2])
+        if not any(abs(round(x, d) - float(m[1])) < 1e-9 for x in seen): out.append(m[0])
+    return out
+
+
+def needed(n):
+    """(is it news to the one who reads it, what was seen)"""
+    import blank
+    asks = [q for q in [*n.meta.get('cue', []), *[a.strip() for a in ' , '.join(n.meta.get('asks', [])).split(',')]] if len(q.split()) > 2] or [f'what matters here: {n.name.split("/")[-1].replace("-", " ")}?']
+    try: k, what = (int(os.environ['STUDIO_BLANK']), 'canned, for a test') if os.environ.get('STUDIO_BLANK', '').isdigit() else blank.said(n.get('claim'), n.body, asks, learn.private('studio-blank'))
+    except blank.Nobody as x: raise Later(f'three Claudes who never saw this should be asked whether they know it already, and that failed: {x}')
+    if k < 2: return True, f'{k} of 3 blank Claudes say it by themselves'
+    if n.meta.get('catches'): return True, f'{k} of 3 blank Claudes know it, but it speaks up when the mistake is typed'
+    return False, f'{k} of 3 Claudes who never saw this library say it by themselves, so it costs every reader and teaches nobody ({L.clip(what, 240)}). It gets in if it acts: --catches, or a check in the tool'
 
 
 # ---------------------------------------------------------------- one proposal
@@ -216,6 +240,7 @@ def decide(n, book):
         n.path_, ok_why = n.path, prove(n)
         if not ok_why[0]: return ok_why
         why = ok_why[1]
+        if x := loose(n) if not to.startswith(L.LESSONS + '/path/') else []: return False, f'it says {", ".join(x[:4])}, and no proof prints that. A number needs a proof that runs and prints it; or leave it in the record and out of the lesson'
     elif to.startswith(L.PIECES):
         ok, why = draws(n)
         if not ok: return False, why
@@ -236,6 +261,15 @@ def decide(n, book):
     except SystemExit as x:
         if there: open(at(to), 'w', encoding='utf-8').write(old)
         L._memo.clear(); return False, re.sub(r'\s+', ' ', str(x)).replace('Not brought in: ', '')
+    if to.startswith(L.LESSONS) and not to.startswith(L.LESSONS + '/path/') and f'\nclaim: {n.get("claim")}\n' not in old:  # (last, because it is the one that costs something: four short questions on the user's plan)
+        try: ok, news = needed(n)
+        except Later: ok, news = None, sys.exc_info()[1]
+        if not ok:
+            os.remove(at(to)); L._memo.clear()
+            if there: open(at(to), 'w', encoding='utf-8').write(old)
+            if ok is None: raise news
+            return False, news
+        why += '; ' + news
     if not book:
         os.remove(at(to)); L._memo.clear()
         if there: open(at(to), 'w', encoding='utf-8').write(old)
@@ -264,7 +298,7 @@ def run(paths=None, say=print):
     book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(r[2], r[7]): r[1] for r in L.ledger()}; because = {(r[2], r[7]): r[3] for r in L.ledger()}; got = lost = 0
     order = lambda n: (0 if n.get('for').startswith(L.PIECES) else 1 if n.get('for').startswith(L.RECORDS) else 2, n.path)
     for n in sorted(N, key=order):
-        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(n.meta.get('weak', []))  # (a mended proof, scene or `weak` line is asked again)
+        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(v for k in ('weak', 'catches', 'asks', 'cue') for v in n.meta.get(k, []))  # (a mended proof, scene, `weak` line, shape or question is asked again)
         mark = hashlib.sha1('|'.join([digest(n), proof, says, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
         mine = book and (bool(paths) or bool(lock.ids(n.get('session')) & lock.me())); read = f'       NOT IN YET: another session left it, and you are the one who reads. {reading(n)}\n       Then: node studio.mjs keeper take {n.path}   or: keeper refuse {n.path} --because "..."' if book and not mine else ''
         if not paths and done.get((to, mark)) in ('out', 'passes') and not (mine and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (nothing in it has changed since)\n       {because[to, mark]}' + ('\n' + read if read and done[to, mark] == 'passes' else '')); continue

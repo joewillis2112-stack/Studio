@@ -9,7 +9,7 @@ import json, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PROGRAMS = tuple('tools/' + p for p in ('library.py', 'learn.py', 'gate.py', 'backup.py', 'lock.py', 'spark.py', 'meaning.py', 'meaning.bin'))
-GUARDED = ('library', *PROGRAMS, 'tools/test_library.py', 'tools/test_lock.py', 'tools/test_gate.py', 'tools/test_backup.py', 'tools/strangers.tsv', 'tools/said.tsv', 'tools/hooks', 'CLAUDE.md', '.claude')
+GUARDED = ('library', *PROGRAMS, 'tools/test_library.py', 'tools/test_lock.py', 'tools/test_gate.py', 'tools/test_backup.py', 'tools/strangers.tsv', 'tools/said.tsv', 'tools/blank.py', 'tools/hooks', 'CLAUDE.md', '.claude')
 KEEPERS, SHARED = 'library/KEEPERS.md', ('refs/heads/main', 'refs/heads/backup')
 KEEP = set()  # who keeps it now, once truth() has looked
 guarded = lambda p: any(p == g or p.startswith(g + '/') for g in GUARDED)

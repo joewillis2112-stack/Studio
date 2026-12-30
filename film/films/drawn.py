@@ -176,7 +176,7 @@ def stool(film):
 
 # ---------------------------------------------------------------- 4. the most beautiful grocery bag in the world
 def bag(film):
-    TOP = .75; film.photo(samples=60, camera='bw35', ev=.8); film.sky('hotel_room', '4k', lux=70, turn=90, cap=3, seen=0)
+    TOP = .75; film.photo(samples=60, camera='bw35', ev=1.5); film.sky('hotel_room', '4k', lux=70, turn=90, cap=3, seen=0)
     top, _ = film.slab('wood_table_worn', (1.7, .85), at=(0, .05, TOP), thick=.035, tile=1.3, deep=.0004, step=.003, bump=.2); film.weather([top], dust=.25, specks=.3, scuffs=.6, chips=0, soft=.35); film.set_down()
     W, D, H = .305, .172, .425; nz = 120; Z = np.linspace(0, H, nz); per = []
     for a, b, m in (((-W / 2, -D / 2), (W / 2, -D / 2), 60), ((W / 2, -D / 2), (W / 2, D / 2), 44), ((W / 2, D / 2), (-W / 2, D / 2), 60), ((-W / 2, D / 2), (-W / 2, -D / 2), 44)): per += [(np.array(a) + (np.array(b) - a) * t, (m == 44) * (1 if a[0] > 0 else -1), t) for t in np.linspace(0, 1, m, endpoint=False)]

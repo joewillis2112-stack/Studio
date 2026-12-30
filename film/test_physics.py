@@ -17,6 +17,10 @@ if not f.agree(): fail.append('a room with one light was not passed')
 g = studio.Film('edge', size=(100, 100), fps=24, seconds=1 / 24); tray = g.box((.2, .2, .02), (0, 0, .5), (0, 0, 0), None, bevel=0, name='tray'); pair = [g.box((.03, .03, .03), (x, 0, .6), (0, 0, 0), None, bevel=0, name=n) for x, n in ((0, 'stays'), (.4, 'misses'))]
 with contextlib.redirect_stdout(io.StringIO()) as said: left = g.drop(pair, [tray], seconds=1.2)
 if [o.name for o in left] != ['stays'] or 'misses fell off' not in said.getvalue(): fail.append('something fell past its table and nobody was told')
+# landing on a triangle past number 2,097,152 (2 to the 21st) is not the end of the program
+g = studio.Film('street', size=(100, 100), fps=24, seconds=1 / 24); m = bpy.data.meshes.new('street'); n = 1130; xy = np.linspace(-5, 5, n); V = np.stack([*np.meshgrid(xy, xy), np.zeros((n, n))], -1).reshape(-1, 3); q = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel(); m.vertices.add(n * n); m.vertices.foreach_set('co', V.ravel()); Q = np.c_[q, q + 1, q + n + 1, q + n]; m.loops.add(Q.size); m.loops.foreach_set('vertex_index', Q.ravel()); m.polygons.add(len(Q)); m.polygons.foreach_set('loop_start', np.arange(0, Q.size, 4)); m.update()
+street = bpy.data.objects.new('street', m); g.scene.collection.objects.link(street); cup = g.box((.05, .05, .1), (1, 4.5, .4), (20, 30, 0), None, bevel=0, name='cup'); bpy.context.view_layer.update(); import random; cup.location.x += random.random() / 1000; bpy.context.view_layer.update()  # (moved a hair each time, or it comes out of the cache)
+if [o.name for o in g.drop([cup], [street], seconds=1.0)] != ['cup'] or not -.002 < g._points(cup)[:, 2].min() < .004: fail.append('a cup did not come to rest on a finely made street')
 # a glass faces outwards whichever way round it is drawn, or it renders like polished metal
 g = studio.Film('glass', size=(100, 100), fps=24, seconds=1 / 24); P = [(0, .006), (.03, .008), (.034, .095), (.037, .095), (.032, 0), (0, 0)]
 for way, prof in (('inside first', P), ('outside first', P[::-1])):

@@ -78,7 +78,7 @@ def draw(j, d):
         return pic if os.path.exists(pic) else None, n
     mod = open(f'{d}/{j["file"]}', encoding='utf-8').read(); m = re.search(r'size=\((\d+), *(\d+)\)', mod); size = max(8, min(100, round(100 * 1100 / max(int(m[1]), int(m[2]))))) if m else 50; s = re.search(r'seconds=([\d.]+)(?! */)', mod); f = '1' if j['kind'] == 'photo' else str(round(12 * float(s[1])) if s else 24); o = d + '-out'
     r = subprocess.run([PY, 'film/render.py', j['file'], '--still', f, '--size', str(size), '--samples', '24', '--out', o], cwd=d, capture_output=True, text=True, timeout=900); got = sorted(glob.glob(o + '/still_*.jpg')) or sorted(glob.glob(o + '/still_*.png')); open(d + '.txt', 'w').write((r.stdout + r.stderr)[-6000:])
-    if not got and r.returncode < 0: raise MemoryError(f'{j["id"]}: drawing was killed, for lack of memory most likely: that says nothing about the work. Score it again, alone')
+    if not got and r.returncode in (-9, 137): raise MemoryError(f'{j["id"]}: drawing was killed, for lack of memory most likely: that says nothing about the work. Score it again, alone')
     if not got: return None, 0
     small(got[0], pic); return pic, len(gate.faults(r.stdout))
 

@@ -10,7 +10,7 @@ Nobody has to search it. It speaks at the moment something in it matters, in a f
 
 | When | What lights up |
 |---|---|
-| a request comes in | the way to make that kind of thing, step by step; the lessons it touches; what nobody here has dealt with yet; and a stranger drawn at random, because every instance has the same first idea |
+| a request comes in | the way to make that kind of thing, step by step; the lessons it touches; what nobody here has dealt with yet; and, if it leaves open what to make, a stranger drawn at random, because every instance has the same first idea |
 | you read a finished piece | what in it is done a worse way than is known now, before you copy it |
 | you reach a step | the lessons of that step |
 | you wrote something | a known mistake, by its shape in the code; and once more if it still stands when you want to finish |

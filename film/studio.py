@@ -475,7 +475,12 @@ class Film:
                 V = self._points(o); c = V.mean(0) if moving else np.zeros(3); m = bpy.data.meshes.new('twin')
                 if moving:  # its outermost points only: that is all it can ever rest on, and it falls a hundred times faster
                     k = np.arange(140) + .5; ph, th = np.arccos(1 - 2 * k / 140), np.pi * (1 + 5 ** .5) * k; Q = np.c_[np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)]; _, sv, ax = np.linalg.svd(V[::max(1, len(V) // 3000)] - c, full_matrices=False); W = V[np.unique(((V - c) @ ax.T / np.maximum(sv, 1e-6 * sv[0]) @ Q.T).argmax(0))]; from scipy.spatial import ConvexHull; m.from_pydata(((W - c) * K).tolist(), [], ConvexHull(W, qhull_options='QJ').simplices.tolist())
-                else: V, F = self._solid(o); m.from_pydata((V * K).tolist(), [], F)
+                else:
+                    V, F = self._solid(o)
+                    if len(F) > 500000:  # (whatever lands on triangle number 2,097,152 of a body or a later one takes the whole program down without a word: a street 9 m long, 2026-12-30, tried on both sides of that number. Only what lies under and around the things can be landed on)
+                        P = np.vstack([self._points(x) for x in things]); far = 1 + float(P[:, 2].max() - V[:, 2].min()) if len(P) else 1; near = ((V[:, :2] > P[:, :2].min(0) - far) & (V[:, :2] < P[:, :2].max(0) + far)).all(1); F = np.array(F); F = F[near[F].any(1)]; use, F = np.unique(F, return_inverse=True); V, F = V[use], F.reshape(-1, 3).tolist()
+                        if len(F) > 2000000: raise ValueError(f'{o.name} has {len(F)} triangles where the things fall: too many to land on. Drop onto something simpler in the same place, such as film.box')
+                    m.from_pydata((V * K).tolist(), [], F)
                 t = bpy.data.objects.new('twin', m); t.location = c * K; sc.collection.objects.link(t); w.collection.objects.link(t); r = t.rigid_body; r.type, r.collision_shape = ('ACTIVE', 'CONVEX_HULL') if moving else ('PASSIVE', 'MESH'); r.friction, r.restitution, r.use_margin, r.collision_margin = grip, bounce, True, .0
                 if moving: r.mass, r.linear_damping, r.angular_damping = .05, .12, .35; twins.append((t, c))
             for f in range(1, end + 1): sc.frame_set(f)
@@ -508,7 +513,8 @@ class Film:
 
     def lighten(self, most=9e6):
         """Scanned trees come with every needle: five of them are 22 million faces, more than this machine can draw, and it is killed without a word (2026-12-30). So leaves and needles are thinned, evenly, until everything together is under `most` faces. render.py calls it. Returns (faces before, after)."""
-        own = {o.data for o in self.scene.objects if o.type == 'MESH' and not o.hide_render}; big = [m for m in own if len(m.polygons) > 3e5]; was = sum(len(m.polygons) for m in own); rest = was - sum(len(m.polygons) for m in big)
+        drawn = lambda: {i.object.original.data for i in bpy.context.evaluated_depsgraph_get().object_instances if i.object.type == 'MESH' and i.object.original.type == 'MESH' and not i.object.original.hide_render} | {o.data for o in self.scene.objects if o.type == 'MESH' and not o.hide_render}  # (repeated plants aren't in the scene themselves: 2026-12-30, a forest of 1,220 of them)
+        own = drawn(); big = [m for m in own if len(m.polygons) > 3e5]; was = sum(len(m.polygons) for m in own); rest = was - sum(len(m.polygons) for m in big)
         if was <= most or not big: return was, was
         keep = max(.08, (most - rest) / (was - rest)); g = bpy.data.node_groups.new('thin', 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); n, l = g.nodes.new, g.links.new
         a, z, isle, pick, cut = n('NodeGroupInput'), n('NodeGroupOutput'), n('GeometryNodeInputMeshIsland'), n('FunctionNodeRandomValue'), n('GeometryNodeDeleteGeometry'); pick.data_type = 'BOOLEAN'; cut.domain = 'FACE'
@@ -516,9 +522,9 @@ class Film:
         for m in big:
             t = bpy.data.objects.new('thin', m); self.scene.collection.objects.link(t); x = t.modifiers.new('thin', 'NODES'); x.node_group = g; get = lambda: bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get()), preserve_all_data_layers=True, depsgraph=bpy.context.evaluated_depsgraph_get()); new = get()
             if not .5 * keep < len(new.polygons) / len(m.polygons) < min(1, 1.6 * keep + .02): bpy.data.meshes.remove(new); t.modifiers.clear(); x = t.modifiers.new('thin', 'DECIMATE'); x.ratio = keep; new = get()  # one piece, not many: coarser instead of thinner
-            for o in [o for o in self.scene.objects if o is not t and o.type == 'MESH' and o.data == m]: o.data = new
+            for o in [o for o in bpy.data.objects if o is not t and o.type == 'MESH' and o.data == m]: o.data = new
             bpy.data.objects.remove(t)
-        return was, sum(len(m.polygons) for m in {o.data for o in self.scene.objects if o.type == 'MESH' and not o.hide_render})
+        return was, sum(len(m.polygons) for m in drawn())
 
     def look_over(self, ground=None):
         """What a sharp eye would catch, said at every look without being asked (render.py calls it): lights that tell two stories, placed models that hover, are sunk into something or pass through each other, a download that is

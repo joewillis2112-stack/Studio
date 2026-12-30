@@ -207,8 +207,11 @@ who doesn't trust electricity, who writes to the newspaper, who only likes one c
 who owes a neighbour, who wins raffles, who paints on Sundays, who swears it was better before, who is colour-blind, who forgets names, who sings in a choir, who was told to make it cheaper, who made it twice as strong as it needs to be, who took a photograph of it first, who is moving out tomorrow"""
 
 
+OPEN = re.compile(r"(?i)\b(?:surprise me|any ?thing|some ?thing (?:\w+ )?(?:nice|new|different|cool|fun|cosy|cozy|weird|strange|else|you)|what ?ever|your (?:own )?(?:idea|choice|pick|call)|(?:you|u) (?:choose|pick|decide)|up to (?:you|u)|don'?t (?:care|mind) what|some idea|ideas? of your own)\b")  # nobody said what it is to be
+
+
 def stranger():
-    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request, drawn at random: somebody, a way of being, a place, a year."""
+    """Every instance has the same first idea: the same mind read the same sentence. So something from outside comes with a request that leaves it open (and with no other: bench-two), drawn at random: somebody, a way of being, a place, a year."""
     import random, zoneinfo
     g = random.SystemRandom(); pick = lambda t: g.choice([x.strip() for x in t.replace('\n', ' ').split(',')])
     places = [z.split('/')[-1].replace('_', ' ') for z in zoneinfo.available_timezones() if z.split('/')[0] in ('Africa', 'America', 'Asia', 'Atlantic', 'Australia', 'Europe', 'Indian', 'Pacific', 'Arctic') and not re.search(r'GMT|UTC|\d|_(?:East|West|North|South|ACT|NSW)$', z)] or ['somewhere cold']
@@ -224,7 +227,7 @@ def request(text, seen):
     fresh = [w for w in make if w.id not in seen.names and w.name.startswith('path/a-') and w.id != 'a-voice']; out = [route(w) for w in [*make, *wrong[:1]] if w.id not in seen.names]; seen.add([w.id for w in [*make, *wrong[:1]]])
     if make: seen.d['way'] = make[0].id
     new = [n for _, n in lit if n.id not in seen.names][:5]; seen.add([n.id for n in new]); out += [says(n) for n in new]
-    if fresh: out.append(f'Every instance has the same first idea (what-comes-first-came-to-everybody). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none; the request wins.')
+    if (fresh and OPEN.search(text)) or not make and not wrong and 'stranger' not in seen.names and re.match(r'(?i)\W*(?:(?:can you|please|just|ok(?:ay)?|now)\W+)*(?:surprise me|(?:make|create|build)(?: me)? some ?thing)\b', text): seen.add(['stranger']); out.append(f'What it is to be is left to you, and every instance has the same first idea (do-what-a-clear-request-says). Drawn for this session alone, to pull yours off its track: {stranger()}. Use a part of it, or none.')
     if make and (u := unknown(text)): out.append(f'Nobody here has dealt with: {", ".join(u)}. Look at real ones first, and leave what you find out.')
     return '\n'.join(out)
 
@@ -363,11 +366,16 @@ def hook(d):
     seen.save(); return say
 
 
+HANGS = re.compile(r"\b(?:while|until)\b[^;\n]*\bpgrep\s+(?:-\w+\s+)*-\w*f\w*\s+(?!['\"]?[^'\"\s]*\[)")  # (a pattern with a [ in it doesn't find itself)
+
+
 def before(d):
-    """Before a command runs. One of them is the user's to allow: a session taking the bookkeeper's role. The card they get quotes their own words back."""
-    c = (d.get('tool_input') or {}).get('command') or ''; m = re.search(r'\bkeeper\s+begin\b', c)
+    """(what to do, why) before a command runs, or nothing. One command is the user's to allow: a session taking the bookkeeper's role. The card they get quotes their own words back. One never ends, and a word about it afterwards comes ten minutes late (a new bookkeeper, 2026-12-30)."""
+    c = (d.get('tool_input') or {}).get('command') or ''
+    if HANGS.search(c): return 'deny', 'This would wait for ever: `pgrep -f` finds its own command line. Wait on the process you started, by its id (id=$!; wait $id, or kill -0 $id in the loop), or for the file it writes (wait-by-process-id).'
+    m = re.search(r'\bkeeper\s+begin\b', c)
     if not m: return None
-    w = re.search(r'--words[= ]+("[^"]*"|\'[^\']*\'|\S+)', c); return 'This session wants to become the library\'s bookkeeper, and says you told it to: ' + (w[1] if w else 'nothing at all') + '. Allow only if those are your words.'
+    w = re.search(r'--words[= ]+("[^"]*"|\'[^\']*\'|\S+)', c); return 'ask', 'This session wants to become the library\'s bookkeeper, and says you told it to: ' + (w[1] if w else 'nothing at all') + '. Allow only if those are your words.'
 
 
 if __name__ == '__main__':
@@ -375,7 +383,7 @@ if __name__ == '__main__':
     if a[:1] == ['hook']:
         try:
             d = json.load(sys.stdin)
-            if d.get('hook_event_name') == 'PreToolUse': say = before(d); say and print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'ask', 'permissionDecisionReason': say}})); sys.exit()
+            if d.get('hook_event_name') == 'PreToolUse': say = before(d); say and print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': say[0], 'permissionDecisionReason': say[1]}})); sys.exit()
             say = hook(d); say and print(json.dumps({'decision': 'block', 'reason': say} if d.get('hook_event_name') == 'Stop' else {'hookSpecificOutput': {'hookEventName': d.get('hook_event_name'), 'additionalContext': say}}))
         except Exception as x:  # never in the way of the work; the keeper sees it
             try: open(os.path.join(L.ROOT, L.git('rev-parse', '--git-path', 'studio-signals.log').strip()), 'a').write(f'{time.strftime("%F %T")} {type(x).__name__}: {x}\n')

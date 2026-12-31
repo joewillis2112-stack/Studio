@@ -1,6 +1,6 @@
 ---
 claim: Making a tune of what a player did: read each gap against their own middle gap, not a clock
-known: measured 300 evenings of 25 rings each on the clock's half beats AGAINST each gap divided by the evening's middle one (gamemosh, bellwether/src/sound.js)
+known: measured 300 evenings of 25 rings each on the clock's half beats AGAINST each gap divided by the evening's middle one (games/bellwether/src/sound.js)
 asks: play back what the player did as music, turn the player's actions into a melody, generative music from gameplay events, the played back tune has long silences
 proof: run library/proofs/rhythm-against-their-own-gap.py /a tune/
 since: 2026-12-31 frank

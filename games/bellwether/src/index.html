@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bellwether</title>
+<meta name="claude:search" content="A short herding game in the browser. You are a shepherd on a hillside at dusk, bringing a scattered flock into the fold before dark with only a hand bell; where you stand on the hill sets the note, so herding writes a tune that plays back at the end. Five fields, seven or eight minutes, phone or PC. Looks like a lithograph with knitted menus; quiet music, wolves' eyes in the wood.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1232">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="hill" aria-label="A hillside at dusk, with sheep on it and a stone fold at its foot"></canvas>
+<div id="ui">
+  <section class="screen" id="title"><h1 class="vh">Bellwether</h1><div id="banner"></div><div class="stack" id="titleButtons"></div></section>
+  <section class="screen shade" id="settings" aria-label="Settings"></section>
+  <section class="screen shade" id="card"></section>
+  <section class="screen" id="play"><canvas id="tally" role="img"></canvas><div id="stop"></div><div id="say" class="tape fade" role="status"></div><button id="bell" aria-label="Ring the bell"><canvas width="192" height="192"></canvas><span class="key">Space</span></button></section>
+  <section class="screen shade" id="pause" aria-label="Paused"></section>
+  <section class="screen" id="won"></section>
+  <section class="screen shade" id="lost"></section>
+  <section class="screen shade" id="end"></section>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

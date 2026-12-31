@@ -1,0 +1,6 @@
+// One HTML file with everything in it: node games/bellwether/build.mjs → bellwether/dist/bellwether.html
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const R = path.dirname(fileURLToPath(import.meta.url)), src = f => fs.readFileSync(path.join(R, 'src', f), 'utf8'), names = {}; let js = '';
+for (const f of ['rules.js', 'draw.js', 'sound.js', 'knit.js', 'game.js']) { let s = src(f); const out = [...s.matchAll(/^export (?:const|function|class) (\w+)/gm)].map(m => m[1]); names['./' + f] = f.replace('.js', '_'); s = s.replace(/^import \{([^}]+)\} from '([^']+)';?$/gm, (_, a, from) => `const {${a}} = ${names[from]};`).replace(/^export /gm, ''); js += `const ${names['./' + f]} = (() => {\n${s}\nreturn { ${out.join(', ')} };\n})();\n`; }
+if (/<\/script/i.test(js)) throw new Error('a closing script tag inside the code'); const html = src('index.html').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>\n${src('style.css')}</style>`).replace(/<script type="module"[^>]*><\/script>/, () => `<script type="module">\n${js}</script>`);
+fs.mkdirSync(path.join(R, 'dist'), { recursive: true }); fs.writeFileSync(path.join(R, 'dist/bellwether.html'), html); console.log(`bellwether.html, ${Math.round(html.length / 1024)} KB`);

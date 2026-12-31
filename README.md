@@ -102,6 +102,7 @@ The steps are in [working/1-loop](library/lessons/working/1-loop) (`node studio.
 | | |
 |---|---|
 | [studio.mjs](studio.mjs) | one command for everything |
+| `games/` | games that use no kit: [Bellwether](games/bellwether/README.md), a herding game that writes a tune |
 | `film/` `real/` `world/` `pixel/` `voice/` `ui/` | the kits, each with its own guide, tools and examples |
 | [library/](library/README.md) | what we know: records of what happened, the lessons that came of it with how each is known, every finished piece, and what turned out wrong |
 | `proposals/` | what instances have left for the library, until a keeper brings it in |

@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bellwether</title>
+<meta name="claude:search" content="A short herding game in the browser. You are a shepherd on a hillside at dusk, bringing a scattered flock into the fold before dark with only a hand bell; where you stand on the hill sets the note, so herding writes a tune that plays back at the end. Five fields, seven or eight minutes, phone or PC. Looks like a lithograph with knitted menus; quiet music, wolves' eyes in the wood.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1232">
+<style>
+:root { --cream: #f3e8d0; --char: #2a2833; --red: #c4412c; --book: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1232; color: var(--char); font: 18px/1.4 var(--book); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#hill { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; }
+.screen.on { display: flex; } .screen.on > * { pointer-events: auto; }
+.shade { background: linear-gradient(rgba(12, 14, 40, .50), rgba(12, 14, 40, .18) 45%, rgba(12, 14, 40, .42)); }
+
+/* what can be pressed is a patch of knitting. It gives a little, as wool does */
+.patch { position: relative; appearance: none; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; line-height: 0; filter: drop-shadow(0 3px 2px rgba(14, 12, 34, .42)); transition: transform .14s, filter .14s; touch-action: manipulation; }
+.patch canvas { display: block; } .patch:hover { filter: drop-shadow(0 5px 3px rgba(14, 12, 34, .42)) brightness(1.08); transform: translateY(-1px); } .patch:active { transform: scale(.965, .94); }
+.patch:focus-visible, .strip input:focus-visible + canvas, #bell:focus-visible { outline: 3px solid #fff3c4; outline-offset: 4px; border-radius: 4px; }
+
+/* and what is only said is on name tape, woven white with a red edge */
+.tape { background: linear-gradient(var(--red) 0 2px, transparent 2px 5px, transparent) top / 100% 5px no-repeat, linear-gradient(transparent 0 3px, var(--red) 3px 5px) bottom / 100% 5px no-repeat, repeating-linear-gradient(90deg, rgba(120, 90, 50, .07) 0 1px, transparent 1px 3px), var(--cream); padding: 13px 18px 14px; max-width: min(34rem, calc(100vw - 32px)); text-align: center; text-wrap: balance; box-shadow: 0 3px 5px rgba(14, 12, 34, .35); }
+.tape b { font-weight: 600; }
+
+#title { justify-content: space-between; padding: 0 0 max(26px, 4.5vh); }
+#banner { filter: drop-shadow(0 7px 6px rgba(14, 12, 34, .42)); transform-origin: 50% -30px; animation: hang 7s ease-in-out infinite; margin-top: -6px; line-height: 0; }
+@keyframes hang { 0%, 100% { transform: rotate(-.55deg); } 50% { transform: rotate(.55deg) translateY(1px); } }
+.stack { display: flex; flex-direction: column; align-items: center; gap: 13px; } .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+#settings, #pause { justify-content: center; gap: 20px; overflow-y: auto; }
+#settings > * { flex: none; }
+.strip { position: relative; line-height: 0; filter: drop-shadow(0 3px 2px rgba(14, 12, 34, .42)); } .strip input { position: absolute; inset: -6px 0; width: 100%; height: calc(100% + 12px); opacity: 0; margin: 0; cursor: pointer; z-index: 1; touch-action: none; }
+.set { display: grid; grid-template-columns: auto; justify-items: center; gap: 15px; } .set label, .set .lab { display: block; color: var(--cream); text-align: center; margin: 0 0 7px; line-height: 1.2; text-shadow: 0 1px 3px rgba(10, 10, 30, .8); }
+@media (min-width: 760px) and (max-height: 620px) { .set { grid-template-columns: repeat(3, auto); gap: 16px 34px; } }
+
+#card { justify-content: center; gap: 18px; }
+#won { justify-content: flex-start; gap: 9px; padding-top: 8px; } #won .tape { padding: 9px 16px 10px; } #lost, #end { justify-content: center; gap: 16px; }
+.fade { opacity: 0; transition: opacity .7s; } .fade.in { opacity: 1; } .fade:not(.in) * { pointer-events: none !important; }
+#scarf { filter: drop-shadow(0 8px 8px rgba(8, 8, 28, .55)); line-height: 0; }
+
+#play { display: none; } #play.on { display: block; }
+#tally { position: absolute; left: 14px; top: 14px; height: 30px; } #stop { position: absolute; right: 12px; top: 10px; }
+#say { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); width: max-content; padding: 9px 16px 10px; pointer-events: none !important; } #say:not(.in) { visibility: hidden; transition: opacity .7s, visibility 0s .7s; }
+#bell { position: absolute; right: 14px; bottom: 16px; width: 96px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; border-radius: 50%; } body.left #bell { right: auto; left: 14px; }
+#bell canvas { width: 100%; height: 100%; display: block; } .key { position: absolute; inset: auto 0 -2px; text-align: center; font-size: 15px; color: #fff6dc; text-shadow: 0 1px 3px #0c1232; pointer-events: none; } @media (hover: none) { .key { display: none; } }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { #banner { animation: none; } .fade, .patch { transition: none; } } body.still #banner { animation: none; }
+</style>
+</head>
+<body>
+<canvas id="hill" aria-label="A hillside at dusk, with sheep on it and a stone fold at its foot"></canvas>
+<div id="ui">
+  <section class="screen" id="title"><h1 class="vh">Bellwether</h1><div id="banner"></div><div class="stack" id="titleButtons"></div></section>
+  <section class="screen shade" id="settings" aria-label="Settings"></section>
+  <section class="screen shade" id="card"></section>
+  <section class="screen" id="play"><canvas id="tally" role="img"></canvas><div id="stop"></div><div id="say" class="tape fade" role="status"></div><button id="bell" aria-label="Ring the bell"><canvas width="192" height="192"></canvas><span class="key">Space</span></button></section>
+  <section class="screen shade" id="pause" aria-label="Paused"></section>
+  <section class="screen" id="won"></section>
+  <section class="screen shade" id="lost"></section>
+  <section class="screen shade" id="end"></section>
+</div>
+<script type="module">
+const rules_ = (() => {
+// Bellwether: the rules, with nothing drawn and nothing heard. Played by the game and by tests/bots.mjs.
+// The world is as wide and high as the screen it is played on (always 640,000 units in all), so every place is given as a share of it.
+
+const ROWS = 10; // sheep tracks across the hill, and notes: low at the foot, high at the top
+const TALL = 1.25; // the hill is seen at a slant: a step up it is longer than it looks
+const far = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * TALL);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
+
+function dice(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// Kinds of sheep. pace: how fast they come; heed: how many rings before they do; ear: how much of a ring's reach they hear
+const KINDS = {
+  ewe: { pace: 50, heed: 1, ear: 1, voice: 300 },
+  lamb: { pace: 74, heed: 1, ear: .8, voice: 540 },
+  ram: { pace: 42, heed: 2, ear: 1, voice: 165 },
+  black: { pace: 54, heed: 1, ear: .85, voice: 255 }, // goes the other way
+  wether: { pace: 66, heed: 1, ear: 1.3, voice: 210 }, // the bellwether: comes at once, stays with you, and the rest follow him
+};
+
+// Five fields. at: [kind, across, up] with up 0 at the foot and 1 at the trees. notes: the ten notes of the hill, foot to top (midi), and home, the note it rests on.
+const FIELDS = [
+  { name: 'Low Field', T: 85, from: 1, to: .3, allow: 0, fold: [.40, .055], wolves: [], bell: 0, home: 62, notes: [62, 64, 66, 69, 71, 74, 76, 78, 81, 83],
+    at: [['ewe', .30, .42], ['ewe', .62, .36], ['ewe', .70, .58], ['ewe', .22, .66], ['ewe', .50, .74]] },
+  { name: 'Lamb Bank', T: 95, from: .92, to: .08, allow: 1, fold: [.36, .055], wolves: [.42], home: 67, notes: [62, 64, 67, 69, 71, 74, 76, 79, 81, 83],
+    at: [['ewe', .20, .38], ['lamb', .24, .43], ['ewe', .80, .50], ['lamb', .76, .56], ['ewe', .45, .60], ['ewe', .33, .76], ['lamb', .58, .84], ['ewe', .86, .74]] },
+  { name: 'Beck Side', T: 110, from: .85, to: 0, allow: 1, fold: [.30, .055], wolves: [.46, .26], home: 69, notes: [60, 62, 64, 67, 69, 72, 74, 76, 79, 81],
+    bars: [{ kind: 'beck', line: [[1.06, .86], [.80, .70], [.70, .52], [.46, .40], [.30, .33], [.14, .20], [-.06, .17]], gaps: [[.58, .46, 46]] }],
+    at: [['ewe', .22, .62], ['ewe', .36, .76], ['lamb', .30, .70], ['ewe', .54, .82], ['ewe', .15, .84], ['ram', .60, .66], ['ewe', .78, .34], ['ewe', .62, .22]] },
+  { name: 'Long Wall', T: 125, from: .82, to: 0, allow: 1, fold: [.42, .055], wolves: [.48, .3], home: 64, notes: [59, 62, 64, 67, 69, 71, 74, 76, 79, 81],
+    bars: [{ kind: 'wall', line: [[-.06, .50], [.22, .53], [.48, .47], [.74, .52], [1.06, .47]], gaps: [[.30, .52, 50], [.70, .515, 50]] }],
+    at: [['ewe', .16, .70], ['ewe', .42, .66], ['ewe', .72, .74], ['ram', .80, .64], ['lamb', .68, .69], ['ewe', .55, .80], ['black', .50, .30], ['ewe', .24, .30]] },
+  { name: 'Top Moor', T: 125, from: .66, to: 0, allow: 2, fold: [.44, .055], wolves: [.6, .42, .25], wind: .34, home: 62, notes: [60, 62, 65, 67, 69, 72, 74, 77, 79, 81],
+    at: [['wether', .52, .88], ['ewe', .14, .50], ['ewe', .18, .78], ['lamb', .22, .72], ['ewe', .36, .66], ['ewe', .84, .44], ['lamb', .88, .50], ['ewe', .78, .80], ['ram', .66, .60], ['black', .60, .34]] },
+];
+
+// ---- the lie of the land: how far up the hill a place is, and where a sheep track runs
+
+function land(W, H, seed = 7) {
+  const r = dice(seed * 977 + 5), wide = W > H, crest = H * (wide ? .27 : .215), foot = H * .985, a = [0, 1, 2, 3].map(() => r() * 6.283), swell = H * (wide ? .046 : .026);
+  const top = x => { const u = x / W; return crest + H * (wide ? .062 : .032) * (Math.sin(u * 3.1 + a[0]) * .8 + Math.sin(u * 7.3 + a[1]) * .28); };
+  const fold = (u, p) => Math.sin(u * 5.2 + a[2] + p * 2.6) * .7 + Math.sin(u * 11.7 + a[3] - p * 4.1) * .3; // the hill's own folds
+  const Y = (p, x) => { const t = top(x); return mix(foot, t, Math.pow(p, .92)) + swell * fold(x / W, p) * Math.sin(clamp(p, 0, 1) * Math.PI); };
+  const P = (x, y) => { let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; Y(m, x) > y ? lo = m : hi = m; } return (lo + hi) / 2; };
+  return { W, H, top, Y, P, fold, row: (x, y) => clamp(Math.floor(P(x, y) * ROWS), 0, ROWS - 1), big: p => mix(1.12, .74, p) };
+}
+
+const cross = (a, b, c, d) => { const o = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+
+function start(n, W, H, { seed = 1, ease = 1, pen } = {}) {
+  const F = FIELDS[n], L = land(W, H, n + 3), rnd = dice(seed * 7919 + n * 131), at = (u, p) => ({ x: u * W, y: L.Y(p, u * W) });
+  const S = { n, F, L, W, H, rnd, t: 0, T: F.T * ease, light: F.from, sheep: [], wolves: [], waves: [], tune: [], events: [], over: null, home: 0, gone: 0, steps: 0 };
+  S.fold = at(...(pen || F.fold)); S.gate = { x: S.fold.x, y: S.fold.y - 30 }; S.me = { ...at((pen || F.fold)[0], F.fold[1] + .12), vx: 0, vy: 0, face: 1, rang: -9, wet: 0 };
+  S.bars = (F.bars || []).map(b => ({ kind: b.kind, pts: smooth(b.line.map(([u, p]) => at(u, p))), gaps: b.gaps.map(([u, p, r]) => ({ ...at(u, p), r })) }));
+  for (const b of S.bars) for (const g of b.gaps) { let best = null, d = 1e9; for (let i = 1; i < b.pts.length; i++) { const m = { x: (b.pts[i].x + b.pts[i - 1].x) / 2, y: (b.pts[i].y + b.pts[i - 1].y) / 2 }, k = Math.hypot(m.x - g.x, m.y - g.y); if (k < d) d = k, best = { m, a: b.pts[i - 1], b: b.pts[i] }; } g.x = best.m.x; g.y = best.m.y; const l = Math.hypot(best.b.x - best.a.x, best.b.y - best.a.y); g.nx = -(best.b.y - best.a.y) / l; g.ny = (best.b.x - best.a.x) / l; }
+  F.at.forEach(([kind, u, p], i) => S.sheep.push({ i, kind, ...at(u + (rnd() - .5) * .04, p + (rnd() - .5) * .03), vx: 0, vy: 0, st: 'graze', face: rnd() < .5 ? 1 : -1, head: 0, until: 0, heed: 0, heedAt: -9, tx: 0, ty: 0, a: rnd() * 6.28, turn: rnd() * 4, say: 2 + rnd() * 9, s: rnd() }));
+  S.need = S.sheep.length - F.allow; return S;
+}
+
+function smooth(P) { const out = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < 8; k++) { const t = k / 8, c = (a, b, c, d) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); out.push({ x: c(p0.x, p1.x, p2.x, p3.x), y: c(p0.y, p1.y, p2.y, p3.y) }); } } out.push(P[P.length - 1]); return out; }
+
+const barred = (S, a, b) => { for (const w of S.bars) { if (w.gaps.some(g => far(g, a) < g.r || far(g, b) < g.r)) continue; for (let i = 1; i < w.pts.length; i++) if (cross(a, b, w.pts[i - 1], w.pts[i])) return { w, i }; } return null; };
+const between = (S, a, b) => { for (const w of S.bars) for (let i = 1; i < w.pts.length; i++) if (cross(a, b, w.pts[i - 1], w.pts[i])) return w; return null; };
+
+// Low on the hill a bell carries far and pulls gently; high up it is bright, near and quick.
+const reach = p => mix(310, 165, p);
+
+function ring(S) {
+  const m = S.me; if (S.over || S.t - m.rang < .32) return null;
+  m.rang = S.t; const p = S.L.P(m.x, m.y), row = clamp(Math.floor(p * ROWS), 0, ROWS - 1), R = reach(p), wind = (S.F.wind || 0) * R;
+  const w = { x: m.x, y: m.y, cx: m.x + wind, R, p, row, t: S.t, heard: new Set() }; S.waves.push(w);
+  S.tune.push({ t: S.t, row, u: m.x / S.W, v: m.y / S.H, note: S.F.notes[row] }); S.events.push({ k: 'ring', row, x: m.x, y: m.y, R }); return w;
+}
+
+function hear(S, w, s) {
+  const K = KINDS[s.kind], quick = mix(.92, 1.25, w.p); w.heard.add(s);
+  if (s.kind === 'ram') { s.heed = S.t - s.heedAt < 5 ? s.heed + 1 : 1; s.heedAt = S.t; if (s.heed < K.heed) { s.st = 'listen'; s.until = S.t + 2; S.events.push({ k: 'answer', s, no: 1 }); return; } }
+  s.pace = K.pace * quick; s.st = 'called'; s.until = S.t + mix(3.4, 4.4, w.p) * (s.kind === 'lamb' ? .7 : 1);
+  if (s.kind === 'black') { const d = Math.hypot(s.x - w.x, s.y - w.y) || 1; s.tx = s.x + (s.x - w.x) / d * 260; s.ty = s.y + (s.y - w.y) / d * 260; }
+  else { const a = S.rnd() * 6.28, k = 8 + S.rnd() * 20; s.tx = w.x + Math.cos(a) * k; s.ty = w.y + Math.sin(a) * k * .7; }
+  if (s.kind === 'wether') s.keen = S.t + 14;
+  S.events.push({ k: 'answer', s });
+}
+
+// go: { x, y } a direction (-1..1), or { to: { x, y } } a place to walk to
+function step(S, dt, go) {
+  if (S.over) return; S.t += dt; S.steps++;
+  S.light = mix(S.F.from, S.F.to, Math.pow(clamp(S.t / S.T, 0, 1), 1.12));
+  const m = S.me, L = S.L; let dx = 0, dy = 0;
+  if (go && go.to) { dx = go.to.x - m.x; dy = go.to.y - m.y; const d = Math.hypot(dx, dy); if (d < 7) dx = dy = 0; else { dx /= d; dy /= d; } } else if (go) { dx = go.x || 0; dy = go.y || 0; const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; } }
+  m.wet = S.bars.some(b => b.kind === 'beck' && b.pts.some(q => Math.hypot(q.x - m.x, q.y - m.y) < 13) && !b.gaps.some(g => far(g, m) < g.r)) ? 1 : 0; const over = !m.wet && S.bars.some(b => b.kind === 'wall' && b.pts.some(q => Math.hypot(q.x - m.x, q.y - m.y) < 11) && !b.gaps.some(g => far(g, m) < g.r));
+  m.over = over; const v = 104 * (m.wet || over ? .45 : 1) * (dy < 0 ? .92 : 1); m.vx += (dx * v - m.vx) * Math.min(1, dt * 9); m.vy += (dy * v / 1.12 - m.vy) * Math.min(1, dt * 9);
+  m.x = clamp(m.x + m.vx * dt, 14, S.W - 14); m.y = clamp(m.y + m.vy * dt, L.Y(.965, m.x), S.H - 16); if (Math.abs(m.vx) > 8) m.face = Math.sign(m.vx); m.going = Math.hypot(m.vx, m.vy) > 10;
+
+  for (const w of S.waves) { const r = (S.t - w.t) * 420; if (!w.done) for (const s of S.sheep) if (!w.heard.has(s) && (s.st === 'graze' || s.st === 'called' || s.st === 'listen')) { const d = far(s, { x: w.cx, y: w.y }); if (d < r && d < w.R * KINDS[s.kind].ear) hear(S, w, s); } if (r > w.R * 1.35) w.done = 1; }
+  S.waves = S.waves.filter(w => S.t - w.t < 2.4);
+
+  const out = S.sheep.filter(s => s.st !== 'home' && s.st !== 'gone'), lead = out.find(s => s.kind === 'wether' && s.keen > S.t);
+  for (const s of S.sheep) if (s.st === 'home') { s.x += (s.hx - s.x) * Math.min(1, dt * 2.2); s.y += (s.hy - s.y) * Math.min(1, dt * 2.2); s.vx = s.vy = 0; } else if (s.st !== 'gone') sheep(S, s, dt, out, lead);
+  wolves(S, dt, out);
+
+  const left = out.filter(s => s.st !== 'home' && s.st !== 'gone').length;
+  if (!left) finish(S, S.home >= S.need); else if (S.sheep.length - S.gone < S.need) finish(S, false); else if (S.t >= S.T) { finish(S, S.home >= S.need); S.dark = left; }
+}
+
+function finish(S, won) { S.over = won ? 'won' : 'lost'; S.events.push({ k: S.over }); }
+
+function sheep(S, s, dt, out, lead) {
+  const K = KINDS[s.kind], L = S.L; let ax = 0, ay = 0, pace = 0, calm = false;
+  if (s.st === 'called' && S.t > s.until || s.st === 'listen' && S.t > s.until || s.st === 'bolt' && S.t > s.until) s.st = 'graze';
+  if (s.kind === 'wether' && s.keen > S.t && s.st !== 'bolt') { const d = far(s, S.me); if (d > 44) { s.st = 'called'; s.tx = S.me.x; s.ty = S.me.y; s.until = S.t + .5; s.pace = d > 120 ? 84 : 62; } if (S.waves.some(w => w.heard.has(s) && S.t - w.t < 2)) s.keen = S.t + 14; }
+  else if (lead && s !== lead && s.kind !== 'black' && s.st === 'graze' && far(s, lead) < 170 && far(s, lead) > 34) { s.st = 'called'; s.tx = lead.x; s.ty = lead.y; s.until = S.t + .7; s.pace = K.pace * 1.1; s.after = 1; }
+  if (s.st === 'called' || s.st === 'bolt') {
+    let tx = s.tx, ty = s.ty; const w = between(S, s, { x: tx, y: ty });
+    if (w) { const g = w.gaps.reduce((a, b) => far(s, a) < far(s, b) ? a : b); if (far(s, g) < 175) { const side = Math.sign((s.x - g.x) * g.nx + (s.y - g.y) * g.ny) || 1, near = far(s, g) < 20 || s.through > S.t; if (near) s.through = S.t + .8; tx = g.x - g.nx * side * (near ? 46 : -6); ty = g.y - g.ny * side * (near ? 46 : -6); } }
+    const d = Math.hypot(tx - s.x, ty - s.y); if (d > 16) { ax = (tx - s.x) / d; ay = (ty - s.y) / d; pace = s.pace * (d < 40 ? .7 : 1); } else if (!w) { s.st = 'graze'; s.until = 0; }
+  } else if (s.st === 'graze') {
+    calm = true; s.turn -= dt; if (s.turn < 0) { s.turn = 2 + S.rnd() * 5; s.a = S.rnd() < .45 ? null : S.rnd() * 6.283; }
+    if (s.kind === 'lamb') { const e = out.filter(o => o.kind !== 'lamb' && o.kind !== 'black').reduce((a, b) => !a || far(s, b) < far(s, a) ? b : a, null), d = e ? far(s, e) : 999; s.lone = d > 150; if (e && d < 150 && d > 26) { ax = (e.x - s.x) / d; ay = (e.y - s.y) / d; pace = d > 60 ? 60 : 30; calm = false; } else if (s.a != null) { ax = Math.cos(s.a); ay = Math.sin(s.a) * .6; pace = 12; } }
+    else if (s.a != null) { ax = Math.cos(s.a) * .9; ay = Math.sin(s.a) * .5 - .5; pace = 7 + (1 - S.light) * 5; } // they climb as it gets dark
+  }
+  let vx = ax * pace, vy = ay * pace;
+  for (const o of out) if (o !== s) { const d = far(s, o); if (d < 24 && d > .01) { const k = (24 - d) * 2.4; vx += (s.x - o.x) / d * k; vy += (s.y - o.y) / d * k; } else if (!calm && s.st === 'called' && s.kind !== 'black' && d < 80) { vx += (o.x - s.x) / d * 3; vy += (o.y - s.y) / d * 3; } }
+  const md = far(s, S.me); if (md < 20) { vx += (s.x - S.me.x) / (md || 1) * 40; vy += (s.y - S.me.y) / (md || 1) * 40; }
+  s.vx += (vx - s.vx) * Math.min(1, dt * 5); s.vy += (vy - s.vy) * Math.min(1, dt * 5);
+  const to = { x: clamp(s.x + s.vx * dt, 16, S.W - 16), y: clamp(s.y + s.vy * dt, L.Y(.955, s.x), S.H - 18) }, hit = barred(S, s, { x: to.x + s.vx * .12, y: to.y + s.vy * .12 });
+  if (hit) { const a = hit.w.pts[hit.i - 1], b = hit.w.pts[hit.i], l = Math.hypot(b.x - a.x, b.y - a.y), tx = (b.x - a.x) / l, ty = (b.y - a.y) / l, k = s.vx * tx + s.vy * ty; s.vx = tx * k; s.vy = ty * k; const go = { x: clamp(s.x + s.vx * dt, 16, S.W - 16), y: s.y + s.vy * dt }; if (!barred(S, s, go)) { s.x = go.x; s.y = go.y; } s.stuck = S.t; if (s.st === 'graze') s.a = null; } else { s.x = to.x; s.y = to.y; }
+  if (Math.abs(s.vx) > 6) s.face = Math.sign(s.vx); s.speed = Math.hypot(s.vx, s.vy); s.head += ((s.st === 'graze' && s.speed < 14 ? 0 : 1) - s.head) * Math.min(1, dt * 6);
+  s.say -= dt; if (s.say < 0) { s.say = s.lone ? 2.2 + S.rnd() * 2 : 7 + S.rnd() * 14; S.events.push({ k: 'baa', s }); }
+  if (s.st !== 'bolt' && far(s, S.gate) < 40) { s.st = 'home'; const k = S.home++; s.hx = S.fold.x + ((k % 5) - 2) * 19 + (S.rnd() - .5) * 6; s.hy = S.fold.y - 6 + (k % 2) * 12 + (S.rnd() - .5) * 4; S.events.push({ k: 'home', s, n: S.home }); }
+}
+
+function wolves(S, dt, out) {
+  const F = S.F; F.wolves.forEach((l, i) => { if (S.light < l && !S.wolves.some(w => w.i === i)) { const s = out[Math.floor(S.rnd() * out.length)], x = clamp((s ? s.x : S.W / 2) + (S.rnd() - .5) * 200, 40, S.W - 40); S.wolves.push({ i, x, y: S.L.top(x) + 2, st: 'lurk', until: S.t + 5, born: S.t, a: S.rnd() * 9 }); S.events.push({ k: 'eyes', x }); } });
+  for (const w of S.wolves) {
+    for (const v of S.waves) if (S.t - v.t < .5 && w.shy !== v && far(w, v) < v.R * .62 && w.st === 'creep') { w.shy = v; w.st = 'flinch'; w.until = S.t + 3.2; S.events.push({ k: 'flinch', w }); }
+    if (w.st === 'lurk' && S.t > w.until) {
+      let best = null, score = -1e9; for (const s of out) { if (s.st === 'home' || s.st === 'gone' || far(s, S.gate) < 150) continue; const alone = Math.min(...out.filter(o => o !== s).map(o => far(o, s)), 220), v = alone * .8 + Math.min(far(s, S.me), 260) - far(s, w) * .55; if (v > score) score = v, best = s; }
+      if (best) { w.prey = best; w.st = 'creep'; w.until = S.t + 30; } else w.until = S.t + 2;
+    }
+    let tx = w.x, ty = S.L.top(w.x) + 2, v = 0;
+    if (w.st === 'creep') { const s = w.prey; if (!s || s.st === 'home' || s.st === 'gone' || far(s, S.gate) < 130 || S.t > w.until) { w.st = 'flinch'; w.until = S.t + 2; } else { tx = s.x; ty = s.y; v = 24 + 16 * (1 - S.light); if (far(w, S.me) < 105) { v = -30; w.until -= dt * 3; } if (far(w, s) < 15) { s.st = 'gone'; s.at = S.t; S.gone++; S.events.push({ k: 'taken', s }); w.st = 'flinch'; w.until = S.t + 14; for (const o of out) if (o !== s && far(o, s) < 130 && o.st !== 'home') { const d = far(o, s) || 1; o.st = 'bolt'; o.until = S.t + 1.6; o.pace = 95; o.tx = o.x + (o.x - s.x) / d * 160; o.ty = o.y + (o.y - s.y) / d * 160; } } } }
+    if (w.st === 'flinch') { v = 96; if (S.t > w.until && Math.abs(w.y - ty) < 6) { w.st = 'lurk'; w.until = S.t + 2.5 + S.rnd() * 3; } }
+    const d = Math.hypot(tx - w.x, ty - w.y); if (d > 2 && v) { w.x += (tx - w.x) / d * v * dt; w.y += (ty - w.y) / d * v * dt; w.x = clamp(w.x, 20, S.W - 20); }
+  }
+}
+
+return { ROWS, far, dice, KINDS, FIELDS, land, start, reach, ring, step };
+})();
+const draw_ = (() => {
+// Bellwether: everything you see on the hill. No pictures are loaded: strokes and gradients only, in the manner of a lithograph printed at four hours of one evening.
+const { dice, ROWS, reach } = rules_;
+const TAU = 6.28318, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c.map(v => Math.round(v)).join()},${a})`, blend = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+
+// Four hours of the evening: gold, rose, violet, night
+const HOURS = [
+  { at: 1, top: '#5b8ea0', mid: '#e9cf8e', low: '#f6b56b', cloud: '#fbe3b0', far1: '#8fa58a', far2: '#6f8f74', lit: '#d6c25c', grass: '#8f9d47', dim: '#4c6b3b', ink: '#2f4c35', line: '#f3e39a', tree: '#2a4a38', treelit: '#7d8d45', stone: '#c9bda0', stonedim: '#7c7663', water: '#a9c6bd', deep: '#4d7a7b', wool: '#fbf1d8', woold: '#c4ae8c', coat: '#e2c77e', face: '#2b2a2c' },
+  { at: .66, top: '#4b5c8c', mid: '#cf8d93', low: '#f79f6c', cloud: '#f7b9a0', far1: '#82788e', far2: '#5c6a78', lit: '#c79a5c', grass: '#78804b', dim: '#3a5846', ink: '#24403c', line: '#f0be86', tree: '#1f3a38', treelit: '#7d6a4c', stone: '#b59c93', stonedim: '#645f66', water: '#c79aa0', deep: '#44607a', wool: '#fbe0cb', woold: '#ab8c8e', coat: '#d9a670', face: '#25242c' },
+  { at: .33, top: '#262f63', mid: '#6d5794', low: '#d27a86', cloud: '#a86f98', far1: '#574f80', far2: '#3b426c', lit: '#7f748a', grass: '#4d5f6b', dim: '#273f55', ink: '#182c42', line: '#b79ab4', tree: '#13233a', treelit: '#4a4668', stone: '#8481a0', stonedim: '#45486a', water: '#8a78ae', deep: '#2f4270', wool: '#d6cbe0', woold: '#7f7aa6', coat: '#a98d9a', face: '#1a1b2a' },
+  { at: 0, top: '#0c1232', mid: '#1a2856', low: '#3b5688', cloud: '#2f4478', far1: '#233663', far2: '#182850', lit: '#3f5c80', grass: '#25405e', dim: '#142843', ink: '#0b1830', line: '#6f8fb8', tree: '#081226', treelit: '#1f3558', stone: '#51688f', stonedim: '#24365a', water: '#5c80b4', deep: '#16305c', wool: '#a9bbdc', woold: '#566c99', coat: '#7f88a8', face: '#0c1222' },
+].map(h => Object.fromEntries(Object.entries(h).map(([k, v]) => [k, k === 'at' ? v : hex(v)])));
+
+function hour(light) { const L = clamp(light); let i = 0; while (i < 2 && L < HOURS[i + 1].at) i++; const a = HOURS[i], b = HOURS[i + 1], k = ease(clamp((a.at - L) / (a.at - b.at))); return { i, k, get: n => blend(a[n], b[n], k) }; }
+
+const noise = (() => { const r = dice(99), T = Array.from({ length: 512 }, () => r()); return (x, y = 0) => { const X = Math.floor(x), Y = Math.floor(y), u = ease(x - X), v = ease(y - Y), h = (a, b) => T[(T[(a & 255)] * 256 + (b & 255) | 0) & 511]; return mix(mix(h(X, Y), h(X + 1, Y), u), mix(h(X, Y + 1), h(X + 1, Y + 1), u), v); }; })();
+
+class Hill {
+  constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.t = 0; this.still = false; }
+
+  // S: the state from rules.js. Painted once for each field and each size of screen
+  set(S) {
+    this.S = S; const { W, H } = S, c = this.canvas; this.k = c.width / W; this.flowers = []; this.pulses = []; this.sparks = []; this.tufts = []; this.anim = new Map(); this.wide = W > H; this.body = this.wide ? 1.12 : 1.22;
+    const r = dice(S.n * 31 + 17), L = S.L; const max = Math.min(1, Math.sqrt(1.7e6 / (c.width * c.height))); this.pk = max;
+    for (let i = 0; i < 150; i++) { const x = r() * W, p = r() * .94, y = L.Y(p, x); if (Math.hypot(x - S.fold.x, (y - S.fold.y) * 1.6) > 90) this.tufts.push({ x, y, s: L.big(p) * (.7 + r() * .7), a: r() * TAU, k: r() }); } this.tufts.sort((a, b) => a.y - b.y);
+    this.stars = Array.from({ length: 130 }, () => ({ x: r() * W, y: r() * r() * L.top(W / 2) * 1.05, s: .5 + r() * r() * 1.5, a: r() * TAU }));
+    this.plates = HOURS.map(() => null);
+  }
+  ready(n = 4) { const h = hour(this.S.light).i; for (const i of [h, h + 1, 0, 1, 2, 3]) if (n > 0) if (!this.plates[i]) { this.plates[i] = this.plate(HOURS[i], i); n--; } return this.plates.every(Boolean); }
+
+  sheet() { const c = document.createElement('canvas'); c.width = Math.round(this.canvas.width * this.pk); c.height = Math.round(this.canvas.height * this.pk); const g = c.getContext('2d'); g.scale(this.k * this.pk, this.k * this.pk); g.lineCap = 'round'; g.lineJoin = 'round'; return [c, g]; }
+
+  plate(h, hi) {
+    const { S } = this, { W, H, L } = S, r = dice(S.n * 77 + 3), u = Math.min(W, H) / 600; const [sky, a] = this.sheet(), crest = L.top(W / 2);
+    // ---- sky: long flat strokes, laid like a brush across damp stone
+    let g = a.createLinearGradient(0, 0, 0, crest * 1.12); g.addColorStop(0, rgb(h.top)); g.addColorStop(.55, rgb(blend(h.top, h.mid, .75))); g.addColorStop(.82, rgb(h.mid)); g.addColorStop(1, rgb(h.low)); a.fillStyle = g; a.fillRect(0, 0, W, crest * 1.4);
+    for (let i = 0; i < 190; i++) { const y = r() * crest * 1.05, v = y / crest, n = noise(i * .7, y * .03 + S.n), x = r() * W, l = (60 + r() * 210) * (.5 + n); a.strokeStyle = rgb(blend(v < .5 ? h.top : h.mid, h.cloud, .25 + n * .6), .10 + .22 * n * (1 - Math.abs(v - .62))); a.lineWidth = 2 + r() * 7 * (1 - v * .6); a.beginPath(); a.moveTo(x - l / 2, y); a.quadraticCurveTo(x, y - 5 + r() * 6, x + l / 2, y + r() * 4 - 2); a.stroke(); }
+    // ---- the hill, on a sheet of its own so the sun can go down behind it
+    const [hill, b] = this.sheet(), ridge = (y0, amp, f, col, lit, ph) => { b.beginPath(); b.moveTo(0, H); const at = x => y0 - amp * (noise(x / W * f + ph, 3) * 1.6 - .3); for (let x = 0; x <= W + 8; x += 8) b.lineTo(x, at(x)); b.lineTo(W + 8, H); b.fillStyle = rgb(col); b.fill(); b.lineWidth = 1.6; for (let i = 0; i < W / 5; i++) { const x = r() * W, d = r(), y = at(x) + 3 + d * d * 34; b.strokeStyle = rgb(blend(col, lit, .5 * (1 - d)), .55); b.beginPath(); b.moveTo(x, y); b.lineTo(x + 7 + r() * 9, y + 3 + r() * 5); b.stroke(); } };
+    ridge(crest - H * .012, H * .075, 3.4, h.far1, h.low, S.n * 3.1); ridge(crest + H * .012, H * .05, 5.2, h.far2, h.mid, S.n * 5.7 + 9);
+    b.beginPath(); b.moveTo(0, H + 5); for (let x = 0; x <= W + 8; x += 8) b.lineTo(x, L.top(x) - 1); b.lineTo(W, H + 5); g = b.createLinearGradient(0, crest, 0, H); g.addColorStop(0, rgb(blend(h.grass, h.lit, .5))); g.addColorStop(.5, rgb(h.grass)); g.addColorStop(1, rgb(h.dim)); b.fillStyle = g; b.fill();
+    // strokes that follow the lie of the land; the sun rakes across from the left, so what tilts that way is lit
+    const relief = (x, p) => noise(x / W * (this.wide ? 4.6 : 2.7) + S.n * 9.1 + p * 1.7, p * 2.1 + 5) + noise(x / W * 11 + 31, p * 5 + S.n) * .22, INKS = 26, bins = Array.from({ length: INKS * 3 }, () => []), slope = (p, x) => (L.Y(p, x + 6) - L.Y(p, x - 6)) / 12, n = Math.round(W * H / 92);
+    for (let i = 0; i < n; i++) { const x = r() * W, p = 1 - Math.pow(r(), .9), y = L.Y(p, x), s = slope(p, x), patch = noise(x * .012 + S.n * 7, p * 5.5), fine = r() - .5; const rel = (relief(x - 26, p) - relief(x + 26, p)) * -4.4; let v = .43 + clamp(rel, -.5, .5) - s * 1.5 + (p - .45) * .34 + (patch - .5) * .34 + fine * .20; v = clamp(v); const big = L.big(p), len = (7 + r() * 17) * big, w = r() < .25 ? 2 : r() < .6 ? 1 : 0; bins[Math.min(INKS - 1, Math.floor(v * INKS)) * 3 + w].push(x, y, len, s + (r() - .5) * .10 + (patch > .62 ? .28 : 0)); }
+    bins.forEach((q, i) => { if (!q.length) return; const v = Math.floor(i / 3) / (INKS - 1), c = v < .5 ? blend(h.dim, h.grass, v * 2) : blend(h.grass, h.lit, v * 2 - 1); b.strokeStyle = rgb(c, .8); b.lineWidth = [1.3, 2.4, 4.4][i % 3]; b.beginPath(); for (let k = 0; k < q.length; k += 4) { b.moveTo(q[k] - q[k + 2] / 2, q[k + 1] - q[k + 3] * q[k + 2] / 2); b.lineTo(q[k] + q[k + 2] / 2, q[k + 1] + q[k + 3] * q[k + 2] / 2); } b.stroke(); });
+    // ---- the sheep tracks: ten of them, the lines the notes stand on
+    for (let row = 0; row < ROWS; row++) { const p = (row + .5) / ROWS, big = L.big(p); for (const [dy, col, wd, al] of [[1.8, h.ink, 2.3, .5], [0, h.line, 1.5, .78]]) { b.lineWidth = wd * big; b.strokeStyle = rgb(col, al); b.beginPath(); let on = false; for (let x = -4; x <= W + 6; x += 6) { const gap = noise(x * .021 + row * 13.7, row * 3.3 + S.n) < .24; const y = L.Y(p, x) + dy * big + (noise(x * .05, row * 9) - .5) * 1.6; if (gap) on = false; else if (!on) { b.moveTo(x, y); on = true; } else b.lineTo(x, y); } b.stroke(); } }
+    // bracken and rushes, in drifts
+    for (let i = 0; i < 46; i++) { const cx = r() * W, cp = .06 + r() * .86; if (noise(cx * .01 + 40, cp * 4 + S.n) < .5) continue; for (let j = 0; j < 9; j++) { const x = cx + (r() - .5) * 60, p = clamp(cp + (r() - .5) * .035), y = L.Y(p, x), s = L.big(p), k = r() < .5; b.strokeStyle = rgb(blend(k ? h.ink : h.treelit, h.dim, r() * .4), .75); b.lineWidth = 1.2 * s; b.beginPath(); for (let q = -2; q <= 2; q++) { b.moveTo(x, y); b.quadraticCurveTo(x + q * 1.5 * s, y - 6 * s, x + q * 3.6 * s, y - (8 - Math.abs(q)) * s); } b.stroke(); } }
+    for (const w of S.bars) w.kind === 'beck' ? this.beck(b, h, w, r) : this.wall(b, h, w.pts, r, w.gaps);
+    this.wood(b, h, r); this.pen(b, h, r, false);
+    // the grain of the stone it was printed from
+    const m = b.getImageData(0, 0, hill.width, hill.height), d = m.data, q = dice(5); for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const e = (q() - .5) * 13; d[i] += e; d[i + 1] += e; d[i + 2] += e; } b.putImageData(m, 0, 0);
+    return { sky, hill };
+  }
+
+  wood(b, h, r) { // the treeline
+    const { W, L } = this.S, u = this.wide ? 1 : .86; for (const layer of [0, 1]) { let x = -14; while (x < W + 14) { const n = noise(x * .011 + this.S.n * 4 + layer * 20, 2), tall = (24 + 40 * n + r() * 12) * u * (layer ? .82 : 1), y = L.top(x) + (layer ? 9 : 2) + r() * 5, pine = noise(x * .03 + 7, layer) > .42, w = (pine ? tall * .30 : tall * .46), base = blend(h.tree, h.far2, layer ? 0 : .22);
+      b.fillStyle = rgb(base); b.strokeStyle = rgb(base); b.lineWidth = 2; b.beginPath(); b.moveTo(x, y + 3); b.lineTo(x, y - tall * .5); b.stroke(); b.beginPath();
+      if (pine) { b.moveTo(x, y - tall); for (let i = 1; i <= 5; i++) { const k = i / 5; b.lineTo(x + w * k * 1.05, y - tall * (1 - k * .92)); b.lineTo(x + w * k * .62, y - tall * (1 - k * .92) - 1.5); } for (let i = 5; i >= 1; i--) { const k = i / 5; b.lineTo(x - w * k * .62, y - tall * (1 - k * .92) - 1.5); b.lineTo(x - w * k * 1.05, y - tall * (1 - k * .92)); } } else for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; b.moveTo(x, y - tall * .55); b.arc(x + Math.cos(a) * w * .5, y - tall * .58 + Math.sin(a) * tall * .22, w * .52, 0, TAU); } b.fill();
+      b.strokeStyle = rgb(h.treelit, .7); b.lineWidth = 1.1; b.beginPath(); for (let i = 0; i < 6; i++) { const k = .15 + i * .14, yy = y - tall * (1 - k), ww = w * (pine ? k : Math.sin(k * 3) * .8); b.moveTo(x - ww * .9, yy); b.lineTo(x - ww * .25, yy - 3); } b.stroke(); x += w * (pine ? 1.15 : 1.25) + r() * 7; } }
+  }
+
+  beck(b, h, w, r) {
+    const P = w.pts, run = (off, col, wd, al = 1) => { b.strokeStyle = rgb(col, al); b.lineWidth = wd; b.beginPath(); P.forEach((q, i) => { const y = q.y + off + Math.sin(i * 1.7) * 1.3; i ? b.lineTo(q.x, y) : b.moveTo(q.x, y); }); b.stroke(); };
+    run(3, h.ink, 21, .55); run(0, h.stonedim, 18, .9); run(0, h.deep, 14); run(-1.5, h.water, 8.5, .55);
+    b.lineWidth = 1.2; for (let i = 2; i < P.length - 2; i++) for (let j = 0; j < 5; j++) { const q = P[i], a = Math.atan2(P[i + 1].y - q.y, P[i + 1].x - q.x), o = (r() - .5) * 9, l = 5 + r() * 9; b.strokeStyle = rgb(blend(h.water, h.line, r()), .65); b.beginPath(); const x = q.x + (r() - .5) * 12 - Math.sin(a) * o, y = q.y + Math.cos(a) * o; b.moveTo(x, y); b.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); b.stroke(); }
+    for (let i = 0; i < P.length * 2.2; i++) { const q = P[Math.floor(r() * P.length)], side = r() < .5 ? -1 : 1; this.stone(b, h, q.x + (r() - .5) * 14, q.y + side * (9 + r() * 4), 2.5 + r() * 3.5, r); }
+    for (const g of w.gaps) { for (let i = -2; i <= 2; i++) for (const o of [-9, 0, 9]) this.stone(b, h, g.x + g.nx * i * 7 - g.ny * o * 1.25 + (r() - .5) * 3, g.y + g.ny * i * 7 + g.nx * o * 1.25, 6.2 + r() * 1.6, r, true); }
+  }
+  stone(b, h, x, y, s, r, pale) { b.fillStyle = rgb(h.ink, .5); b.beginPath(); b.ellipse(x + 1, y + s * .4, s * 1.1, s * .62, 0, 0, TAU); b.fill(); b.fillStyle = rgb(blend(h.stonedim, h.stone, pale ? .75 : .3 + r() * .5)); b.beginPath(); b.ellipse(x, y, s, s * .66, (r() - .5) * .6, 0, TAU); b.fill(); b.strokeStyle = rgb(h.line, .55); b.lineWidth = .9; b.beginPath(); b.ellipse(x, y, s * .72, s * .42, 0, 3.4, 5.2); b.stroke(); }
+
+  wall(b, h, P, r, gaps = [], high = 13) { // dry stone: two courses, through-stones, and copes set on edge
+    const L = this.S.L, at = []; for (let i = 1; i < P.length; i++) { const p = P[i - 1], q = P[i], n = Math.max(1, Math.round(Math.hypot(q.x - p.x, q.y - p.y) / 6)); for (let k = 0; k < n; k++) at.push({ x: mix(p.x, q.x, k / n), y: mix(p.y, q.y, k / n) }); }
+    for (const q of at) { if (gaps.some(g => Math.hypot(q.x - g.x, (q.y - g.y) * 1.25) < g.r * .72)) continue; const s = L.big(clamp(L.P(q.x, q.y))), hh = high * s; b.fillStyle = rgb(h.ink, .4); b.fillRect(q.x - 3.6, q.y - 1, 8, 4.5); for (let c = 0; c < 3; c++) { b.fillStyle = rgb(blend(h.stonedim, h.stone, .15 + r() * .6 + c * .08)); const w = 5 + r() * 3.4; b.beginPath(); b.roundRect(q.x - w / 2 + (r() - .5) * 2, q.y - hh * (c + 1) / 3.2, w, hh / 3 - .7, 1.4); b.fill(); } b.fillStyle = rgb(blend(h.stone, h.line, r() * .45)); b.beginPath(); b.roundRect(q.x - 2.2 + (r() - .5), q.y - hh - 3.2 * s, 3.9, 5.4 * s, 1.5); b.fill(); }
+    for (const g of gaps) for (const e of [-1, 1]) { const x = g.x - g.ny * e * g.r * .70, y = g.y + g.nx * e * g.r * .70 * .8, s = L.big(clamp(L.P(x, y))); b.fillStyle = rgb(h.stonedim); b.beginPath(); b.roundRect(x - 4, y - 21 * s, 8, 23 * s, 2); b.fill(); b.fillStyle = rgb(h.stone); b.beginPath(); b.roundRect(x - 4, y - 21 * s, 4.4, 21 * s, 2); b.fill(); }
+  }
+
+  pen(b, h, r, front) { // the fold: a ring of wall with its mouth uphill. The near side is drawn after the sheep in it
+    const f = this.S.fold, rx = 68, ry = 25, pts = []; for (let i = 0; i <= 40; i++) { const a = front ? mix(.05, Math.PI - .05, i / 40) : i < 16 ? mix(Math.PI, Math.PI * 1.36, i / 15) : mix(Math.PI * 1.64, Math.PI * 2, (i - 16) / 24); pts.push({ x: f.x + Math.cos(a) * rx, y: f.y + 2 + Math.sin(a) * ry }); }
+    if (!front) { b.fillStyle = rgb(blend(h.dim, h.treelit, .35)); b.beginPath(); b.ellipse(f.x, f.y + 2, rx, ry, 0, 0, TAU); b.fill(); b.strokeStyle = rgb(h.line, .35); b.lineWidth = 1.2; for (let i = 0; i < 90; i++) { const a = r() * TAU, d = Math.sqrt(r()), x = f.x + Math.cos(a) * rx * d * .9, y = f.y + 2 + Math.sin(a) * ry * d * .85; b.beginPath(); b.moveTo(x, y); b.lineTo(x + (r() - .5) * 12, y + (r() - .5) * 4); b.stroke(); } this.wall(b, h, pts.slice(0, 16), r, [], 12); this.wall(b, h, pts.slice(16), r, [], 12); for (const e of [-1, 1]) { const x = f.x + e * 29, y = f.y - ry + 5; b.fillStyle = rgb(h.stonedim); b.beginPath(); b.roundRect(x - 5, y - 24, 10, 27, 2); b.fill(); b.fillStyle = rgb(h.stone); b.beginPath(); b.roundRect(x - 5, y - 24, 5, 26, 2); b.fill(); } } else this.wall(b, h, pts, r, [], 14);
+  }
+
+  // ---------------------------------------------------------------- one frame
+  note(w) { const { S } = this, r = Math.random; this.pulses.push({ row: w.row, x: w.x, t: this.t }); this.flowers.push({ x: w.x + (r() - .5) * 14, y: w.y + 3 + (r() - .5) * 7, t: this.t, a: r() * TAU, lit: 0, s: S.L.big(S.L.P(w.x, w.y)) * (.9 + r() * .25), row: w.row, seed: r() }); }
+  light(i, k = 1) { const f = this.flowers[i]; if (f) { f.lit = Math.max(f.lit, k); this.pulses.push({ row: f.row, x: f.x, t: this.t, soft: 1 }); } }
+  spark(x, y, kind) { this.sparks.push({ x, y, t: this.t, kind }); }
+
+  frame(dt, view = {}) {
+    this.t += dt; const { S, ctx: c, k, t } = this, { W, H, L } = S, Lt = clamp(view.light ?? S.light), Q = hour(Lt), get = Q.get; if (!this.plates.every(Boolean)) this.ready(1); const A = this.plates[Q.i] || this.plates.find(Boolean), B = this.plates[Q.i + 1] || A;
+    c.setTransform(1, 0, 0, 1, 0, 0); const paint = n => { c.globalAlpha = 1; c.drawImage(A[n], 0, 0, this.canvas.width, this.canvas.height); if (Q.k > .004 && B !== A) { c.globalAlpha = Q.k; c.drawImage(B[n], 0, 0, this.canvas.width, this.canvas.height); c.globalAlpha = 1; } };
+    paint('sky'); c.setTransform(k, 0, 0, k, 0, 0); c.lineCap = 'round'; c.lineJoin = 'round';
+    // stars, then the sun going down behind the wood
+    const dark = clamp((.42 - Lt) / .42); if (dark > .02) for (const s of this.stars) { c.globalAlpha = dark * (.55 + .45 * Math.sin(t * 1.3 + s.a)) * (this.still ? 1 : 1); c.fillStyle = '#eaf0ff'; c.beginPath(); c.arc(s.x, s.y, s.s, 0, TAU); c.fill(); } c.globalAlpha = 1;
+    const sx = W * (.20 + S.n * .03), sy = mix(L.top(sx) + 46, L.top(sx) - H * .11, clamp((Lt - .42) / .58)), sun = clamp((Lt - .3) / .3), glow = c.createRadialGradient(sx, sy, 4, sx, sy, W * .42); glow.addColorStop(0, rgb(blend(get('low'), [255, 244, 210], .7), .95 * sun)); glow.addColorStop(.12, rgb(get('low'), .55 * sun)); glow.addColorStop(1, rgb(get('low'), 0)); c.fillStyle = glow; c.fillRect(0, 0, W, H * .6); if (sun > 0) { c.fillStyle = rgb([255, 240, 200], sun); c.beginPath(); c.arc(sx, sy, 17, 0, TAU); c.fill(); }
+    c.setTransform(1, 0, 0, 1, 0, 0); paint('hill'); c.setTransform(k, 0, 0, k, 0, 0);
+    if (sun > .05) { const g = c.createRadialGradient(sx, L.top(sx), 10, sx, L.top(sx), H * .7); g.addColorStop(0, rgb([255, 214, 130], .30 * sun)); g.addColorStop(1, rgb([255, 190, 110], 0)); c.globalCompositeOperation = 'soft-light'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
+    this.water(c, get, t); this.strings(c, get, t); this.waves(c, get);
+    const wind = this.still ? 0 : (S.F.wind ? 1.7 : .8); c.lineWidth = 1.1; c.strokeStyle = rgb(blend(get('line'), get('grass'), .25), .8); c.beginPath(); for (const q of this.tufts) { const b = Math.sin(t * 1.4 + q.x * .012 + q.a * .4) * wind + (S.F.wind ? 2.2 : .6); for (let i = -1; i <= 1; i++) { c.moveTo(q.x + i * 1.6, q.y); c.quadraticCurveTo(q.x + i * 2.4, q.y - 5 * q.s, q.x + i * 3.4 + b * 2.2 * q.s, q.y - (10 - Math.abs(i) * 2) * q.s); } } c.stroke();
+    for (const f of this.flowers) this.harebell(c, f, dark, wind);
+
+    // everything that stands on the hill, far to near. Long shadows run down it from the low sun
+    const all = [...S.sheep.filter(s => s.st !== 'gone').map(s => ({ y: s.y, s })), ...(view.me === false ? [] : [{ y: S.me.y, me: 1 }]), ...S.wolves.map(w => ({ y: w.y, w })), { y: S.fold.y + 26, pen: 1 }].sort((a, b) => a.y - b.y), long = mix(12, 46, clamp(1 - Lt)) * clamp(Lt * 2.4), sh = rgb(get('ink'), .5 * clamp(Lt * 1.6 + .25));
+    c.fillStyle = sh; for (const o of all) { const e = o.s || (o.me && S.me); if (!e) continue; const z = L.big(L.P(e.x, e.y)) * this.body * (e.kind === 'lamb' ? .62 : 1), w = o.me ? 6 : 13; const ln = (8 + long * .95) * z, sk = ln * .42, W0 = w * z, q = c.createLinearGradient(0, e.y - 2, 0, e.y + ln); q.addColorStop(0, sh); q.addColorStop(1, rgb(get('ink'), 0)); c.fillStyle = q; c.beginPath(); c.moveTo(e.x - W0, e.y - 1.5); c.quadraticCurveTo(e.x, e.y - 5 * z, e.x + W0, e.y - 1.5); c.bezierCurveTo(e.x + W0 * 1.15 + sk * .5, e.y + ln * .5, e.x + W0 * .9 + sk, e.y + ln, e.x + sk, e.y + ln); c.bezierCurveTo(e.x - W0 * .9 + sk, e.y + ln, e.x - W0 * 1.1 + sk * .4, e.y + ln * .5, e.x - W0, e.y - 1.5); c.fill(); }
+    for (const o of all) if (o.s) this.sheep(c, o.s, get, dt); else if (o.me) this.shepherd(c, S.me, get, dt, Lt); else if (o.w) this.wolf(c, o.w, get, dark, Lt); else this.front(c, Q);
+    this.lantern(c, Lt); this.motes(c, get);
+    if (dark > 0) { const g = c.createRadialGradient(W * .5, H * .62, Math.min(W, H) * .32, W * .5, H * .6, Math.max(W, H) * .74); g.addColorStop(0, 'rgba(6,10,30,0)'); g.addColorStop(1, `rgba(6,10,30,${.55 * dark})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  }
+
+  water(c, get, t) { for (const w of this.S.bars) if (w.kind === 'beck') { c.strokeStyle = rgb(blend(get('water'), get('line'), .6), .85); c.lineWidth = 1.3; c.beginPath(); for (let i = 0; i < 46; i++) { const u = ((i * .618 + t * .045 * (1 + (i % 3) * .3)) % 1) * (w.pts.length - 2), a = Math.floor(u), p = w.pts[a], q = w.pts[a + 1], f = u - a, x = mix(p.x, q.x, f), y = mix(p.y, q.y, f) + ((i * 7) % 9 - 4), d = Math.hypot(q.x - p.x, q.y - p.y) || 1; c.moveTo(x, y); c.lineTo(x + (q.x - p.x) / d * 9, y + (q.y - p.y) / d * 9); } c.stroke(); } }
+
+  strings(c, get, t) { // the track you rang on shakes like a string
+    const { S } = this, { W, L } = S; this.pulses = this.pulses.filter(p => t - p.t < 2.2); for (const p of this.pulses) { const age = t - p.t, amp = (p.soft ? 3.2 : 5.5) * Math.exp(-age * 2.1), al = (p.soft ? .7 : 1) * Math.exp(-age * 1.5), run = 120 + age * 760; c.strokeStyle = rgb([255, 244, 200], al); c.lineWidth = 1.2 + 1.6 * al; c.beginPath(); let on = false; for (let x = Math.max(0, p.x - run); x <= Math.min(W, p.x + run); x += 5) { const d = Math.abs(x - p.x), y = L.Y((p.row + .5) / ROWS, x) + (this.still ? 0 : Math.sin(x * .055 - age * 26) * amp * Math.exp(-d / 420)); on ? c.lineTo(x, y) : c.moveTo(x, y); on = true; } c.stroke(); }
+  }
+  waves(c, get) { for (const w of this.S.waves) { const age = this.S.t - w.t, r = Math.min(age * 420, w.R), k = clamp(r / w.R), fade = age * 420 > w.R ? clamp(1 - (age - w.R / 420) * 2.2) : 1; for (let i = 0; i < 3; i++) { const q = r - i * 17; if (q < 4) continue; c.strokeStyle = rgb([255, 247, 214], fade * (.62 - i * .18) * (1 - k * .45)); c.lineWidth = 2.3 - i * .6; c.beginPath(); c.ellipse(mix(w.x, w.cx, k), w.y, q, q * .8, 0, 0, TAU); c.stroke(); } } }
+
+  harebell(c, f, dark, wind) {
+    const age = this.t - f.t, g = ease(clamp(age / 1.1)), s = f.s * g * 1.25, sw = Math.sin(this.t * 1.7 + f.a) * wind * 1.4 + (f.lit > .02 ? Math.sin(this.t * 17) * 3.2 * f.lit : 0); f.lit *= .965; if (s < .03) return; const x = f.x, y = f.y, hx = x + 3 * s + sw, hy = y - 15 * s, lit = clamp(f.lit + dark * .28);
+    if (lit > .04) { const q = c.createRadialGradient(hx, hy + 4 * s, 0, hx, hy + 4 * s, (16 + 26 * f.lit) * s); q.addColorStop(0, `rgba(170,190,255,${.75 * lit})`); q.addColorStop(1, 'rgba(150,170,255,0)'); c.fillStyle = q; c.fillRect(hx - 44 * s, hy - 40 * s, 88 * s, 88 * s); }
+    c.strokeStyle = `rgba(60,86,70,${.9})`; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 1 * s, y - 11 * s, hx - 1 * s, hy - 2 * s); c.quadraticCurveTo(hx + 1.5 * s, hy - 3.5 * s, hx + 1.8 * s, hy); c.stroke();
+    const col = blend([112, 124, 214], [226, 232, 255], f.lit); c.fillStyle = rgb(col); c.save(); c.translate(hx + 1.8 * s, hy); c.rotate(sw * .05); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(4.2 * s, .6 * s, 3.4 * s, 5 * s, 5.2 * s, 7.6 * s); c.lineTo(2.6 * s, 6.6 * s); c.lineTo(0, 8.4 * s); c.lineTo(-2.6 * s, 6.6 * s); c.lineTo(-5.2 * s, 7.6 * s); c.bezierCurveTo(-3.4 * s, 5 * s, -4.2 * s, .6 * s, 0, 0); c.fill(); c.strokeStyle = rgb([236, 240, 255], .55 + .45 * f.lit); c.lineWidth = .8; c.beginPath(); c.moveTo(-1.6 * s, 1.6 * s); c.lineTo(-2.2 * s, 5.6 * s); c.stroke(); c.restore();
+  }
+
+  mem(o) { let m = this.anim.get(o); if (!m) this.anim.set(o, m = { walk: Math.random() * TAU, face: o.face || 1, head: 0, ear: 0, up: 0 }); return m; }
+
+  sheep(c, s, get, dt) {
+    const S = this.S, m = this.mem(s), K = s.kind, lamb = K === 'lamb', ram = K === 'ram' || K === 'wether', z = S.L.big(clamp(S.L.P(s.x, s.y))) * this.body * (lamb ? .62 : ram ? 1.14 : 1), sp = s.speed || 0; m.walk += sp * dt * (lamb ? .42 : .24); m.face += (s.face - m.face) * Math.min(1, dt * 9); m.head += (s.head - m.head) * Math.min(1, dt * 8);
+    const run = clamp(sp / 45), hop = this.still ? 0 : lamb ? Math.abs(Math.sin(m.walk)) * 5 * run : Math.abs(Math.sin(m.walk)) * 1.3 * run, wool = K === 'black' ? blend(get('face'), get('woold'), .22) : K === 'wether' ? blend(get('wool'), get('stone'), .45) : get('wool'), under = K === 'black' ? get('face') : get('woold'), face = lamb ? blend(get('wool'), get('face'), .12) : K === 'black' ? blend(get('face'), [0, 0, 0], .25) : get('face');
+    c.save(); c.translate(s.x, s.y - hop * z); c.scale(z * (Math.abs(m.face) < .25 ? .25 * Math.sign(m.face || 1) : m.face), z);
+    c.strokeStyle = rgb(blend(face, get('ink'), .4)); c.lineWidth = lamb ? 2.5 : 2.7; for (const [i, x] of [[0, -8.5], [1, -5.5], [2, 6], [3, 9]]) { const a = Math.sin(m.walk + (i % 3 ? Math.PI : 0) + i * .3) * 4.6 * run; c.beginPath(); c.moveTo(x, -8); c.lineTo(x + a, lamb ? 2.5 : 0); c.stroke(); }
+    // fleece: a cloud with a flat belly, drawn once light and once in shade
+    const puff = (dx, dy, col, q = 1) => { c.fillStyle = rgb(col); c.beginPath(); for (const [x, y, r] of FLEECE) { c.moveTo(x + dx + r * q, y + dy); c.arc(x + dx, y + dy, r * q, 0, TAU); } c.fill(); }; const shaggy = lamb ? .82 : 1; puff(0, 0, under, shaggy); c.save(); c.beginPath(); c.rect(-26, -40, 60, 26); c.clip(); puff(-.6, -1.4, wool, shaggy * .95); c.restore(); puff(-1, -2.6, wool, shaggy * .74);
+    c.strokeStyle = rgb(under, .85); c.lineWidth = 1; c.beginPath(); for (const [x, y] of CURLS) { c.moveTo(x + 2.2, y); c.arc(x, y, 2.2, 0, 3.6); } c.stroke(); c.strokeStyle = rgb(blend(get('low'), [255, 246, 220], .5), .55); c.lineWidth = 1.1; c.beginPath(); c.arc(-7, -21, 6, 3.5, 5.3); c.moveTo(-1, -26); c.arc(0, -22.4, 6.4, 3.8, 5.6); c.stroke(); // the last of the sun along the back
+    if (!lamb && K !== 'black') { c.fillStyle = rgb(blend(SMIT[S.n], under, .2), .85); c.beginPath(); c.ellipse(-9, -18, 3.4, 2.7, .3, 0, TAU); c.fill(); }
+    // head: down at the grass, or up when it hears you
+    const up = m.head, hx = mix(17, 15.5, up), hy = mix(-6.5, -23, up) + (up < .3 ? Math.sin(this.t * 5 + s.a0 || this.t * 5 + s.i) * .7 : 0), tilt = mix(.95, .12, up); c.strokeStyle = rgb(wool); c.lineWidth = lamb ? 6 : 8.5; c.beginPath(); c.moveTo(9, -17); c.quadraticCurveTo(14, mix(-15, -21, up), hx - 1, hy); c.stroke();
+    c.save(); c.translate(hx, hy); c.rotate(tilt); if (ram) { c.strokeStyle = rgb(blend(get('stone'), get('wool'), .4)); c.lineWidth = 3; c.beginPath(); c.arc(-3.2, 1, 5, 3.7, 9.2); c.stroke(); c.lineWidth = 1; c.strokeStyle = rgb(get('stonedim')); c.beginPath(); c.arc(-3.2, 1, 5, 4.2, 8.6); c.stroke(); }
+    c.fillStyle = rgb(face); c.beginPath(); c.ellipse(3, .4, 7.4, 4.5, 0, 0, TAU); c.fill(); const ear = s.st === 'called' || s.st === 'listen' ? -.65 : .5; m.ear += (ear - m.ear) * Math.min(1, dt * 10); c.save(); c.translate(-2, -2.6); c.rotate(Math.PI + m.ear); c.beginPath(); c.ellipse(3.6, 0, 4.4, 1.9, 0, 0, TAU); c.fill(); c.restore();
+    if (!lamb) { c.fillStyle = rgb(blend(face, get('wool'), .55)); c.beginPath(); c.ellipse(8.2, 1, 2.6, 2.7, 0, 0, TAU); c.fill(); } c.fillStyle = lamb ? '#26242c' : rgb(get('wool')); c.beginPath(); c.arc(2.6, -1.4, 1.15, 0, TAU); c.fill(); if (!lamb) { c.fillStyle = '#17161c'; c.beginPath(); c.arc(2.8, -1.3, .6, 0, TAU); c.fill(); }
+    if (m.talk > this.t) { c.fillStyle = '#7a3340'; c.beginPath(); c.ellipse(8.6, 3.4, 2, 1.5 + Math.sin(this.t * 40) * .5, .3, 0, TAU); c.fill(); } c.restore();
+    if (K === 'wether') { c.strokeStyle = '#b8412f'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(9.5, mix(-12, -22, up)); c.lineTo(15.5, mix(-9, -15, up)); c.stroke(); const b = Math.sin(m.walk * 2) * 2 * run; c.fillStyle = '#f0c65a'; c.beginPath(); c.moveTo(13, mix(-8, -14, up)); c.lineTo(16.4 + b, mix(-1, -6.5, up)); c.lineTo(10 + b, mix(-1, -6.5, up)); c.fill(); }
+    c.restore();
+    if (s.st === 'listen' || m.hear > this.t) { const a = clamp((m.hear || 0) - this.t, 0, .5) * 2 || .8; c.strokeStyle = rgb([255, 247, 214], a); c.lineWidth = 1.6; const x = s.x + s.face * 17 * z, y = s.y - 34 * z; c.beginPath(); for (let i = -1; i <= 1; i++) { c.moveTo(x + i * 5, y - 2); c.lineTo(x + i * 8, y - 8); } c.stroke(); }
+  }
+  hears(s) { this.mem(s).hear = this.t + .7; } talks(s) { this.mem(s).talk = this.t + .55; }
+
+  shepherd(c, m, get, dt, Lt) {
+    const S = this.S, a = this.mem(m), z = S.L.big(clamp(S.L.P(m.x, m.y))) * this.body * 1.06, sp = Math.hypot(m.vx, m.vy), run = clamp(sp / 80); a.walk += sp * dt * .15; a.face += (m.face - a.face) * Math.min(1, dt * 10); const since = S.t - m.rang, ringing = since < .5, bob = this.still ? 0 : Math.abs(Math.sin(a.walk)) * 1.8 * run, coat = get('coat'), dim = blend(coat, get('ink'), .45), ink = get('face'), wade = m.wet ? 7 : 0;
+    c.save(); c.translate(m.x, m.y - bob * z + wade * z); if (wade) { c.beginPath(); c.rect(-40, -90, 80, 90 - wade); c.clip(); } c.scale(z * (Math.abs(a.face) < .3 ? .3 * Math.sign(a.face || 1) : a.face), z);
+    c.strokeStyle = rgb(ink); c.lineWidth = 4; for (const e of [0, Math.PI]) { const q = Math.sin(a.walk + e) * 6.5 * run; c.beginPath(); c.moveTo(0, -17); c.lineTo(q, -1); c.lineTo(q + 3.4, -.4); c.stroke(); }
+    // the scarf behind, one band longer for every field brought in
+    const bands = (this.scarf || ['#d8553f', '#f0e2c0', '#3f7f86']), n = bands.length, blow = (this.still ? 0 : Math.sin(this.t * 3.1) * 2.2) + run * 5 + (S.F.wind ? 5 : 0); for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, X = k => -4 - k * (6 + n * 1.9) - blow * k * k * 1.5, Y = k => -38 + k * (n * 3.6) * (1 - run * .25) + Math.sin(k * 5 + this.t * 4) * 1.2 * k; c.strokeStyle = bands[n - 1 - i]; c.lineWidth = 4.6; c.lineCap = 'butt'; c.beginPath(); c.moveTo(X(k0), Y(k0)); c.lineTo(X(k1) - .3, Y(k1)); c.stroke(); } c.lineCap = 'round';
+    // coat
+    const hem = Math.sin(a.walk) * 2.4 * run; c.fillStyle = rgb(coat); c.beginPath(); c.moveTo(-5.5, -39); c.quadraticCurveTo(-10, -25, -11 - hem, -12); c.quadraticCurveTo(0, -8.4, 11 - hem, -12); c.quadraticCurveTo(9, -27, 5.5, -39); c.closePath(); c.fill(); c.fillStyle = rgb(dim); c.beginPath(); c.moveTo(1.4, -39); c.quadraticCurveTo(3.5, -25, 2 - hem * .5, -10.2); c.quadraticCurveTo(7, -10, 11 - hem, -12); c.quadraticCurveTo(9, -27, 5.5, -39); c.fill(); c.strokeStyle = rgb(blend(dim, get('ink'), .4), .8); c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 5; i++) { c.moveTo(-8 + i * 1.5, -14 - i * 4.4); c.lineTo(-4 + i * 1.1, -13 - i * 4.6); } c.stroke();
+    // crook in the far hand
+    c.strokeStyle = rgb(blend([122, 86, 54], get('ink'), .35)); c.lineWidth = 2; const cx = -12 + Math.sin(a.walk + 1) * 2 * run; c.beginPath(); c.moveTo(cx - 1, 1); c.lineTo(cx + 1, -46); c.arc(cx + 5.4, -46, 4.4, Math.PI, TAU * .99); c.stroke(); c.strokeStyle = rgb(dim); c.lineWidth = 4.4; c.beginPath(); c.moveTo(-5, -35); c.lineTo(cx + .5, -27); c.stroke();
+    // head: scarf round the neck, a face, a wide hat
+    c.strokeStyle = bands[0]; c.lineWidth = 5; c.beginPath(); c.moveTo(-4.6, -40); c.lineTo(4.6, -39.4); c.stroke(); c.fillStyle = rgb(blend([214, 160, 124], get('woold'), clamp(1 - Lt) * .55)); c.beginPath(); c.ellipse(1.2, -45.6, 4.6, 5.2, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(5.8, -45, 1.4, 0, TAU); c.fill(); c.fillStyle = rgb(ink); c.beginPath(); c.arc(3.6, -46.2, .8, 0, TAU); c.fill(); c.fillStyle = rgb(blend([92, 66, 58], get('ink'), .35)); c.beginPath(); c.ellipse(.6, -49, 11, 2.6, -.06, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-5.4, -49.4); c.quadraticCurveTo(-5, -57, .4, -56.6); c.quadraticCurveTo(6, -57, 6.4, -49.8); c.fill(); c.strokeStyle = rgb(get('line'), .75); c.lineWidth = 1; c.beginPath(); c.moveTo(-5, -53); c.quadraticCurveTo(-4, -57.4, .6, -57); c.stroke();
+    // the bell arm: up and shaking when it rings
+    const up = ringing ? 1 - since / .5 : 0; a.up += ((ringing ? 1 : 0) - a.up) * Math.min(1, dt * 16); const ang = mix(.95, -.42, a.up) + (ringing ? Math.sin(since * 46) * .32 : Math.sin(a.walk) * .25 * run), arm = 14 + 3 * a.up, hx = 4 + Math.cos(ang) * arm, hy = -35 + Math.sin(ang) * arm; c.strokeStyle = rgb(coat); c.lineWidth = 4.6; c.beginPath(); c.moveTo(4, -35.5); c.lineTo(hx, hy); c.stroke(); c.save(); c.translate(hx, hy); c.rotate(ang - 1.57 + (ringing ? Math.sin(since * 46 - .8) * .5 : 0) + Math.PI * (1 - a.up) * 0); const flip = a.up > .5 ? -1 : 1; c.scale(1, flip); c.strokeStyle = rgb(blend([92, 66, 58], get('ink'), .2)); c.lineWidth = 2.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 4); c.stroke(); c.fillStyle = rgb(blend([244, 200, 92], get('woold'), clamp(.6 - Lt) * .5)); c.beginPath(); c.moveTo(-2.4, 4); c.bezierCurveTo(-3, 9, -5, 11, -6, 14); c.lineTo(6, 14); c.bezierCurveTo(5, 11, 3, 9, 2.4, 4); c.fill(); c.fillStyle = 'rgba(255,250,220,.85)'; c.fillRect(-2.4, 6, 1.3, 6.4); c.fillStyle = '#7a5520'; c.beginPath(); c.arc(ringing ? Math.sin(since * 46) * 2.6 : 0, 14.6, 1.7, 0, TAU); c.fill(); c.restore(); c.restore();
+    if (wade) { c.strokeStyle = rgb(get('line'), .8); c.lineWidth = 1.3; c.beginPath(); c.ellipse(m.x, m.y + 1, 13 * z, 4 * z, 0, 0, TAU); c.stroke(); }
+  }
+
+  wolf(c, w, get, dark, Lt) { // only ever eyes, and a low dark shape if you look hard
+    const S = this.S, z = S.L.big(clamp(S.L.P(w.x, w.y))) * this.body, age = S.t - w.born, a = clamp(age / 2.5) * clamp(1.15 - Lt), shut = (Math.sin(this.t * .9 + w.a) > .96) || w.st === 'flinch', dir = w.prey ? Math.sign(w.prey.x - w.x) || 1 : 1;
+    if (w.st !== 'lurk') { c.save(); c.translate(w.x, w.y); c.scale(z * dir * (w.st === 'flinch' ? -1 : 1), z); c.globalAlpha = .62 * a; c.fillStyle = rgb(get('ink')); const q = this.still ? 0 : Math.sin(this.t * (w.st === 'flinch' ? 16 : 5)); c.beginPath(); c.moveTo(-20, -9); c.quadraticCurveTo(-8, -17, 8, -15); c.lineTo(12, -21); c.lineTo(15, -16); c.lineTo(23, -11); c.lineTo(13, -8.5); c.quadraticCurveTo(0, -5, -12, -7); c.quadraticCurveTo(-22, -6, -30, -2); c.quadraticCurveTo(-26, -9, -20, -9); c.fill(); c.strokeStyle = c.fillStyle; c.lineWidth = 3; for (const [x, e] of [[-12, 0], [-8, 2], [6, 3], [10, 1]]) { c.beginPath(); c.moveTo(x, -8); c.lineTo(x + Math.sin(e + this.t * 5) * 3, 0); c.stroke(); } c.restore(); }
+    if (shut) return; const x = w.x + (w.st === 'lurk' ? 0 : 14 * dir * z), y = w.y - (w.st === 'lurk' ? 11 : 15) * z; for (const e of [-1, 1]) { const ex = x + e * 4.2 * z, g = c.createRadialGradient(ex, y, 0, ex, y, 9 * z); g.addColorStop(0, `rgba(255,214,110,${a})`); g.addColorStop(.25, `rgba(240,160,50,${.55 * a})`); g.addColorStop(1, 'rgba(240,140,40,0)'); c.fillStyle = g; c.fillRect(ex - 10 * z, y - 10 * z, 20 * z, 20 * z); c.fillStyle = `rgba(255,240,190,${a})`; c.beginPath(); c.ellipse(ex, y, 2.1 * z, 1.5 * z, e * .35, 0, TAU); c.fill(); }
+  }
+
+  front(c, Q) { if (this.near?.i !== Q.i || this.near?.n !== this.S.n || this.near?.w !== this.S.W) { const make = h => { const p = document.createElement('canvas'), f = this.S.fold; p.width = 170 * this.k; p.height = 70 * this.k; const g = p.getContext('2d'); g.scale(this.k, this.k); g.translate(85 - f.x, 30 - f.y); this.pen(g, h, dice(8), true); return p; }; this.near = { i: Q.i, n: this.S.n, w: this.S.W, a: make(HOURS[Q.i]), b: make(HOURS[Q.i + 1]) }; } const f = this.S.fold; c.drawImage(this.near.a, f.x - 85, f.y - 30, 170, 70); c.globalAlpha = Q.k; c.drawImage(this.near.b, f.x - 85, f.y - 30, 170, 70); c.globalAlpha = 1; }
+
+  lantern(c, Lt) { // on the gatepost: the darker it gets, the more it says where home is
+    const f = this.S.fold, x = f.x + 31, y = f.y - 46, on = clamp((.8 - Lt) / .5), fl = this.still ? 1 : .93 + .07 * Math.sin(this.t * 11) * Math.sin(this.t * 7.3); c.strokeStyle = '#2b2626'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x, y - 9); c.lineTo(x - 7, y - 9); c.stroke(); if (on > 0) { c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x - 7, y, 1, x - 7, y + 14, 165); g.addColorStop(0, `rgba(255,196,96,${.62 * on * fl})`); g.addColorStop(.25, `rgba(255,160,70,${.26 * on * fl})`); g.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = g; c.fillRect(x - 180, y - 160, 350, 340); c.globalCompositeOperation = 'source-over'; } c.fillStyle = '#2b2626'; c.fillRect(x - 10.5, y - 6, 7, 1.8); c.fillRect(x - 10.5, y + 4, 7, 1.8); c.fillStyle = on > .1 ? '#ffdf94' : '#c8b98c'; c.fillRect(x - 9.7, y - 4.2, 5.4, 8.2); }
+
+  motes(c, get) { this.sparks = this.sparks.filter(s => this.t - s.t < 1.6); for (const s of this.sparks) { const a = (this.t - s.t) / 1.6; if (s.kind === 'wool') { c.fillStyle = rgb(get('wool'), 1 - a); for (let i = 0; i < 9; i++) { const q = i * 2.4 + s.x; c.beginPath(); c.arc(s.x + Math.cos(q) * 26 * a + i, s.y - 12 + Math.sin(q) * 14 * a + a * 12, 2.6 * (1 - a * .5), 0, TAU); c.fill(); } } else { c.strokeStyle = `rgba(255,236,170,${1 - a})`; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 7; i++) { const q = i / 7 * TAU + .3, r0 = 12 + a * 22, r1 = r0 + 7 * (1 - a); c.moveTo(s.x + Math.cos(q) * r0, s.y - 14 + Math.sin(q) * r0 * .8); c.lineTo(s.x + Math.cos(q) * r1, s.y - 14 + Math.sin(q) * r1 * .8); } c.stroke(); } } }
+}
+const FLEECE = [[-12, -15, 7.4], [-7, -21, 7.2], [0, -22.6, 7.6], [7, -20.6, 7], [11, -15.6, 6.6], [6, -11.4, 6.4], [-1, -10.6, 6.8], [-8, -10.8, 6.6], [0, -16, 9]], CURLS = [[-11, -13], [-5, -17], [2, -20], [7, -15], [-1, -12], [4, -10.5], [-8, -21]];
+const SMIT = ['#d2503c', '#3f8f9c', '#d99a2b', '#7d6bc4', '#d2503c'].map(hex);
+
+return { hour, Hill };
+})();
+const sound_ = (() => {
+// Bellwether: everything you hear, made here with Web Audio. No recordings.
+const { dice } = rules_;
+const hz = m => 440 * Math.pow(2, (m - 69) / 12), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------------------------------------------------------------- the tune: what was rung, made playable
+
+const MAJOR = [[0, 4, 7], [5, 9, 12], [7, 11, 14], [9, 12, 16]], MINOR = [[0, 3, 7], [8, 12, 15], [10, 14, 17], [3, 7, 10], [5, 8, 12]], DORIAN = [[0, 3, 7], [5, 9, 12], [10, 14, 17], [3, 7, 10], [7, 10, 14]];
+const moods = F => ({ 62: F.T === 125 ? DORIAN : MAJOR, 67: MAJOR, 69: MINOR, 64: MINOR })[F.home];
+
+// People ring when they have to, not on the beat. So the gaps between rings are read as short, plain, long or a breath, next to that evening's own usual gap.
+function arrange(tune, F, { most = 44, end = true } = {}) {
+  let N = tune.filter((x, i) => !(i > 1 && tune[i - 1].row === x.row && tune[i - 2].row === x.row)); if (N.length > most) N = N.slice(-most); if (!N.length) N = [{ t: 0, row: 0, note: F.notes[0] }, { t: 1, row: 2, note: F.notes[2] }];
+  const gaps = N.slice(1).map((x, i) => x.t - N[i].t), mid = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] || 1, bpm = clamp(88 + N.length * .55, 88, 112), beat = 60 / bpm; let b = 0;
+  const notes = N.map((x, i) => { const at = b, g = gaps[i]; if (g !== undefined) { const k = g / mid; b += k < .62 ? .5 : k < 1.5 ? 1 : k < 2.6 ? 2 : 3; if (b % 1 && k >= .62) b = Math.ceil(b); } return { i: tune.indexOf(x), beat: at, midi: x.note, row: x.row }; });
+  if (end && (notes.at(-1).midi - F.home) % 12) notes.push({ i: -1, beat: b + 1, midi: F.notes.reduce((a, m) => (m - F.home) % 12 === 0 && Math.abs(m - notes.at(-1).midi) < Math.abs(a - notes.at(-1).midi) ? m : a, F.home), row: -1 });
+  const last = notes.at(-1).beat, bars = Math.floor(last / 4) + 1, set = moods(F), chords = []; let was = 0;
+  for (let k = 0; k < bars; k++) { const here = notes.filter(n => n.beat >= k * 4 && n.beat < k * 4 + 4); let best = 0, top = -9; set.forEach((c, i) => { let v = i === was ? -.35 : 0; for (const n of here) if (c.some(s => (n.midi - F.home - s) % 12 === 0)) v += n.beat % 4 === 0 ? 1.6 : 1; if (i === 0) v += .15; if (v > top) top = v, best = i; }); if (k === 0 || end && k === bars - 1) best = 0; chords.push(set[best]); was = best; }
+  return { notes: notes.map(n => ({ ...n, t: n.beat * beat })), chords, beat, bars, len: (last + (end ? 5 : 1)) * beat, home: F.home };
+}
+
+// ---------------------------------------------------------------- the instruments
+
+class Sound {
+  constructor(vol = {}) { this.vol = { bell: .8, music: .7, weather: .6, ...vol }; this.ctx = null; this.rnd = dice(4242); this.plucks = new Map(); this.stops = new Set(); }
+  // Called from the first touch: a browser lets nothing sound before that
+  wake(ctx) {
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume?.(); return this; }
+    try { if (globalThis.navigator?.audioSession) navigator.audioSession.type = 'playback'; } catch { } // heard on an iPhone with its side switch on silent, too
+    const C = globalThis.AudioContext || globalThis.webkitAudioContext; if (!ctx && !C) return this; const c = this.ctx = ctx || new C({ latencyHint: 'interactive' }), g = v => { const n = c.createGain(); n.gain.value = v; return n; };
+    const out = c.createDynamicsCompressor(); out.threshold.value = -12; out.ratio.value = 5; out.attack.value = .004; out.release.value = .22; this.master = g(1.55); this.master.connect(out); out.connect(c.destination);
+    this.noise = this.buffer(3, (i, n, r) => r() * 2 - 1); let a = 0, b = 0, d = 0; this.pink = this.buffer(6, (i, n, r) => { const w = r() * 2 - 1; a = .997 * a + .029 * w; b = .985 * b + .032 * w; d = .95 * d + .048 * w; return (a + b + d + w * .02) * 2.4; });
+    this.room = c.createConvolver(); this.room.buffer = this.valley(); this.wet = g(.55); this.room.connect(this.wet); this.wet.connect(this.master);
+    this.bus = {}; for (const k of ['bell', 'music', 'weather']) { this.bus[k] = g(this.vol[k] ** 1.6); this.bus[k].connect(this.master); const s = this.bus[k + 'Room'] = g(this.vol[k] ** 1.6); s.connect(this.room); }
+    this.weather(); return this;
+  }
+  volume(k, v) { this.vol[k] = v; if (this.ctx) for (const b of [this.bus[k], this.bus[k + 'Room']]) b.gain.setTargetAtTime(v ** 1.6, this.ctx.currentTime, .04); }
+  buffer(secs, f) { const c = this.ctx, n = Math.round(secs * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), r = dice(7 + n); for (let i = 0; i < n; i++) d[i] = f(i, n, r); return b; }
+  valley() { // the far side answers after a third of a second, then the wood soaks it up
+    const c = this.ctx, n = Math.round(2.6 * c.sampleRate), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch), r = dice(11 + ch); let lp = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate, far = t > .31 + ch * .023 ? Math.exp(-(t - .31) * 3.4) * .55 : 0, near = Math.exp(-t * 6.5) * .5; lp += ((r() * 2 - 1) - lp) * clamp(.55 - t * .2, .06, 1); d[i] = lp * (near + far) * .5; } } return b;
+  }
+  env(peak, at, a, d, hold = 0) { const g = this.ctx.createGain(); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(peak, .0002), at + a); if (hold) g.gain.setValueAtTime(Math.max(peak, .0002), at + a + hold); g.gain.exponentialRampToValueAtTime(.0001, at + a + hold + d); return g; }
+  to(node, bus, pan = 0, send = .3) { const c = this.ctx, p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (p.pan) p.pan.value = clamp(pan, -1, 1); node.connect(p); p.connect(this.bus[bus]); const s = c.createGain(); s.gain.value = send; p.connect(s); s.connect(this.bus[bus + 'Room']); }
+  osc(type, f, at, len, into) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, at); o.connect(into); o.start(at); o.stop(at + len + .05); return o; }
+  hiss(at, len, into, buf = this.noise) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(into); s.start(at, this.rnd() * 2); s.stop(at + len); return s; }
+  band(f, q, type = 'bandpass') { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
+  get now() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  // A hand bell: the note itself, its twelfth strong above it, the clapper, and two of everything a hair apart so that it breathes
+  bell(midi, { at = this.now, gain = 1, pan = 0, bus = 'bell', send = .5, soft = 0 } = {}) {
+    if (!this.ctx) return; const f = hz(midi), mix = this.ctx.createGain(); mix.gain.value = .30 * gain; const bright = clamp((midi - 58) / 28, 0, 1);
+    for (const [r, a, d] of [[.5, .10, 2.2], [1, 1, 3.0 - bright], [1.0035, .45, 2.6 - bright], [2.0, .12, 1.5], [3.0, .42 - soft * .22, 1.15], [3.012, .16, .9], [4.18, .15 * (1 - soft * .8), .5], [5.43, .13 * (1 - soft), .34], [6.79, .09 * (1 - soft), .2]]) { if (f * r > 12000) continue; const e = this.env(a, at, soft ? .008 : .0025, d); this.osc('sine', f * r, at, d + .1, e); e.connect(mix); }
+    if (!soft) { const k = this.env(.34, at, .001, .035), b = this.band(Math.min(5200, f * 5), 1.4); this.hiss(at, .06, b); b.connect(k); k.connect(mix); } this.to(mix, bus, pan, send);
+  }
+
+  // A small harp: a plucked string, worked out once for each note
+  pluck(midi, { at = this.now, gain = 1, pan = 0, bus = 'music', send = .35 } = {}) {
+    if (!this.ctx) return; const c = this.ctx; let b = this.plucks.get(midi); if (!b) { const f = hz(midi), n = Math.max(2, Math.round(c.sampleRate / f - .5)), r = dice(midi * 9 + 1), ring = new Float32Array(n); let s = 0; for (let i = 0; i < n; i++) { s += ((r() * 2 - 1) - s) * .42; ring[i] = s; } let k = 0; const keep = clamp(.9985 - (midi - 50) * .00006, .99, .9992); b = this.buffer(2.6, i => { const v = ring[k], nx = ring[(k + 1) % n]; ring[k] = (v * .5 + nx * .5) * keep; k = (k + 1) % n; return v * Math.min(1, i / 40); }); this.plucks.set(midi, b); }
+    const s = c.createBufferSource(); s.buffer = b; const g = c.createGain(); g.gain.setValueAtTime(.62 * gain, at); g.gain.setTargetAtTime(0, at + 1.7, .28); const lp = this.band(2600, .5, 'lowpass'); s.connect(lp); lp.connect(g); s.start(at); s.stop(at + 2.6); this.to(g, bus, pan, send); return s;
+  }
+
+  // Held notes under everything: two reeds, a little out of tune with each other
+  pad(midis, { at = this.now, len = 4, gain = 1, bright = 700, bus = 'music' } = {}) { if (!this.ctx) return; const g = this.ctx.createGain(), lp = this.band(bright, .4, 'lowpass'); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.055 * gain, at + Math.min(1.4, len * .4)); g.gain.setValueAtTime(.055 * gain, at + len * .7); g.gain.linearRampToValueAtTime(.0001, at + len + 1.2); for (const m of midis) for (const [t, d] of [['sawtooth', -5], ['triangle', 4]]) { const o = this.osc(t, hz(m), at, len + 1.3, lp); o.detune.value = d; } lp.connect(g); this.to(g, bus, 0, .4); return g; }
+
+  // A sheep: a buzzing throat behind a mouth that opens. Lambs are high and short; the old ram is a door
+  baa(kind, { at = this.now, gain = 1, pan = 0, midi = 0 } = {}) {
+    if (!this.ctx) return; const K = { ewe: [300, .62, 1], lamb: [560, .36, 1.32], ram: [150, .85, .8], black: [235, .6, .92], wether: [190, .7, .88] }[kind] || [300, .6, 1], c = this.ctx, r = this.rnd; let f = midi ? hz(midi) : K[0] * (.92 + r() * .16); while (midi && f > K[0] * 1.45) f /= 2; while (midi && f < K[0] * .7) f *= 2; const len = K[1] * (.8 + r() * .45), mix = c.createGain(); mix.gain.value = 1;
+    const throat = c.createGain(); throat.gain.value = 1; const o = this.osc('sawtooth', f, at, len + .1, throat), o2 = this.osc('square', f * 1.004, at, len + .1, throat); for (const x of [o, o2]) { x.frequency.setValueAtTime(f * .93, at); x.frequency.linearRampToValueAtTime(f * 1.05, at + len * .22); x.frequency.linearRampToValueAtTime(f * .9, at + len); }
+    const shake = 7.5 + r() * 3 + (kind === 'lamb' ? 2 : 0), v = c.createGain(); v.gain.value = f * .035; this.osc('sine', shake, at, len + .1, v); v.connect(o.frequency); v.connect(o2.frequency); const trem = c.createGain(); trem.gain.value = .68; const tg = c.createGain(); tg.gain.value = .32; this.osc('sine', shake, at, len + .1, tg); tg.connect(trem.gain);
+    for (const [fr, q, a] of [[620, 5, .9], [1180, 7, .75], [2500, 8, .34]]) { const b = this.band(fr * K[2], q), g = c.createGain(); g.gain.value = a; b.frequency.setValueAtTime(fr * K[2] * .72, at); b.frequency.linearRampToValueAtTime(fr * K[2], at + len * .25); b.frequency.linearRampToValueAtTime(fr * K[2] * .85, at + len); throat.connect(b); b.connect(g); g.connect(trem); }
+    const breath = this.band(1900 * K[2], 1.2), bg = c.createGain(); bg.gain.value = .10; this.hiss(at, len, breath); breath.connect(bg); bg.connect(trem); const e = this.env(.34 * gain, at, .05, len * .55, len * .4); trem.connect(e); this.to(e, 'bell', pan, .35);
+  }
+
+  knock({ at = this.now, midi = 62, gain = 1, pan = 0 } = {}) { if (!this.ctx) return; const g = this.env(.5 * gain, at, .002, .09), b = this.band(640, 3); this.hiss(at, .12, b); b.connect(g); const h = this.env(.35 * gain, at, .002, .13); this.osc('triangle', 210, at, .15, h).frequency.exponentialRampToValueAtTime(120, at + .1); this.to(g, 'bell', pan, .2); this.to(h, 'bell', pan, .2); this.pluck(midi, { at: at + .03, gain: .8 * gain, pan, bus: 'bell' }); } // the gate, and a string for each one that is in
+  step(kind = 'grass', pan = 0) { if (!this.ctx) return; const at = this.now, wet = kind === 'water', g = this.env(wet ? .4 : .55, at, .006, wet ? .16 : .07), b = this.band(wet ? 900 + this.rnd() * 500 : 2100 + this.rnd() * 900, wet ? 2 : .8); this.hiss(at, .2, b); b.connect(g); this.to(g, 'weather', pan, .1); }
+  gone(pan = 0) { if (!this.ctx) return; const at = this.now; this.baa('ewe', { at, gain: .8, pan }); const g = this.env(.30, at + .16, .02, .7), b = this.band(260, 1.5); this.hiss(at + .16, .8, b); b.connect(g); this.to(g, 'bell', pan, .7); for (const [m, d] of [[45, 0], [46, .02]]) this.pluck(m, { at: at + .2 + d, gain: 1.1, bus: 'music' }); }
+  howl({ at = this.now, gain = 1, pan = 0 } = {}) { if (!this.ctx) return; const f = 300 + this.rnd() * 60, g = this.env(.10 * gain, at, .5, 1.5, 1.2), b = this.band(700, .8, 'lowpass'); for (const [t, k] of [['triangle', 1], ['sine', 2.01]]) { const o = this.osc(t, f * k, at, 3.3, b); o.frequency.setValueAtTime(f * k * .8, at); o.frequency.exponentialRampToValueAtTime(f * k * 1.42, at + .7); o.frequency.setValueAtTime(f * k * 1.42, at + 1.5); o.frequency.exponentialRampToValueAtTime(f * k * .95, at + 3.2); } b.connect(g); this.to(g, 'weather', pan, 1.5); }
+  growl(pan = 0) { if (!this.ctx) return; const at = this.now, g = this.env(.6, at, .04, .5, .1), b = this.band(420, 2.4), t = this.ctx.createGain(); t.gain.value = .5; const l = this.ctx.createGain(); l.gain.value = .5; this.osc('sawtooth', 27, at, .7, l); l.connect(t.gain); this.osc('sawtooth', 88, at, .7, b); b.connect(t); t.connect(g); this.to(g, 'bell', pan, .3); }
+  curlew({ at = this.now, pan = 0, gain = 1 } = {}) { if (!this.ctx) return; const g = this.ctx.createGain(); g.gain.value = .045 * gain; let t = at; for (let i = 0; i < 3; i++) { const e = this.env(1, t, .05, .16, .22), o = this.osc('sine', 1150, t, .5, e); o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(1950 + i * 60, t + .4); e.connect(g); t += .62 - i * .04; } for (let i = 0; i < 9; i++) { const e = this.env(.8 - i * .06, t, .02, .07), o = this.osc('sine', 1700, t, .1, e); o.frequency.exponentialRampToValueAtTime(2250 - i * 40, t + .07); e.connect(g); t += .105; } this.to(g, 'weather', pan, 1.2); }
+  owl({ at = this.now, pan = 0 } = {}) { if (!this.ctx) return; for (const [d, l] of [[0, .5], [1.05, .13], [1.3, .7]]) { const e = this.env(.06, at + d, .05, l * .6, l * .4), v = this.ctx.createGain(); v.gain.value = 9; const o = this.osc('sine', 372, at + d, l + .1, e); this.osc('sine', 11, at + d, l + .1, v); v.connect(o.frequency); this.to(e, 'weather', pan, 1.2); } }
+
+  weather() { // wind in grass, a whistle over the wall, water: always there, turned up and down
+    const c = this.ctx, make = (buf, f, q, type) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; const b = this.band(f, q, type), g = c.createGain(); g.gain.value = 0; s.connect(b); b.connect(g); g.connect(this.bus.weather); s.start(0, this.rnd() * 2); return { b, g }; };
+    this.air = { low: make(this.pink, 420, .5), grass: make(this.noise, 3600, .4), whistle: make(this.pink, 980, 14), beck: make(this.noise, 1500, .7) }; this.gust = 0; this.next = 0;
+  }
+  // Every frame or so: how windy, how near the water, how dark, how near the wolves
+  mood({ wind = .3, water = 0, light = 1, fear = 0, F, quiet = false }) {
+    if (!this.ctx) return; const t = this.now, s = (p, v, k = .5) => p.setTargetAtTime(v, t, k); if (t > (this.gustAt || 0)) { this.gust = this.rnd(); this.gustAt = t + 1.5 + this.rnd() * 4; } const w = wind * (.55 + this.gust * .8);
+    s(this.air.low.g.gain, .5 * w, 1.1); s(this.air.low.b.frequency, 300 + 380 * w, 1.2); s(this.air.grass.g.gain, .022 * w, .9); s(this.air.whistle.g.gain, .5 * Math.max(0, w - .42), 1); s(this.air.whistle.b.frequency, 760 + 520 * this.gust, 1.4); s(this.air.beck.g.gain, .085 * water, .3); s(this.air.beck.b.frequency, 1300 + 500 * this.gust, .3);
+    if (water > .15 && this.rnd() < .25 * water) { const e = this.env(.03 * water, t, .01, .06), o = this.osc('sine', 500 + this.rnd() * 700, t, .1, e); o.frequency.exponentialRampToValueAtTime(900 + this.rnd() * 900, t + .06); this.to(e, 'weather', this.rnd() - .5, .2); }
+    if (F && !quiet && t > this.next) { const set = moods(F), ch = set[this.turn = ((this.turn ?? -1) + 1) % Math.min(3, set.length)], h = F.home - 24; this.pad([h + ch[0], h + ch[2], h + 12 + ch[1]], { len: 7.5, gain: .75 + .35 * (1 - light), bright: 380 + 520 * light }); this.next = t + 7.2; this.now_ = ch; this.root = F.home; }
+    if (fear > .05 && t >= (this.thud || 0)) { const g = this.env(.34 * fear, t, .01, .2), o = this.osc('triangle', 330, t, .25, g); o.frequency.exponentialRampToValueAtTime(130, t + .16); const kn = this.env(1.5 * fear, t, .002, .07), kb = this.band(640, 1.6); this.hiss(t, .07, kb); kb.connect(kn); this.to(kn, 'music', 0, .1); this.to(g, 'music', 0, .1); const g2 = this.env(.2 * fear, t + .2, .01, .2); this.osc('triangle', 220, t + .2, .25, g2); this.to(g2, 'music', 0, .1); this.thud = t + 1.5 - fear * .75; }
+  }
+  // The bell in play: the hill's own chord answers it, quietly, a moment later
+  rung(midi, pan) { this.bell(midi, { pan, gain: 1 }); const ch = this.now_, t = this.now; if (!ch) return; const near = [...ch, ...ch.map(x => x + 12)].map(x => this.root - 12 + x).sort((a, b) => Math.abs(a - midi + 5) - Math.abs(b - midi + 5)); this.pluck(near[0], { at: t + .22, gain: .34, pan: -pan * .6 }); this.pluck(near[1], { at: t + .42, gain: .24, pan: pan * .3 }); }
+
+  // Plays an arranged tune. onNote(i) as each note sounds. Returns { len, stop() }
+  play(A, { onNote = () => { }, gain = 1, at = this.now + .15, flock = [], timers = globalThis } = {}) {
+    const T = []; let dead = false; const g0 = this.ctx ? this.bus.music.gain.value : 0;
+    if (this.ctx) { A.chords.forEach((ch, k) => { const t = at + k * 4 * A.beat, h = A.home, end = k === A.chords.length - 1; this.pad([h - 24 + ch[0], h - 12 + ch[1], h - 12 + ch[2]], { at: t, len: 4 * A.beat * (end ? 1.3 : .96), gain: 1.0 * gain, bright: 900 }); this.pluck(h - 24 + ch[0], { at: t, gain: .85 * gain }); if (!end) { this.pluck(h - 24 + ch[2], { at: t + 2 * A.beat, gain: .55 * gain }); [0, 1, 2, 1, 0, 2, 1, 2].forEach((c, i) => i && i !== 4 && this.pluck(h - 12 + ch[c] + (i > 4 ? 12 : 0), { at: t + i * A.beat / 2, gain: (.20 + (i % 2 ? 0 : .06)) * gain, pan: i % 2 ? .35 : -.35 })); } else [0, 1, 2, 3].forEach(i => this.pluck(h - 12 + (ch[i % 3] + (i > 2 ? 12 : 0)), { at: t + i * .09, gain: .42 * gain, pan: i * .2 - .3 })); });
+      for (const n of A.notes) { this.bell(n.midi, { at: at + n.t, gain: .82 * gain, bus: 'music', soft: .35, send: .6, pan: (n.row - 4.5) * .05 }); } flock.forEach((k, i) => this.baa(k, { at: at + A.notes.at(-1).t + A.beat * 1.2 + i * .11 + this.rnd() * .1, gain: .34, midi: A.home + [0, 7, 4, 12][i % 4], pan: (i % 2 ? 1 : -1) * .4 })); }
+    const now = this.now; for (const n of A.notes) T.push(timers.setTimeout(() => dead || onNote(n), Math.max(0, (at + n.t - now) * 1000))); return { len: A.len + (at - now), stop: () => { if (dead) return; dead = true; T.forEach(timers.clearTimeout); if (this.ctx) { const b = [this.bus.music, this.bus.musicRoom], t = this.now, v = this.vol.music ** 1.6; for (const x of b) { x.gain.cancelScheduledValues(t); x.gain.setTargetAtTime(0, t, .12); } this.bus.music = this.ctx.createGain(); this.bus.musicRoom = this.ctx.createGain(); this.bus.music.gain.value = this.bus.musicRoom.gain.value = v; this.bus.music.connect(this.master); this.bus.musicRoom.connect(this.room); this.next = 0; } } };
+  }
+
+  // The title's own tune: a slow three, as somebody would hum it walking down
+  theme(o = {}) {
+    const B = .74, L = [[0, 69, 1], [1, 71, .5], [1.5, 74, 1.5], [3, 78, 1], [4, 76, 1], [5, 74, 1], [6, 71, 1.5], [7.5, 69, .5], [8, 66, 1], [9, 69, 3], [12, 71, 1], [13, 74, 1], [14, 76, 1], [15, 78, 1.5], [16.5, 81, .5], [17, 78, 1], [18, 76, 1], [19, 74, .5], [19.5, 71, .5], [20, 69, 1], [21, 74, 3]], C = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2], [-7, -3, 0], [0, 4, 7], [-5, -1, 2], [0, 4, 7]];
+    const at = this.now + .2, T = []; let dead = false; if (this.ctx) { C.forEach((c, k) => { const t = at + k * 3 * B; this.pad(c.map(x => 50 + x + (x < 0 ? 12 : 0)), { at: t, len: 3 * B, gain: .8, bright: 650 }); this.pluck(38 + c[0] + (c[0] < -5 ? 12 : 0), { at: t, gain: .7 }); this.pluck(62 + c[1], { at: t + B, gain: .3, pan: -.3 }); this.pluck(62 + c[2], { at: t + 2 * B, gain: .3, pan: .3 }); }); for (const [b, m] of L) this.bell(m, { at: at + b * B, gain: .6, bus: 'music', soft: .5, send: .7 }); }
+    return { len: 24 * B + 6, stop: () => { if (!dead) { dead = true; this.play({ chords: [], notes: [{ t: 0, midi: 60, row: 0 }], beat: 1, len: 0, home: 60 }, { gain: 0, timers: { setTimeout: () => 0, clearTimeout() { } } }).stop(); } } };
+  }
+}
+
+return { moods, arrange, Sound };
+})();
+const knit_ = (() => {
+// Bellwether: the knitting. Every title, button, slider and ending is a piece of the same scarf, stitch by stitch.
+const { dice } = rules_;
+const WOOL = { cream: '#f3e8d0', red: '#c4412c', indigo: '#2b3d69', gold: '#dda32c', teal: '#3a857f', char: '#2a2833', heather: '#9a6298', sky: '#8fc3c9' };
+// A band for each field: ground, figure, and the colour of the line between it and the next
+const BANDS = [['red', 'cream', 'char'], ['cream', 'teal', 'red'], ['indigo', 'sky', 'gold'], ['gold', 'char', 'cream'], ['heather', 'cream', 'indigo']];
+
+const F = { A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 10001 11110 10001 10001 11110', C: '01111 10000 10000 10000 10000 10000 01111', D: '11110 10001 10001 10001 10001 10001 11110', E: '11111 10000 10000 11110 10000 10000 11111', F: '11111 10000 10000 11110 10000 10000 10000', G: '01111 10000 10000 10011 10001 10001 01111', H: '10001 10001 10001 11111 10001 10001 10001', I: '111 010 010 010 010 010 111', J: '00111 00010 00010 00010 00010 10010 01100', K: '10001 10010 10100 11000 10100 10010 10001', L: '10000 10000 10000 10000 10000 10000 11111', M: '10001 11011 10101 10101 10001 10001 10001', N: '10001 11001 10101 10011 10001 10001 10001', O: '01110 10001 10001 10001 10001 10001 01110', P: '11110 10001 10001 11110 10000 10000 10000', Q: '01110 10001 10001 10001 10101 10010 01101', R: '11110 10001 10001 11110 10100 10010 10001', S: '01111 10000 10000 01110 00001 00001 11110', T: '11111 00100 00100 00100 00100 00100 00100', U: '10001 10001 10001 10001 10001 10001 01110', V: '10001 10001 10001 10001 10001 01010 00100', W: '10001 10001 10001 10101 10101 11011 10001', X: '10001 10001 01010 00100 01010 10001 10001', Y: '10001 10001 01010 00100 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111', ' ': '00 00 00 00 00 00 00', "'": '1 1 0 0 0 0 0', '.': '0 0 0 0 0 0 1' };
+function word(t) { const R = Array(7).fill(''); [...t.toUpperCase()].forEach((ch, i) => (F[ch] || F[' ']).split(' ').forEach((r, y) => { R[y] += (i ? '0' : '') + r; })); return R; }
+
+const SHEEP = ['001101100000', '011111110220', '111111111222', '111111111220', '111111111000', '011111110000', '020200202000', '020200202000'], BELL = ['00100', '01110', '01110', '01110', '11111', '11111', '00100'];
+const ZIG = (x, y) => [x % 4 === 0, x % 4 === 1 || x % 4 === 3, x % 4 === 2][y], TEETH = (x, y) => y === 0 ? x % 2 === 0 : false, DIAMOND = (x, y) => Math.abs(x % 6 - 3) + Math.abs(y - 2) <= 1 || (y === 2 && x % 6 === 0);
+
+// A piece: a grid of colours to be knitted. at(x, y) gives a wool, or null for no stitch
+class Piece {
+  constructor(w) { this.w = w; this.rows = []; }
+  plain(n, c) { for (let i = 0; i < n; i++) this.rows.push(Array(this.w).fill(c)); return this; }
+  pattern(n, f, on, off) { for (let y = 0; y < n; y++) this.rows.push(Array.from({ length: this.w }, (_, x) => f(x, y) ? on : off)); return this; }
+  zig(on, off) { return this.pattern(3, ZIG, on, off); } teeth(on, off) { return this.pattern(1, TEETH, on, off); } diamonds(on, off) { return this.pattern(5, DIAMOND, on, off); }
+  put(lines, x, y, c, ink = '1') { lines.forEach((l, j) => [...l].forEach((v, i) => { if (v === ink && this.rows[y + j]?.[x + i] !== undefined) this.rows[y + j][x + i] = c; })); return this; }
+  words(t, on, off, pad = 2) { const L = word(t), y = this.rows.length + pad; this.plain(7 + pad * 2, off); return this.put(L, Math.round((this.w - L[0].length) / 2), y, on); }
+  flock(on, off, face) { const y = this.rows.length + 1; this.plain(10, off); const g = 14, n = Math.floor((this.w - 2) / g), x0 = Math.round((this.w - n * g + 2) / 2); for (let i = 0; i < n; i++) { this.put(SHEEP, x0 + i * g, y, on); this.put(SHEEP, x0 + i * g, y, face, '2'); } return this; }
+}
+
+// A tune, knitted: one note to every two to four stitches, as high as it was rung, and its reflection under it, which is how they do it on the islands
+function tuneBand(notes, field, w, upto = 1e9) {
+  const [g, f, l] = BANDS[field], P = new Piece(w); P.teeth(l, g); const y0 = P.rows.length; P.plain(19, g); const n = Math.max(1, notes.length), step = Math.max(2, Math.min(4, Math.floor((w - 2) / n))), room = Math.floor(w / step), x0 = Math.max(0, Math.round((w - Math.min(room, n) * step) / 2)); P.x = [];
+  for (let i = 0; i < room; i++) { const k = n <= room ? i : i + (n - room); if (k >= n) break; const row = notes[k].row < 0 ? 5 : notes[k].row, x = (n <= room ? x0 : 0) + i * step; P.x[k] = x; if (k >= upto) continue; for (const y of [9 - row, 9 + row]) for (let dx = 0; dx < step; dx++) if (P.rows[y0 + y] && x + dx < w) P.rows[y0 + y][x + dx] = f; if (row > 1 && k % 2 === 0) { for (let dx = 0; dx < step / 2; dx++) P.rows[y0 + 9][x + dx] = l; } }
+  P.teeth(l, g); return P;
+}
+
+// ---- stitches
+const sprites = new Map(), shade = (h, k) => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), t = k < 0 ? [18, 14, 30] : [255, 246, 226]; return `rgb(${v.map((c, i) => Math.round(c + (t[i] - c) * Math.abs(k))).join()})`; };
+function stitch(col, w, h, v) {
+  const key = col + w.toFixed(2) + h.toFixed(2) + v; let c = sprites.get(key); if (c) return c; c = document.createElement('canvas'); const W = Math.ceil(w) + 2, H = Math.ceil(h * 1.5) + 2; c.width = W; c.height = H; const g = c.getContext('2d'); g.translate(1, 1); const lean = (v - 1) * .05;
+  for (const s of [-1, 1]) { g.save(); g.translate(w / 2, 0); g.scale(s, 1); const leaf = (a, b) => { g.beginPath(); g.moveTo(.02 * w, h * (1.30 + lean)); g.bezierCurveTo(.02 * w + a, h * .78, w * .14 + a, h * .28, w * .44, h * .02); g.bezierCurveTo(w * .53, h * .30, w * .40 - b, h * .92, .02 * w, h * (1.30 + lean)); g.closePath(); }; g.fillStyle = shade(col, -.42); leaf(0, 0); g.fill(); g.fillStyle = shade(col, s < 0 ? .05 + v * .02 : -.06 + v * .02); leaf(w * .035, w * .035); g.fill(); if (w > 5) { g.strokeStyle = shade(col, .30); g.lineWidth = Math.max(.5, w * .05); g.globalAlpha = .7; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(w * (.10 + i * .07), h * (1.0 - i * .24)); g.lineTo(w * (.24 + i * .07), h * (.86 - i * .24)); g.stroke(); } } g.restore(); }
+  sprites.set(key, c); if (sprites.size > 500) sprites.clear(); return c;
+}
+
+// Knits a piece onto a canvas. gauge: css px across one stitch. opts: fringe, upto (columns knitted so far), needles, ravel (0..1 how much has come undone)
+function knit(canvas, P, gauge, { fringe = 0, upto = 1e9, ravel = 0, dpr = Math.min(3, globalThis.devicePixelRatio || 1), needles = false } = {}) {
+  const sw = gauge, sh = gauge * .82, m = needles ? gauge * 7 : gauge * .5, W = P.w * sw + m * 2, H = P.rows.length * sh + sh * .6 + fringe * sh + (needles ? gauge * 2 : 0), w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; const g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); const r = dice(P.w * 31 + P.rows.length), a = sw * dpr, b = sh * dpr, x0 = m * dpr, y0 = (needles ? gauge * 1 : 0) * dpr;
+  const n = P.rows.length, gone = (x, y) => ravel > 0 && (y + (Math.sin(x * .7) + Math.sin(x * .23 + 2)) * 1.3) > n * (1 - ravel);
+  if (fringe) for (let x = 1; x < P.w; x += 2) { const c = P.rows[n - 1][x]; if (!c || gone(x, n - 1)) continue; for (let k = 0; k < 3; k++) { g.strokeStyle = shade(WOOL[c], [-.3, 0, .16][k]); g.lineWidth = a * .26; g.lineCap = 'round'; const X = x0 + (x + .5) * a + (k - 1) * a * .3, L = fringe * b * (.72 + r() * .26); g.beginPath(); g.moveTo(X, y0 + n * b); g.quadraticCurveTo(X + (r() - .5) * a, y0 + n * b + L * .5, X + (r() - .5) * a * 1.3, y0 + n * b + L); g.stroke(); } }
+  for (let y = 0; y < n; y++) for (let x = 0; x < P.w; x++) { const c = P.rows[y][x]; if (!c || x > upto || gone(x, y)) continue; g.fillStyle = shade(WOOL[c], -.5); g.fillRect(Math.floor(x0 + x * a), Math.floor(y0 + y * b), Math.ceil(a) + 1, Math.ceil(b * 1.12) + 1); } // the wool behind the wool: nothing shows through
+  for (let y = 0; y < n; y++) for (let x = 0; x < P.w; x++) { const c = P.rows[y][x], v = Math.floor(r() * 3); if (!c || x > upto || gone(x, y)) continue; g.drawImage(stitch(WOOL[c], a, b, v), x0 + x * a - 1, y0 + y * b - 1); }
+  if (ravel > 0) { const c = WOOL[P.rows[Math.floor(n * (1 - ravel) * .7)]?.[4] || 'cream']; g.strokeStyle = shade(c, -.1); g.lineWidth = a * .3; g.lineCap = 'round'; const Y = y0 + n * (1 - ravel) * b; for (let k = 0; k < 5; k++) { let X = x0 + P.w * a * (.1 + k * .2), yy = Y + b; g.beginPath(); g.moveTo(X, yy - b * 2); const len = (h - Y) * (.55 + .4 * r()); for (let t = 0; t < 1; t += .04) g.lineTo(X + Math.sin(t * 24 + k * 2) * a * 1.4 * (1 - t * .3) + Math.sin(t * 5 + k) * a * 2.5 * t, yy + t * len); g.stroke(); } }
+  if (needles && upto < P.w) { const X = x0 + (upto + 1) * a; for (const [dx, ang] of [[0, -.10], [a * .9, .12]]) { g.save(); g.translate(X + dx, y0 + n * b * .5); g.rotate(ang); g.fillStyle = '#d9c39a'; g.strokeStyle = '#7b6238'; g.lineWidth = dpr * .8; g.beginPath(); g.roundRect(-a * .32, -n * b * .62, a * .64, n * b * 1.24, a * .3); g.fill(); g.stroke(); g.fillStyle = '#8c2f22'; g.beginPath(); g.arc(0, (ang > 0 ? 1 : -1) * n * b * .62, a * .8, 0, 7); g.fill(); g.restore(); } }
+  return { W, H, m, sw, sh };
+}
+
+return { WOOL, BANDS, word, SHEEP, Piece, tuneBand, knit };
+})();
+const game_ = (() => {
+// Bellwether: the evening itself. Rules in rules.js, pictures in draw.js, sound in sound.js, knitting in knit.js.
+const { FIELDS, start, step, ring, far, land } = rules_;
+const { Hill } = draw_;
+const { Sound, arrange } = sound_;
+const { Piece, tuneBand, knit, word, WOOL, BANDS, BELL } = knit_;
+const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+
+// ---------------------------------------------------------------- what is kept from one evening to the next
+const KEEP = 'bellwether-1', kept = (() => { try { return JSON.parse(localStorage.getItem(KEEP)) || {}; } catch { return {}; } })();
+const save = () => { try { localStorage.setItem(KEEP, JSON.stringify({ set, tunes, at })); } catch { } };
+const set = { bell: .8, music: .7, weather: .6, long: false, left: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ...kept.set }; let tunes = Array.isArray(kept.tunes) ? kept.tunes : [], at = clamp(kept.at | 0, 0, FIELDS.length - 1);
+
+const hill = new Hill($('#hill')), sound = new Sound({ bell: set.bell, music: set.music, weather: set.weather }); let S, mode = 'title', view = {}, W, H, scale, playing = null, demo = 0;
+
+// ---------------------------------------------------------------- Nan, who counts them in and knits
+const SAYS = {
+  cards: [
+    ['Five ewes, and daylight to spare.', 'They come to where the bell rang, not to you. So stand where you want them.'],
+    ['A lamb stops by the nearest ewe. Bring the ewes and you’ve brought the lot.', 'You can lose one. I’d rather you didn’t.'],
+    ['They’ll not wet their feet. There’s stones across, halfway along the beck.', 'And the old ram wants telling twice.'],
+    ['Two gaps in the wall. Mind which side they’re on.', 'The black one goes the other way, she always has. Stand behind her and ring.'],
+    ['There’s an old wether up there with a bell of his own. Get to him first and the rest will follow him.', 'Wind’s up. It carries the sound off to the right.'],
+  ],
+  won: [['Every one. I’ve the kettle on.', 'All in, and it’s not even properly dark.', 'That’s the lot. I counted twice.'], ['One short. I’ll not say anything.', 'One short. The wood had its share.'], ['Two short, and home. It’s a hard hill, that one.']],
+  lost: [n => `Dark, and ${n} still out. You’ll hear ${n === 'one' ? 'her' : 'them'} all night. So shall I.`, () => 'Too many gone to the wood. Sit down a minute.'],
+  end: 'That’s the whole scarf, and every stitch of it you rang yourself. Put it on. It’s cold out.',
+};
+const number = n => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n;
+
+// ---------------------------------------------------------------- screens made of wool
+const patches = [];
+function patch(label, on, { ground = 'red', figure = 'cream', gauge = 4.6, edge = 'char', name = label, wide = 0 } = {}) {
+  const b = el('button', 'patch'), c = el('canvas'); b.append(c); b.setAttribute('aria-label', name.charAt(0) + name.slice(1).toLowerCase()); b.paint = (t = label, g = ground, f = figure) => { const w = Math.max(wide, word(t)[0].length + 8), P = new Piece(w); P.teeth(edge, g).words(t, f, g, 1).teeth(edge, g); knit(c, P, Math.min(b.gauge || gauge, (innerWidth - 40) / w)); }; b.paint(); patches.push(b);
+  b.addEventListener('click', e => { sound.wake(); sound.bell(74, { gain: .4, soft: .3 }); on(b, e); }); return b;
+}
+const SCREENS = ['title', 'settings', 'card', 'play', 'pause', 'won', 'lost', 'end'];
+function show(m) { mode = m; for (const s of SCREENS) $('#' + s).classList.toggle('on', s === m || (s === 'play' && m === 'over')); const f = $('#' + m)?.querySelector('[data-first]'); if (f && byKey) f.focus({ preventScroll: true }); }
+let byKey = false; addEventListener('keydown', () => { byKey = true; }, true); addEventListener('pointerdown', () => { byKey = false; }, true);
+
+function banner() { // hung over the hill like something put out to dry
+  const tall = innerWidth < innerHeight * .9, P = new Piece(tall ? 44 : 74), [a, b, c, d] = ['red', 'cream', 'indigo', 'gold']; P.plain(tall ? 3 : 1, a); if (!tall) P.zig(b, a); P.plain(1, a).teeth(d, a).plain(1, c); if (tall) P.words('BELL', b, c, 1).words('WETHER', b, c, 1); else P.words('BELLWETHER', b, c, 2);
+  P.plain(1, c).teeth(d, a); P.zig(b, a).plain(1, a).teeth('teal', a).flock(b, 'teal', 'char').plain(1, 'teal').teeth(a, 'teal'); if (innerHeight > 620) P.plain(1, a).diamonds(d, a).plain(2, a); const cv = el('canvas'); $('#banner').replaceChildren(cv); knit(cv, P, Math.min((innerWidth - (tall ? 26 : 80)) / (P.w + 1), tall ? 9.6 : 9.4, innerHeight * .44 / P.rows.length / .82), { fringe: 5 });
+}
+
+function titleScreen() {
+  playing?.stop(); playing = null; load(0, [.18, .055]); S.T = 1e9; S.F = { ...S.F, from: .97, to: .97 }; view = { light: .97 }; hill.scarf = scarfOf(FIELDS.length); banner(); const n = Math.min(at, FIELDS.length - 1), box = $('#titleButtons'); box.replaceChildren(); const begin = patch(n ? 'CARRY ON' : 'BEGIN', () => card(n), { gauge: 5.2 }); begin.dataset.first = 1; box.append(begin);
+  const row = el('div', 'row'); if (n) row.append(patch('START AGAIN', () => { at = 0; tunes = []; save(); card(0); }, { ground: 'cream', figure: 'char', edge: 'red', gauge: 3.9 })); row.append(patch('SETTINGS', () => settings('title'), { ground: 'cream', figure: 'indigo', edge: 'red', gauge: 3.9 })); box.append(row); show('title'); if (sound.ctx) hum();
+}
+function hum() { if (mode !== 'title' && mode !== 'settings') return; playing?.stop(); playing = sound.theme(); clearTimeout(hum.t); hum.t = setTimeout(() => (mode === 'title') && hum(), playing.len * 1000 + 7000); }
+const scarfOf = n => Array.from({ length: Math.max(1, n) }, (_, i) => WOOL[BANDS[i][0]]);
+
+function strip(k, label, [g, f, l]) { // a volume: how much of the strip has been knitted
+  const box = el('div'), wrap = el('div', 'strip'), i = el('input'), c = el('canvas'), id = 'v-' + k, N = 48; i.type = 'range'; i.min = 0; i.max = 100; i.step = 2; i.value = set[k] * 100; i.id = id; const lab = el('label', '', label); lab.htmlFor = id;
+  const paint = () => { const P = new Piece(N), on = Math.round(i.value / 100 * N); P.teeth(l, g).plain(1, g).diamonds(f, g).plain(1, g).teeth(l, g); for (const r of P.rows) for (let x = on; x < N; x++) r[x] = null; const u = Math.min(5.6, (innerWidth - 90) / (N + 14)), m = knit(c, P, u, { needles: true, upto: Math.max(0, on) - 1 + (on >= N ? 1e6 : 0) }), q = c.getContext('2d'), s = c.width / m.W; q.globalCompositeOperation = 'destination-over'; q.fillStyle = 'rgba(20,18,44,.38)'; q.beginPath(); q.roundRect(m.m * s, m.sh * 1.2 * s, N * m.sw * s, P.rows.length * m.sh * s, 6 * s); q.fill(); q.globalCompositeOperation = 'source-over'; };
+  i.addEventListener('input', () => { sound.wake(); set[k] = i.value / 100; sound.volume(k, set[k]); paint(); }); i.addEventListener('change', () => { save(); if (k === 'bell') { sound.bell(69); sound.baa('ewe', { at: sound.now + .35 }); } else if (k === 'weather') sound.curlew(); else if (mode === 'settings') sound.pluck(66, { gain: .9 }); }); paint(); wrap.append(i, c); box.append(lab, wrap); return box;
+}
+function toggle(k, label, then) { const box = el('div'), lab = el('div', 'lab', label), b = patch(set[k] ? 'YES' : 'NO', () => { set[k] = !set[k]; draw(); save(); then?.(); }, { name: label, wide: 30, gauge: 4.2 }); const draw = () => { b.paint(set[k] ? 'YES' : 'NO', set[k] ? 'teal' : 'cream', set[k] ? 'cream' : 'char'); b.setAttribute('aria-checked', set[k]); }; b.setAttribute('role', 'switch'); draw(); box.append(lab, b); return box; }
+function settings(back) {
+  const s = $('#settings'), a = el('div', 'set'); s.replaceChildren(); a.append(strip('bell', 'Bell and flock', ['red', 'cream', 'char']), strip('music', 'Music', ['indigo', 'gold', 'cream']), strip('weather', 'Wind and water', ['teal', 'cream', 'char']), toggle('long', 'A longer dusk'), toggle('left', 'Bell on the left', apply), toggle('still', 'Less movement', apply));
+  s.append(a, patch('BACK', () => { if (back === 'pause') pause(); else show(back); }, { gauge: 4.6 })); s.lastChild.dataset.first = 1; show('settings');
+}
+function apply() { document.body.classList.toggle('left', set.left); document.body.classList.toggle('still', set.still); hill.still = set.still; }
+
+function card(n) {
+  clearTimeout(hum.t); playing?.stop(); playing = null; at = n; save(); load(n); view = {}; hill.scarf = scarfOf(n + 1); const s = $('#card'), [g, f, l] = BANDS[n], c = el('canvas'), t = FIELDS[n].name, P = new Piece(Math.max(word(t)[0].length + 12, 50)); P.teeth(l, g).zig(f, g).words(t, f, g, 1).zig(f, g).teeth(l, g); s.replaceChildren(c, el('div', 'tape', SAYS.cards[n].join('<br>')), patch('RING', () => { if (mode !== 'card') return; show('play'); began = 0; tally(); teach(n); const w = ring(S); if (w) rang(w); }, { gauge: 5.6, wide: 38 })); knit(c, P, Math.min(7.4, (innerWidth - 40) / (P.w + 1)), { fringe: 4 }); s.lastChild.dataset.first = 1; show('card');
+}
+
+function pause() {
+  if (!['play', 'settings', 'pause'].includes(mode)) return; const s = $('#pause'); s.replaceChildren(patch('GO ON', () => { show('play'); last = 0; }, { gauge: 5.4, wide: 48 }), patch('SETTINGS', () => settings('pause'), { ground: 'cream', figure: 'indigo', edge: 'red', gauge: 5.4 * .82, wide: 58 }), patch('START FIELD OVER', () => card(S.n), { ground: 'cream', figure: 'char', edge: 'red', gauge: 3.2 }), patch('LEAVE THE HILL', titleScreen, { ground: 'cream', figure: 'char', edge: 'red', gauge: 3.2 })); s.firstChild.dataset.first = 1; show('pause');
+}
+
+// ---------------------------------------------------------------- the field
+function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(w, h)), a = w / h, c = $('#hill'); W = Math.sqrt(640000 * a); H = 640000 / W; c.width = Math.round(w * r); c.height = Math.round(h * r); scale = w / W; }
+function load(n, pen) { S = start(n, W, H, { seed: 1 + Math.floor(Math.random() * 1e6), ease: set.long ? 1.45 : 1, pen }); hill.set(S); hill.ready(1); go.to = null; acc = 0; }
+function resize() {
+  const old = S, ow = W, oh = H; size(); if (!old) return; const n = start(old.n, W, H, { seed: 1, pen: mode === 'title' ? [.18, .055] : undefined }), move = o => { if (!o) return; const u = o.x / ow, p = old.L.P(o.x, o.y); o.x = u * W; o.y = n.L.Y(p, o.x); }; // the same evening on a hill of another shape
+  const flowers = hill.flowers.map(f => { move(f); return f; }); for (const o of [old.me, ...old.sheep, ...old.wolves, ...old.waves]) move(o); for (const s of old.sheep) { s.tx = s.x; s.ty = s.y; if (s.st === 'home') { s.hx = n.fold.x + (s.hx - old.fold.x); s.hy = n.fold.y + (s.hy - old.fold.y); } } Object.assign(old, { L: n.L, W, H, fold: n.fold, gate: n.gate, bars: n.bars }); hill.set(old); hill.flowers = flowers; hill.ready(4); go.to = null;
+  if (mode === 'title') banner(); patches.forEach(b => b.isConnected && b.paint()); tally(); if (mode === 'settings') settings(settings.back || 'title');
+}
+
+const go = { to: null, x: 0, y: 0, held: false }, keys = new Set(); let began = 0, acc = 0, last = 0, told = 0;
+const world = e => ({ x: e.clientX / scale, y: e.clientY / scale });
+$('#hill').addEventListener('pointerdown', e => { sound.wake(); if (mode === 'title' && !playing) hum(); if (mode !== 'play') return; if (e.button === 2) return bell(); go.held = e.pointerId; go.to = world(e); $('#hill').setPointerCapture?.(e.pointerId); });
+$('#hill').addEventListener('pointermove', e => { if (mode === 'play' && go.held === e.pointerId) go.to = world(e); }); for (const k of ['pointerup', 'pointercancel']) $('#hill').addEventListener(k, e => { if (go.held === e.pointerId) go.held = false; });
+addEventListener('contextmenu', e => e.preventDefault()); $('#bell').addEventListener('pointerdown', e => { e.preventDefault(); sound.wake(); bell(); }); $('#bell').addEventListener('click', e => { if (e.detail === 0) bell(); });
+const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+addEventListener('keydown', e => { if (e.code === 'Escape') { if (mode === 'play') pause(); else if (mode === 'pause') { show('play'); last = 0; } return; } if (mode !== 'play') return; if (DIR[e.code]) { keys.add(e.code); go.to = null; e.preventDefault(); } if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); sound.wake(); bell(); } });
+addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); if (mode === 'play') pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') pause(); sound.ctx?.suspend?.(); } else sound.ctx?.resume?.(); });
+function bell() { if (mode !== 'play' || S.over) return; const w = ring(S); if (w) rang(w); }
+const panOf = x => clamp((x / W - .5) * 1.5, -.8, .8);
+function rang(w) { hill.note(w); sound.rung(S.F.notes[w.row], panOf(w.x)); knob.t = performance.now(); teach.rung = (teach.rung || 0) + 1; }
+
+// the bell you press on a phone
+const knob = { t: -1e9 };
+function drawBell() { const c = $('#bell canvas'), g = c.getContext('2d'), age = (performance.now() - knob.t) / 1000, sw = Math.sin(age * 30) * .42 * Math.exp(-age * 3.6), dark = 1 - S.light; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 192, 192); g.fillStyle = `rgba(${dark > .5 ? '18,24,62' : '40,52,40'},.46)`; g.beginPath(); g.arc(96, 96, 84, 0, 7); g.fill(); g.strokeStyle = `rgba(255,243,206,${.55 + .45 * Math.exp(-age * 4)})`; g.lineWidth = 3; g.beginPath(); g.arc(96, 96, 84 + 6 * Math.exp(-age * 5), 0, 7); g.stroke(); g.translate(96, 40); g.rotate(sw); g.lineCap = 'round'; g.strokeStyle = '#5a3d30'; g.lineWidth = 13; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 26); g.stroke(); const m = g.createLinearGradient(-34, 0, 40, 0); m.addColorStop(0, '#f8df94'); m.addColorStop(.35, '#e3ad45'); m.addColorStop(1, '#8a5a20'); g.fillStyle = m; g.beginPath(); g.moveTo(-10, 28); g.bezierCurveTo(-24, 34, -20, 70, -38, 90); g.quadraticCurveTo(0, 101, 38, 90); g.bezierCurveTo(20, 70, 24, 34, 10, 28); g.closePath(); g.fill(); g.strokeStyle = 'rgba(70,40,14,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-29, 78); g.quadraticCurveTo(0, 88, 29, 78); g.stroke(); g.fillStyle = 'rgba(255,252,226,.75)'; g.beginPath(); g.ellipse(-14, 54, 4, 15, .22, 0, 7); g.fill(); g.fillStyle = '#5b3a17'; g.beginPath(); g.arc(-sw * 34, 101, 9, 0, 7); g.fill(); }
+
+// who is in, who is out: a row of them, no numbers
+function tally() {
+  if (!S) return; const c = $('#tally'), n = S.sheep.length, u = innerWidth < 500 ? 23 : 27, r = Math.min(3, devicePixelRatio || 1), order = { home: 0, gone: 2 }, list = [...S.sheep].sort((a, b) => (order[a.st] ?? 1) - (order[b.st] ?? 1)); c.width = (n * u + 8) * r; c.height = 30 * r; c.style.width = n * u + 8 + 'px'; const g = c.getContext('2d'); g.scale(r, r); g.lineCap = 'round'; list.forEach((s, i) => { const x = i * u + 13, y = 14, z = s.kind === 'lamb' ? .72 : 1; g.save(); g.translate(x, y + (1 - z) * 7); g.scale(z, z); const st = s.st === 'home' ? 2 : s.st === 'gone' ? 0 : 1, body = new Path2D(); for (const [a, b, q] of [[-5, 0, 4.6], [0, -2.4, 5], [5, 0, 4.6], [0, 2, 5]]) { body.moveTo(a + q, b); body.arc(a, b, q, 0, 7); }
+    g.globalAlpha = st === 0 ? .8 : 1; g.strokeStyle = '#12183c'; g.lineWidth = 5; g.stroke(body); g.beginPath(); g.moveTo(-4, 5); g.lineTo(-4, 9); g.moveTo(3, 5); g.lineTo(3, 9); g.moveTo(9, -1); g.lineTo(10.5, .5); g.stroke(); if (st === 0) { g.strokeStyle = '#e2604a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-6, -5); g.lineTo(6, 6); g.moveTo(6, -5); g.lineTo(-6, 6); g.stroke(); } else { g.fillStyle = st === 2 ? (s.kind === 'black' ? '#54495c' : '#fff4d8') : '#12183c'; g.strokeStyle = '#fff4d8'; g.lineWidth = 1.5; if (st === 1) { g.stroke(body); g.fill(body); } else g.fill(body); g.strokeStyle = '#fff4d8'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(-4, 5.5); g.lineTo(-4, 9); g.moveTo(3, 5.5); g.lineTo(3, 9); g.stroke(); g.fillStyle = st === 2 ? '#2a2833' : '#fff4d8'; g.beginPath(); g.ellipse(9.4, -.6, 3.4, 2.4, .4, 0, 7); g.fill(); } g.restore(); });
+  c.setAttribute('aria-label', `${S.home} of ${n} in the fold${S.gone ? `, ${S.gone} lost` : ''}`);
+}
+
+// said once each, and only when it's of use
+function say(t, secs = 6) { const s = $('#say'); clearTimeout(say.t); if (!t) return s.classList.remove('in'); s.innerHTML = t; s.classList.add('in'); say.t = setTimeout(() => s.classList.remove('in'), secs * 1000); }
+const touch = () => matchMedia('(hover: none)').matches;
+function teach(n) { teach.at = 0; teach.rung = 0; teach.n = n; teach.done = new Set(); }
+function lesson(dt) {
+  const once = (k, t, secs) => { if (teach.done.has(k)) return; teach.done.add(k); say(t, secs); }; teach.at += dt; if (teach.n === 0) {
+    if (teach.at > .8) once('walk', touch() ? 'Hold a finger on the hill to walk there.' : 'Hold the mouse on the hill to walk there, or use the arrow keys.', 7); if (Math.hypot(S.me.x - S.gate.x, S.me.y - S.gate.y) > 150 || teach.at > 9) once('ring', touch() ? 'Now ring. The nearest will come to the sound.' : 'Now ring, with Space. The nearest will come to the sound.', 7); if (S.sheep.some(s => s.st === 'called') && teach.rung > 1) once('home', 'Ring your way down to the fold, a stretch at a time.', 6); if (S.home) once('low', 'Low down, the bell carries far. High up it’s near, and quick.', 7);
+  } else if (S.wolves.length) once('eyes', 'Eyes in the wood. The bell sends them back, if you’re close.', 6); if (S.F.at.some(a => a[0] === 'wether') && S.sheep.some(s => s.kind === 'wether' && s.keen > S.t)) once('wether', 'He’ll walk with you now. Ring now and then, to keep him.', 6);
+}
+
+function hears() {
+  for (const e of S.events) { const p = e.s ? panOf(e.s.x) : e.x ? panOf(e.x) : 0;
+    if (e.k === 'answer') { hill.hears(e.s); if (!e.no && Math.random() < .5) { hill.talks(e.s); sound.baa(e.s.kind, { at: sound.now + .18 + Math.random() * .3, pan: p, gain: .75, midi: S.F.notes[Math.floor(Math.random() * 5) * 2] - 12 }); } }
+    else if (e.k === 'baa') { hill.talks(e.s); sound.baa(e.s.kind, { pan: p, gain: .42 }); } else if (e.k === 'home') { sound.knock({ midi: S.F.home - 12 + [0, 4, 7, 12, 16, 19, 24, 28, 31, 36][Math.min(9, e.n - 1)] - ([69, 64].includes(S.F.home) || S.n === 4 ? [0, 1, 0, 0, 1, 0, 0, 1, 0, 0][Math.min(9, e.n - 1)] : 0), pan: p }); hill.spark(e.s.x, e.s.y, 'home'); tally(); }
+    else if (e.k === 'taken') { sound.gone(p); hill.spark(e.s.x, e.s.y, 'wool'); tally(); } else if (e.k === 'eyes') sound.howl({ pan: p }); else if (e.k === 'flinch') sound.growl(panOf(e.w.x)); else if (e.k === 'won' || e.k === 'lost') over(e.k); }
+  S.events.length = 0;
+}
+
+function over(k) { say(''); keys.clear(); tunes[S.n] = S.tune.map(({ t, row, note }) => ({ t: +t.toFixed(2), row, note })); mode = 'over'; if (k === 'won') { at = Math.min(FIELDS.length - 1, S.n + 1); tunes.length = Math.max(tunes.length, S.n + 1); save(); setTimeout(() => mode === 'over' && won(), 1500); } else setTimeout(() => mode === 'over' && lost(), 1700); }
+
+function won() {
+  const s = $('#won'), n = S.n, A = arrange(tunes[n], FIELDS[n]), gauge = innerHeight < 700 ? 4.6 : 5.4, c = el('canvas'), notes = A.notes.filter(x => x.i >= 0), fits = Math.floor(Math.min((innerWidth - 30) / gauge - 14, Math.max(44, notes.length * 2 + 4))), P0 = tuneBand(notes, n, fits, 0), box = el('div'); box.style.cssText = 'line-height:0;filter:drop-shadow(0 6px 6px rgba(8,8,28,.5))'; box.append(c);
+  const said = SAYS.won[Math.min(2, S.gone)], words = el('div', 'tape fade', said[Math.floor(Math.random() * said.length)]), row = el('div', 'row fade'), last = n === FIELDS.length - 1, then = patch(last ? 'THE WHOLE SCARF' : 'NEXT FIELD', () => { playing?.stop(); last ? end() : card(n + 1); }, { gauge: last ? 3.7 : 4.8 }); then.dataset.first = 1; row.append(then, patch('AGAIN', () => { playing?.stop(); won(); }, { ground: 'cream', figure: 'indigo', edge: 'red', gauge: last ? 3.7 : 4.8, name: 'HEAR IT AGAIN' })); s.replaceChildren(box, words, row);
+  const draw = k => { const P = tuneBand(notes, n, fits, k); knit(c, P, gauge, { needles: true, upto: k > notes.length - 1 ? 1e9 : (P.x[Math.max(0, k)] ?? P.x[Math.max(0, k - 1)] + 2) - 1 }); }; draw(0); show('won'); view = { light: S.light, to: Math.min(S.light, .16), hold: 1 }; let k = 0; playing?.stop(); playing = sound.play(A, { flock: S.sheep.filter(x => x.st === 'home').map(x => x.kind).slice(0, 6), onNote: x => { k++; draw(k); if (x.i >= 0) hill.light(x.i); else for (let i = 0; i < hill.flowers.length; i++) hill.light(i, .8); } });
+  setTimeout(() => words.classList.add('in'), 900); setTimeout(() => { if (mode === 'won') { row.classList.add('in'); } }, Math.min(4200, A.len * 400)); setTimeout(() => { if (mode === 'won') draw(1e9); }, A.len * 1000);
+}
+
+function lost() {
+  const s = $('#lost'), n = S.n, [g, f, l] = BANDS[n], c = el('canvas'), P = new Piece(Math.min(64, Math.floor((innerWidth - 50) / 6))), out = S.sheep.filter(x => x.st !== 'home' && x.st !== 'gone').length; P.teeth(l, g).zig(f, g).words('DARK', f, g, 2).zig(f, g).teeth(l, g).diamonds(f, g).plain(2, g).zig(f, g); const words = el('div', 'tape fade', S.dark ? SAYS.lost[0](number(out)) : SAYS.lost[1]()), row = el('div', 'row fade'), again = patch('TRY AGAIN', () => card(n), { gauge: 5 }); again.dataset.first = 1; row.append(again, patch('LEAVE THE HILL', titleScreen, { ground: 'cream', figure: 'char', edge: 'red', gauge: 3.4 })); s.replaceChildren(c, words, row); show('lost');
+  view = { light: S.light, to: 0, hold: 1 }; const t0 = performance.now(), un = () => { if (mode !== 'lost') return; const k = clamp((performance.now() - t0) / 2600, 0, 1), e = k * k * (3 - 2 * k); knit(c, P, 6, { ravel: .02 + e * .50, fringe: 9 }); if (k < 1) requestAnimationFrame(un); }; un(); if (sound.ctx) { const h = S.F.home, t = sound.now; sound.pad([h - 24, h - 17, h - 12 + 3], { at: t, len: 5, gain: 1.1, bright: 420 }); [12, 10, 7, 3, 0].forEach((x, i) => sound.bell(h + x - 12, { at: t + .5 + i * .62, gain: .5, bus: 'music', soft: .7 })); sound.howl({ at: t + 3.4, gain: .8, pan: .5 }); for (let i = 0; i < Math.min(3, out); i++) sound.baa('ewe', { at: t + 4.6 + i * 1.7, gain: .3, pan: i - 1 }); } setTimeout(() => words.classList.add('in'), 900); setTimeout(() => row.classList.add('in'), 1700);
+}
+
+function end() { // all five, one under the other, played from the first ring to the last
+  const s = $('#end'), c = el('canvas'), box = el('div'), wide = Math.floor(Math.min(innerWidth - 40, 560) / 5), parts = FIELDS.map((F, n) => { const t = tunes[n] || [], A = arrange(t.slice(-15), F, { end: n === FIELDS.length - 1, most: 15 }); return { n, A, notes: A.notes.filter(x => x.i >= 0) }; }); box.id = 'scarf'; box.append(c);
+  const words = el('div', 'tape fade', SAYS.end), row = el('div', 'row fade'); row.append(patch('HEAR IT AGAIN', () => { playing?.stop(); end(); }, { ground: 'cream', figure: 'indigo', edge: 'red', gauge: 3.6 }), patch('HOME', () => { at = 0; save(); titleScreen(); }, { gauge: 4.4 })); row.lastChild.dataset.first = 1; s.replaceChildren(box, words, row); show('end'); view = { light: .06, to: 0, hold: 1 }; hill.scarf = scarfOf(FIELDS.length);
+  const w = Math.min(wide, 64), draw = (n, k) => { const P = new Piece(w); parts.forEach((p, i) => { const b = tuneBand(p.notes, i, w, i < n ? 1e9 : i === n ? k : 0); P.rows.push(...(i <= n ? b.rows : b.rows.map(r => r.map(() => null)))); }); knit(c, P, Math.min(5.4, (innerWidth - 36) / (w + 1), innerHeight * .60 / P.rows.length / .82), { fringe: n >= parts.length - 1 && k > 90 ? 5 : 0 }); }; draw(0, 0);
+  let i = 0; const next = () => { if (mode !== 'end') return; if (i >= parts.length) { draw(4, 1e9); words.classList.add('in'); row.classList.add('in'); return; } const n = i++, p = parts[n]; let k = 0; playing = sound.play(p.A, { flock: n === 4 ? ['ewe', 'lamb', 'ram', 'wether', 'ewe'] : [], onNote: () => { draw(n, ++k); hill.light(Math.floor(Math.random() * hill.flowers.length)); } }); clearTimeout(end.t); end.t = setTimeout(next, (n === 4 ? p.A.len : Math.ceil(p.A.notes.at(-1).beat / 4 + .01) * 4 * p.A.beat) * 1000); }; next(); setTimeout(() => mode === 'end' && row.classList.add('in'), 6000);
+}
+
+// ---------------------------------------------------------------- the clock
+const HOP = 1 / 60; let stride = 0, wild = 6;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now; if (!S) return;
+  if (mode === 'play' || mode === 'title') {
+    let g = null; if (mode === 'play') { let x = 0, y = 0; for (const k of keys) { x += DIR[k][0]; y += DIR[k][1]; } g = x || y ? { x, y } : go.to ? { to: go.to } : null; }
+    acc += dt; while (acc > HOP && !S.over) { acc -= HOP; step(S, HOP, g); } if (mode === 'title') S.events.length = 0; else { hears(); if (mode === 'play') lesson(dt); if (S.me.going) { stride += dt; if (stride > .36) { stride = 0; sound.step(S.me.wet ? 'water' : 'grass', panOf(S.me.x)); } } }
+  } else if (view.hold) { view.light = Math.max(view.to, view.light - dt * .16); for (const s of S.sheep) s.speed = 0; S.me.going = false; S.me.vx = S.me.vy = 0; S.t += dt; for (const w of S.waves) if (S.t - w.t > 2) S.waves = []; }
+  hill.frame(dt, { light: view.light });
+  if (mode === 'play' || mode === 'over') drawBell();
+  if (sound.ctx) { const fear = S.wolves.reduce((a, w) => w.st === 'creep' && w.prey ? Math.max(a, clamp(1 - far(w, w.prey) / 240, 0, 1)) : a, 0), b = S.bars.find(b => b.kind === 'beck'), d = b ? Math.min(...b.pts.map(p => far(p, S.me))) : 1e9; sound.mood({ wind: mode === 'title' ? .25 : S.F.wind ? .95 : .35 + .08 * S.n, water: clamp(1.15 - d / 300, b ? .12 : 0, 1), light: view.light ?? S.light, fear: mode === 'play' ? fear : 0, F: S.F, quiet: mode !== 'play' }); wild -= dt; if (wild < 0 && mode === 'play') { wild = 14 + Math.random() * 16; const p = Math.random() * 1.4 - .7; S.light > .3 ? S.n > 0 && sound.curlew({ pan: p }) : sound.owl({ pan: p }); } }
+}
+
+size(); apply(); $('#stop').append((() => { const b = patch('II', pause, { ground: 'cream', figure: 'char', edge: 'red', gauge: 3.4, name: 'PAUSE', wide: 15 }); return b; })()); titleScreen(); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(resize, 120); }); requestAnimationFrame(frame);
+if (location.hash.startsWith('#test')) globalThis.bellwether = { get S() { return S; }, get mode() { return mode; }, get view() { return view; }, set, hill, sound, card, won, lost, end, over, settings, pause, titleScreen, step, ring, go, tunes: t => { tunes = t; }, hurry: secs => { const n = Math.round(secs / HOP); for (let i = 0; i < n && !S.over; i++) { step(S, HOP, go.to ? { to: go.to } : null); hears(); } }, bell };
+
+return {  };
+})();
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ One library, a shelf for each craft. "Same library, just on a different bookshel
 
 **What it has to become:**
 
-- **A treasure trove that costs less to use the more is in it.** "If you must read the same page twice, nothing was learned" (the user). Whatever had to be read or worked out is left so nobody has to again: a tool if it can be one, else a starting file, a lesson, a few lines of record. No backup is kept of a version that costs more to start with than the last.
+- **A treasure trove that costs less to use the more is in it.** "If you must read the same page twice, nothing was learned" (the user). Whatever had to be read or worked out is left so nobody has to again: a tool if it can be one, else a starting file, a lesson, a few lines of record. No backup is kept of a version that costs more to start with than the cheapest before it.
 - **As full for every craft as it is for pictures.** It isn't yet: pictures were made most. A shelf fills by making pieces that need it, and by taking in what is known already.
 - **Enough for one sentence.** Any instance, alone, takes a sentence from the user to a finished piece of any kind.
 - **Open.** A new craft is one more line in `SHELVES` (`tools/library.py`).

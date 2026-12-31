@@ -1,0 +1,12 @@
+---
+by: frank
+kind: reading
+date: 2026-12-31 09:50
+about: The old repo, gamemosh: what is in it, what was taken from it, and where the rest is
+asks: what is in gamemosh, old notes, where is the research about, old engine, was this done before
+---
+Read through on 2026-12-31 so that nobody has to again. It is read only. Its notes are RESEARCH.md; the line numbers hold, since nothing is pushed there.
+
+**Taken into Studio:** films, photographs, 2-bit and 3D games, screens, Bellwether (lines 747 to 795). Making games out of old games: read-rebuilding-an-old-game (282 to 291), read-two-games-on-one-screen (179 to 271), read-games-already-rebuilt (mashup-research/SHORTLIST.md, MOBILE_PICKS.md). Moving a character: read-a-body-that-walks. Blocks: read-a-block-world-in-a-browser. Phones: read-one-finger-controls. Testing: read-testing-a-game-that-runs. What the user said of the mashups: mashups-1.
+
+**Left there, on purpose:** the engine modelled on Roblox and everything about matching it (lines 292 to 746 mostly, claudestudio/, the ROBLOX_ files): no use to anyone here. The mashups themselves (pokecraft/, dukecraft/, dukequake/, gamecorner/), which stand on other people's games: look at how they are built, copy nothing of the originals into this public repo. Tools for taking a program apart (tools/re/).

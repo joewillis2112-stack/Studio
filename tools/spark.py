@@ -42,9 +42,7 @@ ways = L.once(lambda: [n for n in L.lessons() if n.name.startswith('path/')])
 SELFTALK = ('path/', 'library/')  # a way is named on its own line; how the library works is of no use to somebody making a film
 
 
-def says(n):
-    """A name, and its claim where the name doesn't already say it."""
-    extra = [w for w in L.words(n.claim) if w not in L.words(n.id)]; return n.id + (f': {n.claim}' if len(extra) > 1 else '')
+says = L.says
 
 
 # ---------------------------------------------------------------- catches: the shape of a known mistake
@@ -308,16 +306,22 @@ def opened(path, seen):
     return f'{os.path.basename(path)} is older than some of what is known. Don\'t copy these from it: ' + '; '.join(f'`{L.clip(x, 44)}` ({n.claim}: {n.id})' for n, x in hits) if hits else ''
 
 
+def whole(path, seen):
+    """A long file of code was read from end to end. Said once a session: there is a cheaper way, and the whole of it is rarely what somebody was after. (All the long ones together: 171,000 tokens read, 11,000 as lists.)"""
+    if 'outline' in seen.d.setdefault('caught', []) or not re.search(r'\.(?:py|js|mjs)$', path) or not os.path.isfile(L.at(path)) or (n := os.path.getsize(L.at(path)) // 4) < 1500 or not (o := L.outline(path)): return ''
+    seen.d['caught'].append('outline'); return f'That was {n:,} tokens. `node studio.mjs know {path}` lists every function in it with its line, in {len(o) // 4:,}: then read the lines you need.'
+
+
 def typed(command, output, seen):
     """A command and what came back."""
     out = []; seen.add([L.last(n) for n in re.findall(r'(?m)^([a-z]+/[\w/-]+)  \S.* \[', output) if L.last(n) in by_id()])  # opened, not only named
-    m = re.search(r'\b(?:path/)?(a-(?:picture-that-passes-for-a-photograph|film-or-still|3d-game|2-bit-game|screen|voice))\b', command)
+    m = re.search(r'\b(?:path/)?(a-(?:picture-that-passes-for-a-photograph|film-or-still|3d-game|2-bit-game|game|mashup|screen|voice))\b', command)
     if m and 'know' in command: seen.d['way'] = m[1]
     for w, text in (('command', command), ('output', output[-6000:])):
         for n, shape in caught(w, text): out += mistake(n, shape, '', seen)
     if re.search(r'>|\btee\b|\bsed -i|\bcp\b|\bmv\b|\bpython3? ', command):
         for p in changed(seen): text = L.read(p); out += [x for x in [written(p, text, seen, text)] if x]
-    if re.search(r'\b(?:cat|sed|head|tail|less|bat)\b', command): out += [x for f in dict.fromkeys(re.findall(r'[\w./-]+\.(?:py|js|mjs|css)\b', command)) if (x := opened(near(f), seen))]
+    if re.search(r'\b(?:cat|sed|head|tail|less|bat)\b', command): out += [x for f in dict.fromkeys(re.findall(r'[\w./-]+\.(?:py|js|mjs|css)\b', command)) if (x := opened(near(f), seen))]; out += [x for f in re.findall(r'\bcat\s+([\w./-]+)\s*(?:$|[;&\n])', command) if (x := whole(near(f), seen))]
     if re.search(r'studio\.mjs|/(?:film|real|world|pixel|voice|ui)/', command):
         for name, on in reached(command, seen): names = on[:4]; seen.add(names); names and out.append(f'{name}: ' + ', '.join(names))
     return '\n'.join(out)
@@ -331,8 +335,8 @@ def first(seen, source='startup'):
     away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:3]; out = []
     if away not in ('', '0'): out.append(f'{away} changes on main are not in this copy yet (git merge origin/main).')
     if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 80) for l in new))
-    if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
-    out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 200)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
+    if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 150) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
+    out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 150)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
     if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
         import backup; wait, (_, bad), d = L.notes('proposals'), L.lock.truth(), backup.due(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (', never backed up (`keeper backup`)' if not d else f', {d[0]} changes since the last backup (`keeper backup`)' if d[0] else '') + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')
@@ -360,7 +364,7 @@ def hook(d):
     """One event from Claude Code: what to say about it, or nothing."""
     seen = Seen(d.get('session_id')); e = d.get('hook_event_name'); i = d.get('tool_input') or {}; r = d.get('tool_response'); r = r if isinstance(r, str) else ' '.join(str(r.get(k) or '') for k in ('stdout', 'stderr')) if isinstance(r, dict) else ''; tool = d.get('tool_name'); path = os.path.relpath(i.get('file_path') or '.', L.ROOT)
     if not seen.d.get('looked'): seen.d['looked'] = time.time()
-    say = first(seen, d.get('source')) if e == 'SessionStart' else request(d.get('prompt') or '', seen) if e == 'UserPromptSubmit' else written(path, i.get('content') or i.get('new_string') or '', seen) if tool in ('Write', 'Edit') else opened(path, seen) if tool == 'Read' else typed(i.get('command') or '', r + ' ' + str(d.get('error') or ''), seen) if tool == 'Bash' else ending(seen) if e == 'Stop' and not d.get('stop_hook_active') else ''
+    say = first(seen, d.get('source')) if e == 'SessionStart' else request(d.get('prompt') or '', seen) if e == 'UserPromptSubmit' else written(path, i.get('content') or i.get('new_string') or '', seen) if tool in ('Write', 'Edit') else '\n'.join(x for x in (opened(path, seen), '' if i.get('limit') else whole(path, seen)) if x) if tool == 'Read' else typed(i.get('command') or '', r + ' ' + str(d.get('error') or ''), seen) if tool == 'Bash' else ending(seen) if e == 'Stop' and not d.get('stop_hook_active') else ''
     if say and e not in ('SessionStart', 'Stop'): say = ('From the studio\'s library. ' + RULE + ' `node studio.mjs know NAME NAME` opens them.\n' if not seen.d.get('told') else 'From the library:\n') + say; seen.d['told'] = True
     seen.save(); return say
 

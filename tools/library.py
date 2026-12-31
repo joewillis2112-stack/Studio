@@ -384,10 +384,17 @@ def find(q, top=5):
 def clip(s, n): s = re.sub(r'\s+', ' ', s).strip(); return s if len(s) <= n else s[:n].rsplit(' ', 1)[0] + ' ...'
 
 
+def says(n):
+    """A name, and its claim where the name doesn't already say it."""
+    return n.id + (f': {n.claim}' if len([w for w in words(n.claim) if w not in words(n.id)]) > 1 else '')
+
+
 def line(e):
+    """One thing in a list: enough to know whether to open it (`know NAME`), and no more. How far to trust it is said when it is opened, but for what can't be leaned on."""
     sort, name, title, place, _, text = e
-    if sort == 'lesson': n = next(x for x in lessons() if x.name == name); return f'{name}  {n.claim} [{"; ".join([standing(n)] + flags(n))}]'
-    if sort == 'tool': return f'{place}  {clip(title, 110)}' + (f'  {clip(text, 110)}' if text else '')
+    if sort == 'lesson': n = next(x for x in lessons() if x.name == name); weak = [s for s in [standing(n)] if s == 'a hunch'] + flags(n); return says(n) + (f' [{"; ".join(weak)}]' if weak else '')
+    if sort == 'tool': return f'{place}  {clip(title, 80)}' + (f'  {clip(text, 90)}' if text else '')
+    if sort in ('record', 'withdrawn', 'piece'): return f'{name}: {clip(title, 110)}'
     if sort == 'guide': return f'{place}  {clip(text, 170)}'
     if sort == 'file': return f'{place}' + (f'  {clip(text, 130)}' if text else '')
     if sort == 'command': return 'node studio.mjs ' + clip(title, 150)
@@ -525,12 +532,13 @@ def related(n): return {last(v) for k in ('narrows', 'beside', 'disputes') for v
 def faults(n, more=()):
     """What is wrong with one lesson, or with one that wants to be. more: records waiting beside it."""
     out = []; say = out.append; R = {r.id: r for r in [*records(), *more]}; L = {x.id for x in lessons()}; tests = read('tools/check.mjs') if os.path.exists(at('tools/check.mjs')) else ''; txt = n.claim + '\n' + n.body
+    way = named(n.get('for', n.path)).startswith('path/')  # (one that is still a proposal, too)
     if not n.get('claim'): say('has no claim')
     if not (on_shelf(n.path) or on_shelf(place(n.get('for')))): say(f'stands on no shelf: {WHICH}')
     if len(n.claim) > 110: say('its claim is longer than a line')
-    if n.name.startswith('path/'):
+    if way:
         for x in [x for *_, on in steps(n) for x in on if x not in L]: say(f'names a lesson that is not there: {x}')
-    if len(n.body) > (2600 if n.name.startswith('path/') else 900): say(f'is {len(n.body) // 4} tokens. One lesson, one point: split it, or put the story in a record')
+    if len(n.body) > (2600 if way else 900): say(f'is {len(n.body) // 4} tokens. One lesson, one point: split it, or put the story in a record')
     if not n.get('since'): say('does not say since when, and by whom')
     if not known(n): say('does not say how it is known')
     for k, d in known(n):
@@ -674,7 +682,7 @@ def main(a):
         if q in subjects() or q in SHELVES: return print(map_(q))
     hit = find(q)
     if not hit: return print('Nothing about that yet. If you find out, leave it: node studio.mjs learn')
-    first = hit[0][1]; n = next((x for x in lessons() if first[0] == 'lesson' and x.name == first[1]), None); print(full(n, short=True) if n else line(first)); print('\n'.join(line(e) for _, e in hit[1:]))
+    first = hit[0][1]; n = next((x for x in lessons() if first[0] == 'lesson' and x.name == first[1]), None); print(f'{n.name}  {n.claim}: ' + ' > '.join(x for _, x, *_ in steps(n)) if n and n.name.startswith('path/') else full(n, short=True) if n else line(first)); print('\n'.join(line(e) for _, e in hit[1:]))
 
 
 def right_copy():

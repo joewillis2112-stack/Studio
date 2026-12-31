@@ -29,7 +29,7 @@ The studio is "done" when all six exist, finished and seen by the user.
 
 The library has a shelf for each craft (`node studio.mjs map`), lights up by itself, and is locked, gated and backed up. That will do for the machinery. "We need to get started on information processing and protecting into the repo before we can worry about perfecting the system" (the user, 2026-12-31). Next, in this order:
 
-1. **Take in what is known already, and process it:** read a source once, and leave a tool, a lesson or a few lines of record, so nobody reads it again. The old repo's notes first, then the thin shelves: `animation`, `sound`, `games`. Cost has to fall while it grows: every backup says what a session's start and an answer cost.
+1. **Take in what is known already, and process it:** read a source once, and leave a tool, a lesson or a few lines of record, so nobody reads it again. The old repo's notes are in (`know read-old-repo`). Now the thin shelves: `sound` wants a palette of effects that films and games both call by name, `animation` something about timing a movement. Cost has to fall while it grows: every backup says what a session's start and an answer cost.
    *Bellwether* (`games/bellwether/`) is waiting for what the user says after playing it. Then its trailer, which needs film, animation and sound at once.
 2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned? (Taking over from HANDOFF.md: done twice on a copy, 2026-12-30.)
 3. **A running game that looks itself over,** as films, screens and places do: a creature nobody can hit goes by unsaid.

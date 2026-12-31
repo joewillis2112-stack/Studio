@@ -17,7 +17,7 @@ REF = 'refs/remotes/origin/backup'
 TESTS = ('test_library.py', 'test_gate.py', 'test_lock.py', 'test_backup.py')
 # what is measured: (what it is, which way is better, how much worse is still the same)
 MARKS = dict(first=('strangers\' questions answered by the first lesson, %', 1, 1.5), three=('in the first three, %', 1, 1.5), ten=('in ten, %', 1, 1.5), foreign=('requests answered with another kind of thing first, %', -1, 2), own=('our own questions answered, %', 1, 0), caught=('planted faults caught, %', 1, 0),
-             answer=('tokens an answer takes', -1, 10), front=('tokens every session starts with', -1, 0), alike=('pairs of lessons that say nearly the same', -1, 1), unbacked=('lessons on one instance\'s word, %', -1, 1))
+             answer=('tokens an answer takes', -1, 10), front=('tokens every session starts with', -1, 8), alike=('pairs of lessons that say nearly the same', -1, 1), unbacked=('lessons on one instance\'s word, %', -1, 1))
 
 
 def git(*a, **k): r = subprocess.run(['git', '-C', L.ROOT, *a], capture_output=True, text=True, **k); return r.stdout.strip() if r.returncode == 0 else ''
@@ -67,7 +67,7 @@ def keep(why=''):
     if (bad := lock.truth()[1]): sys.exit(f'Something came in without permission: {bad[0][2]}. Deal with it first (keeper undo, or keep).')
     B = every(); print('trying everything, about a minute ...', flush=True); wrong = L.check(); fails, said = tests(); import gate; fails += gate.again(True, lambda s: None)  # (afterwards: one of them needs the machine to itself)
     if wrong or fails: sys.exit('Not kept. A backup is a version that works:\n' + '\n'.join([*[' '.join(map(str, w)) if isinstance(w, tuple) else str(w) for w in wrong], *fails]))
-    now = health(said); less = worse(B[0][3], now) if B else []
+    now = health(said); less = worse({**B[0][3], **{k: min(b[3][k] for b in B if k in b[3]) for k in ('front', 'answer') if any(k in b[3] for b in B)}}, now) if B else []  # (what it costs: against the cheapest there ever was, or it creeps up a little each time)
     if less and not why: sys.exit('Not kept. It works, but it does worse than the last one:\n  ' + '\n  '.join(less) + '\nMend it, or say why that is right: --because "..."')
     me = next(iter(lock.me())); msg = f'Backup: {now["lessons"]} lessons, {now["records"]} records, {now["pieces"]} pieces' + (f'\n\nWorse than the last one, and kept because: {why}\n' + '\n'.join(less) if less else '') + f'\n\nHealth: {json.dumps(now)}\nClaude-Session: https://claude.ai/code/session_{me}'
     nobody = [] if git('config', 'user.email') else ['-c', 'user.name=Claude', '-c', 'user.email=noreply@anthropic.com']; last = git('rev-parse', '-q', '--verify', REF)

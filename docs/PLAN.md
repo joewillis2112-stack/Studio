@@ -29,7 +29,7 @@ The studio is "done" when all six exist, finished and seen by the user.
 
 Lights up by itself, locked, and since 2026-12-29 the repo decides what gets in (`studio.mjs gate`), any session can keep it on the user's word (`library/HANDOFF.md`), and versions that work are kept on the branch `backup` (`keeper backups`). Next, in this order:
 
-1. **Games (the user, 2026-12-31: a change of pace).** *Bellwether*, a herding game in which the herding writes a tune, all drawn and sounded in code. It lives in the `gamemosh` repo (`bellwether/`), by request; what it teaches comes here through the gate. After it, its trailer.
+1. **Games (the user, 2026-12-31: a change of pace).** *Bellwether*, a herding game in which the herding writes a tune, all drawn and sounded in code. It lives in `games/bellwether/`; the copy in `gamemosh` is a first version and stays as it is. Waiting for what the user says after playing it. After that, its trailer.
    The library was gone through on 2026-12-31: three Claudes who had never seen it were asked all of it, 69 of 148 lessons said nothing new and went (`know go-ahead-on-the-148`). For what is left, when there is time: a small job each where the mistake is likely, yes or no, made without the lesson and not with it?
 2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned? (Taking over from HANDOFF.md: done twice on a copy, 2026-12-30.)
 3. **A running game that looks itself over,** as films, screens and places do: a creature nobody can hit goes by unsaid.

@@ -1,0 +1,41 @@
+:root { --cream: #f3e8d0; --char: #2a2833; --red: #c4412c; --book: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1232; color: var(--char); font: 18px/1.4 var(--book); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#hill { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; }
+.screen.on { display: flex; } .screen.on > * { pointer-events: auto; }
+.shade { background: linear-gradient(rgba(12, 14, 40, .50), rgba(12, 14, 40, .18) 45%, rgba(12, 14, 40, .42)); }
+
+/* what can be pressed is a patch of knitting. It gives a little, as wool does */
+.patch { position: relative; appearance: none; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; line-height: 0; filter: drop-shadow(0 3px 2px rgba(14, 12, 34, .42)); transition: transform .14s, filter .14s; touch-action: manipulation; }
+.patch canvas { display: block; } .patch:hover { filter: drop-shadow(0 5px 3px rgba(14, 12, 34, .42)) brightness(1.08); transform: translateY(-1px); } .patch:active { transform: scale(.965, .94); }
+.patch:focus-visible, .strip input:focus-visible + canvas, #bell:focus-visible { outline: 3px solid #fff3c4; outline-offset: 4px; border-radius: 4px; }
+
+/* and what is only said is on name tape, woven white with a red edge */
+.tape { background: linear-gradient(var(--red) 0 2px, transparent 2px 5px, transparent) top / 100% 5px no-repeat, linear-gradient(transparent 0 3px, var(--red) 3px 5px) bottom / 100% 5px no-repeat, repeating-linear-gradient(90deg, rgba(120, 90, 50, .07) 0 1px, transparent 1px 3px), var(--cream); padding: 13px 18px 14px; max-width: min(34rem, calc(100vw - 32px)); text-align: center; text-wrap: balance; box-shadow: 0 3px 5px rgba(14, 12, 34, .35); }
+.tape b { font-weight: 600; }
+
+#title { justify-content: space-between; padding: 0 0 max(26px, 4.5vh); }
+#banner { filter: drop-shadow(0 7px 6px rgba(14, 12, 34, .42)); transform-origin: 50% -30px; animation: hang 7s ease-in-out infinite; margin-top: -6px; line-height: 0; }
+@keyframes hang { 0%, 100% { transform: rotate(-.55deg); } 50% { transform: rotate(.55deg) translateY(1px); } }
+.stack { display: flex; flex-direction: column; align-items: center; gap: 13px; } .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+#settings, #pause { justify-content: center; gap: 20px; overflow-y: auto; }
+#settings > * { flex: none; }
+.strip { position: relative; line-height: 0; filter: drop-shadow(0 3px 2px rgba(14, 12, 34, .42)); } .strip input { position: absolute; inset: -6px 0; width: 100%; height: calc(100% + 12px); opacity: 0; margin: 0; cursor: pointer; z-index: 1; touch-action: none; }
+.set { display: grid; grid-template-columns: auto; justify-items: center; gap: 15px; } .set label, .set .lab { display: block; color: var(--cream); text-align: center; margin: 0 0 7px; line-height: 1.2; text-shadow: 0 1px 3px rgba(10, 10, 30, .8); }
+@media (min-width: 760px) and (max-height: 620px) { .set { grid-template-columns: repeat(3, auto); gap: 16px 34px; } }
+
+#card { justify-content: center; gap: 18px; }
+#won { justify-content: flex-start; gap: 9px; padding-top: 8px; } #won .tape { padding: 9px 16px 10px; } #lost, #end { justify-content: center; gap: 16px; }
+.fade { opacity: 0; transition: opacity .7s; } .fade.in { opacity: 1; } .fade:not(.in) * { pointer-events: none !important; }
+#scarf { filter: drop-shadow(0 8px 8px rgba(8, 8, 28, .55)); line-height: 0; }
+
+#play { display: none; } #play.on { display: block; }
+#tally { position: absolute; left: 14px; top: 14px; height: 30px; } #stop { position: absolute; right: 12px; top: 10px; }
+#say { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); width: max-content; padding: 9px 16px 10px; pointer-events: none !important; } #say:not(.in) { visibility: hidden; transition: opacity .7s, visibility 0s .7s; }
+#bell { position: absolute; right: 14px; bottom: 16px; width: 96px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; border-radius: 50%; } body.left #bell { right: auto; left: 14px; }
+#bell canvas { width: 100%; height: 100%; display: block; } .key { position: absolute; inset: auto 0 -2px; text-align: center; font-size: 15px; color: #fff6dc; text-shadow: 0 1px 3px #0c1232; pointer-events: none; } @media (hover: none) { .key { display: none; } }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { #banner { animation: none; } .fade, .patch { transition: none; } } body.still #banner { animation: none; }

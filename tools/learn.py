@@ -85,8 +85,9 @@ def make(what, a):
             q = L.lookup(u)
             if len(q) != 1: sys.exit(f'{u}: ' + ('no such tool' if not q else 'which one? ' + ', '.join(q)))
             U.append(q[0] + ('@' + C[q[0]]['print'] if C[q[0]]['print'] else ''))
-        return f'{L.LESSONS}/{name}.md', [('claim', claim), ('when', o('when')), *[('known', k + (f' by {by}' if k.startswith('noticed') and ' by ' not in k else '')) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *[('catches', x) for x in opt.get('catches', [])], *[('proof', x) for x in opt.get('proof', [])], *rel.items(), ('since', f'{day()} {by}')], text
-    if what == 'piece': return f'{L.PIECES}/{name}.md', [('made', f'{day()} {by}'), *[(p.partition('=')[0], p.partition('=')[2]) for p in pos[1:]]], text
+        to = L.place(f'{L.LESSONS}/{name}.md') or sys.exit(f'{name}: {L.WHICH}. Put it in front: SHELF/{name}')
+        return to, [('claim', claim), ('when', o('when')), *[('known', k + (f' by {by}' if k.startswith('noticed') and ' by ' not in k else '')) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *[('catches', x) for x in opt.get('catches', [])], *[('proof', x) for x in opt.get('proof', [])], *rel.items(), ('since', f'{day()} {by}')], text
+    if what == 'piece': kv = [(p.partition('=')[0], p.partition('=')[2]) for p in pos[1:]]; return L.place(f'{L.PIECES}/{name}.md', dict(kv).get('files', '')) or sys.exit(f'{name}: {L.WHICH}. Its files=... tell, or put it in front: SHELF/{name}'), [('made', f'{day()} {by}'), *kv], text
     sys.exit(__doc__)
 
 

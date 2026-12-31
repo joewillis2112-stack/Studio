@@ -27,7 +27,7 @@ def tried(at):
     good = git('rev-parse', B); o = keeper(at, 'backups')
     if len(o.strip().split('\n')) != 2: bad.append('the list does not have both: ' + o[-300:])
     # the library is damaged by the one who may: half the lessons gone, the instructions emptied, a tool broken
-    T.sh(at, 'bash', '-c', 'git rm -rq library/lessons/film library/lessons/photograph; echo gone > CLAUDE.md; echo "raise SystemExit(9)" > tools/spark.py; echo "# mine" > film/films/newer.py'); T.commit(at, 'a bad day'); T.sh(at, 'git', 'push', '-q', '--no-verify', 'origin', 'HEAD:main')
+    T.sh(at, 'bash', '-c', 'git rm -rq library/lessons/film library/lessons/pictures; echo gone > CLAUDE.md; echo "raise SystemExit(9)" > tools/spark.py; echo "# mine" > film/films/newer.py'); T.commit(at, 'a bad day'); T.sh(at, 'git', 'push', '-q', '--no-verify', 'origin', 'HEAD:main')
     if 'Restoring is' not in T.sh(at, 'python3', 'tools/learn.py', 'keeper', 'restore', 'last', 'library', '--because', 'x', who=GUEST) and tree('HEAD', 'library') != tree(git('rev-parse', 'origin/main'), 'library'): bad.append('a guest restored something')
     ledger = open(at + '/proposals/LEDGER.tsv').read(); T.sh(at, 'bash', '-c', 'git fetch -q origin +backup:refs/remotes/origin/backup; git checkout -q refs/remotes/origin/backup -- tools; git add -A'); T.commit(at, 'the programs first, by hand')  # (as the page says to, when the programs are what broke)
     o = keeper(at, 'restore', 'last', 'library', '--because', 'a bad day') + keeper(at, 'restore', 'last', 'workflow', '--because', 'a bad day')

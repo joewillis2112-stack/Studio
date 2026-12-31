@@ -25,12 +25,12 @@ The studio is "done" when all six exist, finished and seen by the user.
 | 5 | A designed piece | **Made.** Both games' screens (`ui/README.md`) |
 | 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Begun.** A photograph (`film/films/sink.jpg`): one sentence, 31 minutes, alone. To come: a whole film, a whole game |
 
-## Now: the library
+## Now: take in what we know
 
-Lights up by itself, locked, and since 2026-12-29 the repo decides what gets in (`studio.mjs gate`), any session can keep it on the user's word (`library/HANDOFF.md`), and versions that work are kept on the branch `backup` (`keeper backups`). Next, in this order:
+The library has a shelf for each craft (`node studio.mjs map`), lights up by itself, and is locked, gated and backed up. That will do for the machinery. "We need to get started on information processing and protecting into the repo before we can worry about perfecting the system" (the user, 2026-12-31). Next, in this order:
 
-1. **Games (the user, 2026-12-31: a change of pace).** *Bellwether*, a herding game in which the herding writes a tune, all drawn and sounded in code. It lives in `games/bellwether/`; the copy in `gamemosh` is a first version and stays as it is. Waiting for what the user says after playing it. After that, its trailer.
-   The library was gone through on 2026-12-31: three Claudes who had never seen it were asked all of it, 69 of 148 lessons said nothing new and went (`know go-ahead-on-the-148`). For what is left, when there is time: a small job each where the mistake is likely, yes or no, made without the lesson and not with it?
+1. **Take in what is known already, and process it:** read a source once, and leave a tool, a lesson or a few lines of record, so nobody reads it again. The old repo's notes first, then the thin shelves: `animation`, `sound`, `games`. Cost has to fall while it grows: every backup says what a session's start and an answer cost.
+   *Bellwether* (`games/bellwether/`) is waiting for what the user says after playing it. Then its trailer, which needs film, animation and sound at once.
 2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned? (Taking over from HANDOFF.md: done twice on a copy, 2026-12-30.)
 3. **A running game that looks itself over,** as films, screens and places do: a creature nobody can hit goes by unsaid.
 4. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.

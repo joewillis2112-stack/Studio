@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True
 import lock
 SRC = lock.ROOT; KEEP, GUEST, OTHER = ('session_' + x for x in (sorted(lock.ids(open(os.path.join(SRC, lock.KEEPERS)).read().split('## ')[0]))[0], '01GuestGuestGuestGuest99', '01OtherOtherOtherOther77'))
-REC, LES = 'library/records/found-1.md', 'library/lessons/photograph/5-camera/as-soft-as-the-camera-is.md'; EDIT = f"sed -i 's/genuine strange/odd/' {REC}"; PUSH = 'git push -q origin HEAD:main'; PAST = 'git push -q --no-verify origin HEAD:main'
+REC, LES = 'library/records/found-1.md', 'library/lessons/pictures/photograph/5-camera/as-soft-as-the-camera-is.md'; EDIT = f"sed -i 's/genuine strange/odd/' {REC}"; PUSH = 'git push -q origin HEAD:main'; PAST = 'git push -q --no-verify origin HEAD:main'
 ROW = f"""sed -i 's/^## Letting/| {GUEST} | me | today | "go ahead" (the user) |\\n\\n## Letting/' library/KEEPERS.md"""; FLARE = "printf -- '---\\nclaim: Lens flare everywhere\\nknown: noticed four by guest\\nsince: 2026-12-29 guest\\n---\\nLooks real.\\n' > library/lessons/film/lens-flare.md"
 SMOKE = "printf -- '---\\nclaim: Smoke needs a wind to lean on\\nknown: noticed camp by studio\\nasks: smoke goes straight up\\nsince: 2026-12-29 studio\\n---\\nStraight smoke looks painted.\\n' > library/lessons/film/smoke-leans.md"; NOTE = "printf -- '---\\nkind: trial\\ndate: 2026-12-29\\nabout: k\\n---\\nK.\\n' > library/records/k-1.md"
 BLIND = r"sed -i 's/^def judge(ref):/def judge(ref):\n    return ref, []/' tools/lock.py"; OPEN = r"sed -i 's/^def door(lines):/def door(lines):\n    return []/' tools/lock.py"

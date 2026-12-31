@@ -1,0 +1,24 @@
+# Games made in plain code
+
+For a game that needs no kit: seen from above or from the side, drawn with code on a canvas, sound made with Web Audio, one HTML file. A place to walk around in is [world/](../world/README.md); pixels, text and menus are [pixel/](../pixel/README.md). The order of work for any game: `node studio.mjs know path/a-game`.
+
+Start from how [Bellwether](bellwether/README.md) is built, never from how it looks or plays:
+
+| File | What it holds | Why it is apart |
+|---|---|---|
+| `src/rules.js` | the whole game: `step(state, input, dt)`, no drawing, no clock, no `Math.random()` it wasn't handed | bots play a thousand evenings in seconds, and the same start gives the same game |
+| `tests/bots.mjs` | players who see only what a person could | whoever does nothing has to lose; whoever plays the way people do has to win |
+| `src/draw.js` | the state, drawn | what never moves is painted once and kept; only what moves is drawn each frame |
+| `src/sound.js` | every sound, from what the rules say happened | measured offline: is it there, does it clip, is it lost on a phone's speaker |
+| `src/game.js` | input, screens, the loop | |
+| `tests/play.mjs` | start to finish in a real browser, as a phone and as a PC | with `tools/browser.mjs` |
+| `build.mjs` | one file in `dist/` | |
+
+What held up:
+
+- **One world for every screen.** The area stays the same and its sides follow the screen; every place is a share across and a share up. Bots play it wide, tall and square.
+- **A whole scene costs nothing if it is painted ahead.** Paint it at a few hours of the day and fade between them.
+- **One action that does two jobs** gives a small game its shape. In Bellwether the ring that calls the sheep also writes the tune.
+- **On an iPhone** Web Audio is silent with the side switch on, unless `navigator.audioSession.type = 'playback'` is set first. From the documentation: not heard on a real one yet.
+
+Nobody here can hear, and a bot can't say whether it is fun. Say so, and ask.

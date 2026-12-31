@@ -67,10 +67,21 @@ import meaning
 ROOT = os.path.abspath(os.environ.get('LIBRARY_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # the studio
 HOME = os.path.abspath(os.environ['LIBRARY_HOME']) if os.environ.get('LIBRARY_HOME') else None  # the library, when the one here is not the one that counts (tools/lock.py)
 LESSONS, RECORDS, PIECES, WITHDRAWN = ('library/' + d for d in ('lessons', 'records', 'pieces', 'withdrawn'))
-KITS = ('film', 'real', 'world', 'pixel', 'voice', 'ui', 'tools')
-GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'ui/README.md', 'library/README.md', 'library/HANDOFF.md', 'docs/PLAN.md')
+# One library, on shelves, one for each craft. A piece draws on several, so what a film and a game both need stands once, where it belongs, and never mixed in with either.
+# {shelf: (what is on it, the shelves it draws on besides the studio's own, its tools: a file, a folder or a function)}. A new craft is one more line.
+SHELVES = dict(
+    games=('rules, play, touch, worlds that run, two games in one', ('animation', 'sound', 'screens', 'stock'), ('games/README.md', 'world/README.md', 'pixel/README.md', 'tools/browser.mjs')),
+    pictures=('stills: light, camera, surfaces, what passes for a photograph', ('stock',), ('real/README.md', 'film.photo', 'film.agree', 'real/measure.py', 'real/close.py', 'real/lineup.py', 'film/patch.py')),
+    film=('video: shots that move, rendering them, cutting', ('pictures', 'animation', 'sound', 'stock'), ('film/README.md', 'film/render.py', 'film/views.py', 'film.camera')),
+    animation=('what moves and lives: walks, breath, fur, falling, cloth, fire, water', ('stock',), ('film/beast.py', 'film/fire.py', 'film.drop', 'film.settle', 'film.sparks', 'film.grass', 'pixel/faces.js')),
+    sound=('effects, music, voices', ('stock',), ('film/foley.py', 'film/sound.py', 'world/sound.js', 'games/bellwether/src/sound.js', 'P.music', 'voice/voice.py')),
+    screens=('menus, HUDs, lettering, what a page says', ('stock',), ('ui/README.md', 'ui/screen.mjs', 'ui/type.py', 'ui/ink.js', 'games/bellwether/src/knit.js')),
+    stock=('where models, surfaces, typefaces, photographs and recordings come from, and making your own', (), ('film/find.py', 'film/objaverse.py', 'film/turn.py', 'real/gather.py', 'world/looks.py', 'film/CREDITS.md')),
+    studio=('how to work, this machine, publishing, the user, the library itself', (), ('studio.mjs', 'tools/draw.py', 'library/HANDOFF.md')))
+KITS = ('film', 'real', 'world', 'pixel', 'games', 'voice', 'ui', 'tools')
+GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'games/README.md', 'ui/README.md', 'library/README.md', 'library/HANDOFF.md', 'docs/PLAN.md')
 # What is read without being asked for has to be short. In tokens (characters / 4).
-CEILING = {'CLAUDE.md': 950, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1700, 'docs/PLAN.md': 1900, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'ui/README.md': 1100}
+CEILING = {'CLAUDE.md': 950, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1800, 'docs/PLAN.md': 1900, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'games/README.md': 900, 'ui/README.md': 1100}
 at = lambda *p: os.path.join(HOME if HOME and p and p[0].startswith('library') else ROOT, *p)
 git = lambda *a: (lambda r: r.stdout if r.returncode == 0 else '')(subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True))
 read = lambda p: open(at(p), encoding='utf-8', errors='replace').read()
@@ -92,9 +103,31 @@ class Note:
     def get(self, k, d=''): return self.meta.get(k, [d])[0]
     def many(self, k): return [x.strip() for v in self.meta.get(k, []) for x in v.split(',') if x.strip()]
     @property
-    def name(self): return self.path[len(LESSONS) + 1:-3] if self.path.startswith(LESSONS + '/') else self.id
+    def name(self): return named(self.path)
+    @property
+    def shelf(self): return on_shelf(self.path)
     @property
     def claim(self): return self.get('claim') or self.get('about') or re.sub(r'\s+', ' ', self.body[:110]) or self.id
+
+
+def on_shelf(path): return next((p[2] for p in [path.split('/')] if len(p) > 3 and path.startswith((LESSONS + '/', PIECES + '/')) and p[2] in SHELVES), '')
+
+
+def named(path):
+    """What a lesson is called: its subject and its own name. The shelf is where it stands; it is the subject only of what stands straight on it (sound/recorded-sounds)."""
+    if not path.startswith(LESSONS + '/'): return os.path.basename(path).removesuffix('.md')
+    s, n = on_shelf(path), path[len(LESSONS) + 1:].removesuffix('.md'); return n if not s or n.count('/') < 2 else n[len(s) + 1:]
+
+
+def place(path, files=''):
+    """Where an entry stands, from what somebody says it is for: as it says, or where it stands already, or the one shelf its subject (a lesson) or its files (a piece) are on. Nothing, if only they can tell."""
+    if not path.startswith((LESSONS + '/', PIECES + '/')) or on_shelf(path): return path
+    folder = LESSONS if path.startswith(LESSONS + '/') else PIECES; rest = path[len(folder) + 1:]; there = next((n.path for n in (lessons() if folder == LESSONS else pieces()) if n.id == last(rest).removesuffix('.md') and n.shelf), None)
+    on = {n.shelf for n in lessons() if n.shelf and n.name.split('/')[0] == rest.split('/')[0]} if folder == LESSONS else {dict(film='film' if '.mp4' in files else 'pictures', real='pictures', world='games', pixel='games', games='games', voice='sound', ui='screens').get(f.split('/')[0]) for f in re.findall(r'[\w./-]+', files)[:1]} - {None}
+    return there or (f'{folder}/{on.pop()}/{rest}' if len(on) == 1 else '')
+
+
+WHICH = 'which shelf? ' + '; '.join(f'{s}/ ({what})' for s, (what, *_) in SHELVES.items())
 
 
 def notes(folder):
@@ -226,7 +259,7 @@ def files():
 def uses():
     """{asset or helper name: [places]}: where each model, surface, sky and helper appears in the pieces."""
     out = {}
-    for d in ('film/films', 'world/games', 'pixel/games'):
+    for d in ('film/films', 'world/games', 'pixel/games', 'games'):
         for r, _, files in os.walk(at(d)):
             for f in files:
                 if f.endswith('.py'):
@@ -293,7 +326,7 @@ WEIGHT = dict(lesson=1.35, record=.9, tool=1, guide=.7, piece=.8, file=.7, comma
 
 
 # ---------------------------------------------------------------- what kind of thing is it about?
-SORT = dict(photograph='photo', film='film', world='3d', pixel='2d', screen='screen', phone='screen', game='game', real='photo', ui='screen', library='itself', tools='itself'); WAY = {'a-picture-that-passes-for-a-photograph': 'photo', 'a-film-or-still': 'film', 'a-2-bit-game': '2d', 'a-3d-game': '3d', 'a-screen': 'screen'}
+SORT = dict(photograph='photo', film='film', screens='screen', world='3d', pixel='2d', games='game', screen='screen', phone='screen', game='game', real='photo', ui='screen', library='itself', tools='itself'); WAY = {'a-picture-that-passes-for-a-photograph': 'photo', 'a-film-or-still': 'film', 'a-2-bit-game': '2d', 'a-3d-game': '3d', 'a-game': 'game', 'a-mashup': 'game', 'a-screen': 'screen'}
 UNBACKED = .8  # one instance's word and nothing else comes after what something shows
 STRANGE = 22  # below this nothing here really answers
 FOREIGN = .55  # what is about another kind of thing counts for this much
@@ -306,8 +339,8 @@ def calls(): return [(WAY[n.id], re.compile(r'(?i)\b(?:' + n.get('calls').strip(
 
 
 def sort_of(e):
-    """What an entry is about, or nothing when it is about everything: its folder says so."""
-    return (WAY.get(last(e[1])) or SORT.get(e[1].split('/')[0]) if e[0] == 'lesson' else SORT.get(e[3].split('/')[0]) if e[0] in ('tool', 'file', 'guide') else None)
+    """What an entry is about, or nothing when it is about everything: its subject says so, or else its shelf."""
+    return (WAY.get(last(e[1])) or SORT.get(e[1].split('/')[0]) or dict(pictures='photo', film='film', games='game', screens='screen').get(on_shelf(e[3])) if e[0] in ('lesson', 'piece') else SORT.get(e[3].split('/')[0]) if e[0] in ('tool', 'file', 'guide') else None)
 
 
 def wanted(q):
@@ -400,7 +433,7 @@ def entity(name):
     """Everything about one name, or nothing if there is no such name."""
     out = []; k = name.strip().rstrip('()').strip('`')
     for n in lessons():
-        if k in (n.id, n.name): out.append(walk(n) if n.name.startswith('path/') else full(n))
+        if k in (n.id, n.name, f'{n.shelf}/{n.name}'): out.append(walk(n) if n.name.startswith('path/') else full(n))
     for n in records():
         if n.id == k:
             on = [x for x in lessons() if any(d == k for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{n.body}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
@@ -408,6 +441,7 @@ def entity(name):
         if n.id == k: rec = [r.id for r in records() if r.get('piece') == k]; out.append(f'{n.id}  {n.claim}\n' + '\n'.join(f'{a}: {v}' for a, vs in n.meta.items() if a not in ('about',) for v in vs) + ('\n' + n.body if n.body else '') + (f'\nWhat the user said: {", ".join(rec)}' if rec else ''))
     for n in withdrawn():
         if n.id == k: out.append(f'WITHDRAWN: {n.claim}\n{n.body}\n{n.path}')
+    if not out and re.search(r'\.(?:py|js|mjs)$', k) and os.path.exists(at(k)) and (o := outline(k)): return o
     if not out or '.' in k:
         for q in lookup(k)[:4]:
             c = code()[q]; on = [x for x in lessons() if q in [u.split('@')[0] for u in x.many('uses')]]; used = uses().get('()' + q.split('.')[-1], []); out.append(f"{c['at']}  {q}({c['sig']})\n{c['doc']}".strip() + (f'\nUsed in: {", ".join(used[:6])}{" ..." if len(used) > 6 else ""}' if used else '') + ('\nLessons:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else ''))
@@ -415,19 +449,31 @@ def entity(name):
     return '\n\n'.join(out)
 
 
+def outline(p):
+    """A file of code without opening it: what it is, and every function in it, with its line and what it does."""
+    T = sorted(tools_in(p), key=lambda x: int(x[1]['at'].split(':')[1])); return f'{p}  {files().get(p, "")}\n' + '\n'.join(f"{c['at'].split(':')[1]:>5}  {q.split('.', 1)[-1]}({clip(c['sig'], 70)})" + (f"  {clip(c['doc'], 120)}" if c['doc'] else '') for q, c in T) if len(T) > 1 else ''
+
+
 def steps(n):
     """[(number, name, what to do, [its tools], [its lessons])] of one way of working (path/...)."""
     return [(int(i), name, re.sub(r'\s*\([a-z0-9, -]+\)$', '', t).strip(), re.findall(r'`([^`]+)`', t), [x.strip() for x in (re.search(r'\(([a-z0-9, -]+)\)$', t) or [0, ''])[1].split(',') if x.strip()]) for i, name, t in re.findall(r'(?m)^(\d+)\. \*\*(.+?)\.\*\*\s*(.*)$', n.body)]
 
 
-def subjects():
+def subjects(shelf=None):
     out = {}
     for n in lessons():
+        if shelf and n.shelf != shelf: continue
         p = n.name.split('/'); out.setdefault(p[0], {}).setdefault(re.sub(r'^\d+-', '', p[1]) if len(p) > 2 else '', []).append(n)
     return out
 
 
+def row(S): return ' | '.join(f'{s} {sum(map(len, g.values()))}' + (': ' + ' '.join(x for x in g if x) if any(g) else '') for s, g in S.items())
+
+
 def map_(subject=None):
+    if subject in SHELVES:
+        what, on, tools = SHELVES[subject]; said = lambda t: clip((code().get(t) or {}).get('doc') or files().get(t) or re.sub(r'(?m)^#.*$|\s+', ' ', read(t)[:400] if os.path.exists(at(t)) else '').strip(), 95)
+        return '\n'.join([f'{subject.upper()}: {what}' + (f'. Draws on: {", ".join(on)}' if on else ''), *(f'{s}: ' + ', '.join(n.id for L in g.values() for n in L) for s, g in subjects(subject).items()), *([f'pieces: {", ".join(p.id for p in pieces() if p.shelf == subject)}'] if any(p.shelf == subject for p in pieces()) else []), *(f'  {t}  {said(t)}' for t in tools)])
     S = subjects()
     if subject:
         if subject not in S: return f'no subject called {subject}. There are: ' + ', '.join(S)
@@ -436,12 +482,13 @@ def map_(subject=None):
     for r in records(): kinds[r.get('kind')] = kinds.get(r.get('kind'), 0) + 1
     own = {}
     for q, c in code().items(): own[c['at'].split('/')[0]] = own.get(c['at'].split('/')[0], 0) + 1
-    out = ['LESSONS  ' + ' | '.join(f'{s} {sum(map(len, g.values()))}' + (': ' + ' '.join(x for x in g if x) if any(g) else '') for s, g in S.items()), 'RECORDS  ' + ', '.join(f'{v} {k}' for k, v in sorted(kinds.items(), key=lambda x: -x[1])) + f' | PIECES  {" ".join(p.id for p in pieces())} | {len(withdrawn())} lessons withdrawn', 'TOOLS  ' + ', '.join(f'{k} {v}' for k, v in own.items())]
-    return '\n'.join(out + ['map SUBJECT for its lessons by name, guide SUBJECT for all of them, know WORDS or know NAME for one thing'])
+    out = [f'{s.upper():10}' + row(subjects(s)) + (' | PIECES ' + ' '.join(p.id for p in pieces() if p.shelf == s) if any(p.shelf == s for p in pieces()) else '') for s in SHELVES] + ['RECORDS  ' + ', '.join(f'{v} {k}' for k, v in sorted(kinds.items(), key=lambda x: -x[1])) + f' | {len(withdrawn())} lessons withdrawn', 'TOOLS  ' + ', '.join(f'{k} {v}' for k, v in own.items())]
+    return '\n'.join(out + ['map SHELF or map SUBJECT for its lessons by name, guide SUBJECT for all of them, know WORDS or know NAME for one thing'])
 
 
 def guide(subject):
-    S = subjects(); sub, _, grp = subject.partition('/'); grp = re.sub(r'^\d+-', '', grp)
+    if subject in SHELVES: return '\n\n'.join(f'# {s}\n' + guide(f'{subject}/{s}') for s in subjects(subject))
+    of, _, rest = subject.partition('/'); S = subjects(of if of in SHELVES else None); subject = rest if of in SHELVES else subject; sub, _, grp = subject.partition('/'); grp = re.sub(r'^\d+-', '', grp)
     if sub not in S or (grp and grp not in S[sub]): return map_(sub)
     return '\n'.join((f'\n## {g}\n' if g else '') + '\n'.join(f'- **{n.claim}{"" if n.claim[-1:] in ".?!:" else "."}** {n.body}' + (f' (When: {n.get("when")})' if n.get('when') else '') + f' [{"; ".join([standing(n)] + flags(n))}]' for n in L) for g, L in S[sub].items() if not grp or g == grp).strip()
 
@@ -479,6 +526,7 @@ def faults(n, more=()):
     """What is wrong with one lesson, or with one that wants to be. more: records waiting beside it."""
     out = []; say = out.append; R = {r.id: r for r in [*records(), *more]}; L = {x.id for x in lessons()}; tests = read('tools/check.mjs') if os.path.exists(at('tools/check.mjs')) else ''; txt = n.claim + '\n' + n.body
     if not n.get('claim'): say('has no claim')
+    if not (on_shelf(n.path) or on_shelf(place(n.get('for')))): say(f'stands on no shelf: {WHICH}')
     if len(n.claim) > 110: say('its claim is longer than a line')
     if n.name.startswith('path/'):
         for x in [x for *_, on in steps(n) for x in on if x not in L]: say(f'names a lesson that is not there: {x}')
@@ -518,17 +566,17 @@ def past_the_gate():
     if not since or not os.path.exists(at(LEDGER)): return [(LEDGER, 'the ledger is gone. It is the only record of what was let in and why: git checkout origin/main -- ' + LEDGER)] if since else []
     now_ = set(read(LEDGER).split('\n')); had = [l[1:] for l in (git('log', '-p', '-U0', '--format=', '--', LEDGER) + '\n' + git('diff', '-U0', 'HEAD', '--', LEDGER)).split('\n') if re.match(r'-\d{4}-\d\d-\d\d ', l)]  # every line that was ever taken away
     if any(l not in now_ for l in had): out.append((LEDGER, 'lines were taken out of the ledger, and it only grows'))
-    ok = {(r[2], r[7]) for r in ledger() if r[1] in ('in', 'begun')}; paths = {p for p, _ in ok}
+    key = lambda p: (p.split('/')[1], last(p)) if p.count('/') > 1 else p; ok = {(key(r[2]), r[7]) for r in ledger() if r[1] in ('in', 'begun')}; names = {p for p, _ in ok}; was = {key(p): p for p in git('ls-tree', '-r', '--name-only', since[-1], '--', LESSONS, RECORDS, PIECES).split('\n') if p}  # (by name: moving something to another shelf changes nothing about it)
     for l in git('diff', '--name-status', '--no-renames', since[-1], '--', LESSONS, RECORDS, PIECES).split('\n') + ['A\t' + f for f in git('ls-files', '--others', '--exclude-standard', '--', LESSONS, RECORDS, PIECES).split('\n') if f]:
         k, _, p = l.partition('\t')
         if k not in ('A', 'M') or not p.endswith('.md') or not os.path.exists(at(p)): continue
         if p.startswith(LESSONS):
             n = Note(p); mark = lambda n: hashlib.sha1('|'.join([n.get('claim'), n.get('when'), n.body]).encode()).hexdigest()[:10]
-            if k == 'M' and (o := git('show', f'{since[-1]}:{p}')) and (m := re.match(r'---\n(.*?)\n---\n?(.*)', o, re.S)):
+            if key(p) in was and (o := git('show', f'{since[-1]}:{was[key(p)]}')) and (m := re.match(r'---\n(.*?)\n---\n?(.*)', o, re.S)):
                 h = dict(reversed([(x.partition(':')[0].strip(), x.partition(':')[2].strip()) for x in m[1].split('\n')])); 
                 if (h.get('claim', ''), h.get('when', ''), m[2].strip()) == (n.get('claim'), n.get('when'), n.body): continue  # only a cue, a mark or a date
-            if (p, mark(n)) not in ok: out.append((p, 'did not come through the gate as it is now: node studio.mjs learn, then gate'))
-        elif k == 'A' and p not in paths: out.append((p, 'did not come through the gate: node studio.mjs learn, then gate'))
+            if (key(p), mark(n)) not in ok: out.append((p, 'did not come through the gate as it is now: node studio.mjs learn, then gate'))
+        elif key(p) not in was and key(p) not in names: out.append((p, 'did not come through the gate: node studio.mjs learn, then gate'))
     return out
 
 
@@ -552,6 +600,11 @@ def check():
         for q in stale(n): say(n.path, f'leans on {q}, which has changed. Does it still hold?')
         for s, o in alike(n.claim, n.body, skip={n.id}):
             if s > .62 and (o.get('since'), o.id) < (n.get('since'), n.id) and o.id not in related(n) and n.id not in related(o): say(n.path, f'says nearly what {o.name} says: keep one, or say how they differ (narrows, beside, disputes)')
+    for s, (_, on, tools) in SHELVES.items():
+        for t in tools:
+            if t not in code() and not os.path.exists(at(t)): say('tools/library.py', f'the shelf {s} names a tool that is not there: {t}')
+    for x in pieces():
+        if not x.shelf: say(x.path, f'stands on no shelf: {WHICH}')
     for r in records():
         if not r.get('kind') or not r.get('date'): say(r.path, 'needs a kind and a date')
         if r.get('kind') == 'verdict' and '> "' not in r.body: say(r.path, 'is a verdict without the user\'s words')
@@ -618,7 +671,7 @@ def main(a):
         if e:
             print(e); more = [] if '.' in q or not lookup(q) else [line(x) for _, x in find(q) if x[0] != 'tool' and x[1] not in e][:3]
             return print('See also:\n  ' + '\n  '.join(more)) if more else None
-        if q in subjects(): return print(map_(q))
+        if q in subjects() or q in SHELVES: return print(map_(q))
     hit = find(q)
     if not hit: return print('Nothing about that yet. If you find out, leave it: node studio.mjs learn')
     first = hit[0][1]; n = next((x for x in lessons() if first[0] == 'lesson' and x.name == first[1]), None); print(full(n, short=True) if n else line(first)); print('\n'.join(line(e) for _, e in hit[1:]))

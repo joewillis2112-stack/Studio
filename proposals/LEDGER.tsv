@@ -217,3 +217,16 @@ when	decision	entry	why	from	its session	decided in session	mark
 2026-12-31 05:58	in	library/records/2026-12-31-bellwether-1.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	4b8deb7100
 2026-12-31 06:04	in	library/lessons/sound/read-a-players-rhythm-against-their-own-gap.md	library/proofs/rhythm-against-their-own-gap.py: before fails (25 notes last 72 seconds, 27% of the bars are empty), after passes (25 notes last 16 seconds, 0% of the bars are empty, a tune)	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	1bb9472aaf
 2026-12-31 06:04	in	library/records/gamemosh-is-read-only.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	2f136bfd2d
+2026-12-31 09:06	in	library/records/one-library-shelves.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	18d649e53e
+2026-12-31 09:06	in	library/records/mashups-1.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	cc54b138ea
+2026-12-31 09:06	in	library/lessons/games/path/a-mashup.md	7 steps, everything it names is there, 272 tokens to read	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	b1dba6795d
+2026-12-31 09:06	out	library/lessons/games/path/a-game.md	step 7 names `tests/play.mjs`, which is not there	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	49447620f4
+2026-12-31 09:06	out	library/pieces/games/bellwether.md	games/bellwether/dist/bellwether.html: } Node.js v22.23.5	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	4fda442852
+2026-12-31 09:06	out	library/lessons/games/path/a-mashup.md	1 of its 8 numbered lines cannot be read as a step: number, two stars, a name, a full stop, two stars	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	a9a0fbc1b0
+2026-12-31 09:06	in	library/lessons/games/path/a-mashup.md	8 steps, everything it names is there, 323 tokens to read	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	46914f783c
+2026-12-31 09:06	out	library/lessons/games/path/a-game.md	says nearly what path/a-2-bit-game says. Say how it stands to it (narrows, beside, disputes, replaces), or refuse it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	b37cc620b9
+2026-12-31 09:06	in	library/pieces/games/bellwether.md	bellwether.html opens at four sizes without an error	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	f3d78ee674
+2026-12-31 09:06	out	library/lessons/games/path/a-game.md	says nearly what path/a-mashup says. Say how it stands to it (narrows, beside, disputes, replaces), or refuse it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	b37cc620b9
+2026-12-31 09:06	in	library/lessons/games/path/a-game.md	8 steps, everything it names is there, 624 tokens to read	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	afe8f6bde3
+2026-12-31 09:07	in	library/records/2026-12-31-shelves.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	692e421309
+2026-12-31 09:18	in	library/records/treasure-trove-1.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	62211474cc

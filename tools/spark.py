@@ -147,7 +147,7 @@ def called(text):
     if made and any(w.id == 'a-picture-that-passes-for-a-photograph' for _, w in made) and not re.sub(r'(?i)(?:shots?|scenes?) of', '', text) == text: out = [x for x in out if x[1].id != 'a-film-or-still' or re.search(r'(?i)\b(?:videos?|films?|movies?|clips?|footage|animat\w+|seconds)\b', text)]
     if made: first = min(made, key=lambda x: x[0])[1].id; drop = {'a-screen': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still'), 'a-2-bit-game': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still', 'a-3d-game'), 'a-3d-game': ('a-picture-that-passes-for-a-photograph', 'a-film-or-still')}.get(first, ()); out = sorted((x for x in out if x[1].id not in drop), key=lambda x: (x[1].id != first, 0))
     if not any(w.name.startswith('path/a-') for _, w in out) and any(LASTS.match(x) for x in sentences(text) or [text]): out.append((9, by_id()['a-film-or-still']))
-    if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and described(x) or GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out += [(9, w) for w in ways() if w.id in ('a-2-bit-game', 'a-3d-game')]
+    if not any(w.name.startswith('path/a-') for _, w in out) and any(GAMES.search(x) and described(x) or GAMES.search(x) and re.search(r'(?i)\b(?:make|create|build|design|want|do|go ahead)\b', x) for x in sentences(text)): out.append((9, by_id()['a-game']))  # (which tells the kinds apart)
     return out
 
 
@@ -288,7 +288,7 @@ def written(path, text, seen, whole=None):
     try: whole = whole or open(os.path.join(L.ROOT, path), errors='replace').read()
     except OSError: whole = text
     seen.d['files'], seen.d['mine'] = [*dict.fromkeys([*seen.d.get('files', []), path])][-20:], [*dict.fromkeys([*seen.d.get('mine', []), path])][-60:]
-    seen.d['way'] = seen.d.get('way') or ('a-3d-game' if '/world/' in '/' + path else 'a-2-bit-game' if '/pixel/' in '/' + path else 'a-picture-that-passes-for-a-photograph' if 'film.photo(' in whole else 'a-film-or-still')
+    seen.d['way'] = seen.d.get('way') or ('a-3d-game' if '/world/' in '/' + path else 'a-2-bit-game' if '/pixel/' in '/' + path else 'a-game' if path.startswith('games/') or '/games/' in path else 'a-picture-that-passes-for-a-photograph' if 'film.photo(' in whole else 'a-film-or-still')
     for w in ({'js', 'css'} if path.endswith('.html') else {k}):
         for n, shape in caught(w, text, whole): out += mistake(n, shape, path, seen)
     reached(text, seen); return '\n'.join(out)
@@ -328,18 +328,17 @@ def typed(command, output, seen):
 def first(seen, source='startup'):
     """What an instance is told when it opens its eyes here."""
     L.git('config', 'core.hooksPath', 'tools/hooks'); L.git('fetch', '-q', 'origin', '+main:refs/remotes/origin/main'); L.git('fetch', '-q', 'origin', '+backup:refs/remotes/origin/backup');  # (one at a time: a missing one must not cost the other)
-    away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:4]; out = []
-    out.append('This is Claude\'s studio, and you are one of several instances who work in it.' + (f' {away} changes on main are not in this copy yet (git merge origin/main).' if away not in ('', '0') else ''))
-    if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 90) for l in new))
+    away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:3]; out = []
+    if away not in ('', '0'): out.append(f'{away} changes on main are not in this copy yet (git merge origin/main).')
+    if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 80) for l in new))
     if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
     out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 200)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
-    out.append(f'The library speaks up when something in it matters for what you are doing. {RULE} `node studio.mjs know NAME NAME` opens what it names, `know WORDS` asks it anything.')
     if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
         import backup; wait, (_, bad), d = L.notes('proposals'), L.lock.truth(), backup.due(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (', never backed up (`keeper backup`)' if not d else f', {d[0]} changes since the last backup (`keeper backup`)' if d[0] else '') + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')
     else:
         row = next((l.strip('| ').split(' | ') for l in L.read(L.lock.KEEPERS).split('\n') if l.startswith(('| session_', '| cse_'))), None)
-        out.append('Only the user and its bookkeeper change the library, CLAUDE.md and the programs behind them; a change by anybody else is refused, and ignored by everyone.' + (f' {row[1].capitalize()} the Keeper has kept it since {row[2]}, on the user\'s word: {L.clip(row[3], 110)}.' if row and len(row) > 3 else '') + ' What you find out goes in as a proposal (`node studio.mjs learn`), and `node studio.mjs gate` says whether it passes.')
+        out.append((f'{row[1].capitalize()} the Keeper has kept the library since {row[2]}, on the user\'s word: {L.clip(row[3], 80)}. ' if row and len(row) > 3 else '') + 'Nobody else changes it: leave a proposal (`node studio.mjs learn`, then `gate`).')
     if source == 'compact' and seen.d.get('way') in by_id(): w = by_id()[seen.d['way']]; seen.names.clear(); done = [int(x.split(':')[1]) for x in seen.steps if x.startswith(w.id + ':')]; out.append(f'You were on {route(w)}' + (f', and had reached step {max(done)}' if done else ''))
     return '\n'.join(out)
 

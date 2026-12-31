@@ -42,9 +42,7 @@ ways = L.once(lambda: [n for n in L.lessons() if n.name.startswith('path/')])
 SELFTALK = ('path/', 'library/')  # a way is named on its own line; how the library works is of no use to somebody making a film
 
 
-def says(n):
-    """A name, and its claim where the name doesn't already say it."""
-    extra = [w for w in L.words(n.claim) if w not in L.words(n.id)]; return n.id + (f': {n.claim}' if len(extra) > 1 else '')
+says = L.says
 
 
 # ---------------------------------------------------------------- catches: the shape of a known mistake
@@ -337,8 +335,8 @@ def first(seen, source='startup'):
     away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:3]; out = []
     if away not in ('', '0'): out.append(f'{away} changes on main are not in this copy yet (git merge origin/main).')
     if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 80) for l in new))
-    if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 170) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
-    out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 200)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
+    if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 150) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
+    out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 150)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
     if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
         import backup; wait, (_, bad), d = L.notes('proposals'), L.lock.truth(), backup.due(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (', never backed up (`keeper backup`)' if not d else f', {d[0]} changes since the last backup (`keeper backup`)' if d[0] else '') + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')

@@ -17,7 +17,7 @@ REF = 'refs/remotes/origin/backup'
 TESTS = ('test_library.py', 'test_gate.py', 'test_lock.py', 'test_backup.py')
 # what is measured: (what it is, which way is better, how much worse is still the same)
 MARKS = dict(first=('strangers\' questions answered by the first lesson, %', 1, 1.5), three=('in the first three, %', 1, 1.5), ten=('in ten, %', 1, 1.5), foreign=('requests answered with another kind of thing first, %', -1, 2), own=('our own questions answered, %', 1, 0), caught=('planted faults caught, %', 1, 0),
-             answer=('tokens an answer takes', -1, 25), front=('tokens every session starts with', -1, 80), alike=('pairs of lessons that say nearly the same', -1, 1), unbacked=('lessons on one instance\'s word, %', -1, 1))
+             answer=('tokens an answer takes', -1, 10), front=('tokens every session starts with', -1, 0), alike=('pairs of lessons that say nearly the same', -1, 1), unbacked=('lessons on one instance\'s word, %', -1, 1))
 
 
 def git(*a, **k): r = subprocess.run(['git', '-C', L.ROOT, *a], capture_output=True, text=True, **k); return r.stdout.strip() if r.returncode == 0 else ''

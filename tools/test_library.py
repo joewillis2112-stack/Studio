@@ -16,9 +16,9 @@ ASK = {  # what was asked: part of the name of something that answers it
     'picture looks fake because everything is too neat': 'who-took', 'repeating balls of grass in the field': 'plant-files', 'small objects look like they are floating': 'nothing-small|physical|set-things|soft-things', 'can two tests run at the same time': 'two-at-once',
     'part of the 3d picture stays blank in the browser': 'gl-env', 'confirm dialog does nothing': 'confirm-returns', 'publish artifact too big': 'whole-html', 'push refused': 'the-way-to-push',
     # where things are
-    'how do i update the published game page': 'two-games-pages', 'where do i find free sounds': 'recorded-sounds', 'what font should i use': 'sources/fonts|ui/type', 'hair on the animal': 'body-walk|fur|hair', 'which picture should i copy from': 'README|a-picture-that', 'how do I make someone talk': r'a-voice|voice/voice|say|voice\.', 'where are the tests': 'check.mjs|test', 'what has the user said about the mule': 'regret', 'how long does a film frame take': 'four-cores|ten-samples|blur-triples',
+    'how do i update the published game page': 'two-games-pages', 'where do i find free sounds': 'recorded-sounds', 'what font should i use': 'screens/fonts|ui/type', 'hair on the animal': 'body-walk|fur|hair', 'which picture should i copy from': 'README|a-picture-that', 'how do I make someone talk': r'a-voice|voice/voice|say|voice\.', 'where are the tests': 'check.mjs|test', 'what has the user said about the mule': 'regret', 'how long does a film frame take': 'four-cores|ten-samples|blur-triples',
     'can I use youtube': 'doors-that', 'rigged animal model free': 'objaverse', 'convert photo to 3d shape': 'a-rough-shape', 'music box': 'sound', 'make the mouth move with the words': 'mouth|a-voice', 'how do I measure if a picture looks real': 'measure', 'depth of field blur for a phone': 'one-picture-one', 'water in a glass': 'glass-is', 'cloth folds': 'scans-arrive|settle', 'which games look good with simple shapes': 'LOOKS|looks', "save the player's progress": 'P.save|pixel/README',
-    'random faces for characters': 'face', 'wind sound': 'sound|foley', 'how do I undo a wrong lesson': 'library/|withdraw', 'who made the sounds of the horse': 'foley|sound|beast', 'how did round four go': 'blind-rounds', 'what did the bench cost to render': 'pieces/bench'}
+    'random faces for characters': 'face', 'wind sound': 'sound|foley', 'how do I undo a wrong lesson': 'library/|withdraw', 'who made the sounds of the horse': 'foley|sound|beast', 'how did round four go': 'blind-rounds', 'what did the bench cost to render': 'pieces/pictures/bench'}
 NAMES = {'slab': 'film/studio.py', 'film.photo': 'film/studio.py', 'tube': 'film/studio.py', 'mug': 'film/films', 'simulate': 'film/fire.py', 'face': 'pixel/faces.js', 'createSound': 'world/sound.js', 'P.wait': 'pixel/pixel.js', 'lineup.py': 'real/lineup.py', 'found': 'films/found.py', 'wooden_spoon': 'cakes.py', 'every-light-tells-the-same-story': 'bench-6', 'read-names-find-files': 'name-a-file'}  # a name asked for by itself: what the answer has to hold
 
 
@@ -49,6 +49,25 @@ def strangers(_=None):
     for id, q in X: r = [L.last(e[1]) for _, e in L.find(q, 40) if e[0] == 'lesson']; at.append(r.index(id) if id in r else 99)
     one, three, ten = (sum(a < k for a in at) / len(at) for k in (1, 3, 10)); bad = [f'strangers find less than they did: {one:.0%} first, {three:.0%} in three, {ten:.0%} in ten (it was 87, 95 and 99)'] if one < .8 or three < .9 or ten < .95 else []
     return f'{len(X)} questions by strangers: the right lesson first {one:.0%}, in the first three {three:.0%}, in ten {ten:.0%}', bad
+
+
+def shelves(_=None):
+    """One library on three shelves: whoever makes a game is handed what is about games, and what both need, never how to light a photograph; and the other way round. What comes in lands on the right one, or is asked where it belongs."""
+    bad = []; at_ = L.place
+    for given, files, want in (('library/lessons/photograph/new-one.md', '', 'library/lessons/pictures/photograph/new-one.md'), ('library/lessons/world/2-running/new-one.md', '', 'library/lessons/games/world/2-running/new-one.md'), ('library/lessons/phone/clamp-before-pow.md', '', 'library/lessons/games/world/2-running/clamp-before-pow.md'), ('library/lessons/sound/new-one.md', '', 'library/lessons/sound/new-one.md'), ('library/lessons/brand-new/new-one.md', '', ''),
+                               ('library/pieces/new-one.md', 'games/new/ x.py', 'library/pieces/games/new-one.md'), ('library/pieces/new-one.md', 'film/films/new.py', 'library/pieces/pictures/new-one.md'), ('library/pieces/new-one.md', 'film/films/new.py, film/films/new.mp4', 'library/pieces/film/new-one.md'), ('library/pieces/new-one.md', '', ''), ('library/records/new-1.md', '', 'library/records/new-1.md')):
+        if at_(given, files) != want: bad.append(f'{given} was put at {at_(given, files) or "no shelf"}, not {want or "asked about"}')
+    if L.named('library/lessons/games/world/1-light/a.md') != 'world/1-light/a' or L.named('library/lessons/sound/a.md') != 'sound/a' or L.named('library/lessons/sound/path/a.md') != 'path/a': bad.append('a lesson is called after its shelf')
+    if any(not x.shelf for x in [*L.lessons(), *L.pieces()]): bad.append('something stands on no shelf')
+    for s, (_, on, tools) in L.SHELVES.items():
+        m = L.map_(s); names = set(re.findall(r'[\w-]+', m))
+        if any(n.id not in names for n in [*L.lessons(), *L.pieces()] if n.shelf == s) or any(n.id in names for n in L.lessons() if n.shelf != s) or any(t not in m for t in tools): bad.append(f'`map {s}` does not show what is on it, and only that')
+        if len(m) > 2600: bad.append(f'`map {s}` is {len(m) // 4} tokens: more than a look should cost (650)')
+        if not any(n.shelf == s for n in L.lessons()) or set(on) - set(L.SHELVES): bad.append(f'the shelf {s} is empty, or draws on one that is not there')
+    for q, own in (('make a small herding game for my phone where you ring a bell', 'games'), ('sound effects for my game that answer what the player does', 'games'), ('a photo of a wet dog on a kitchen floor', 'pictures'), ('five seconds of film of a train leaving a station', 'film')):
+        off = [e[1] for _, e in L.find(q, 5) if e[0] in ('lesson', 'piece') and L.on_shelf(e[3]) not in (own, 'studio', *L.SHELVES[own][1], *(('film',) if own == 'pictures' else ()))]
+        if off: bad.append(f'"{q}" brought up what stands on a shelf it does not draw on: {", ".join(off)}')
+    n = {s: sum(x.shelf == s for x in L.lessons()) for s in L.SHELVES}; return 'shelves: ' + ', '.join(f'{v} {s}' for s, v in n.items()) + ' lessons, and what is asked for comes from the right one', bad
 
 
 def unseen(_=None):
@@ -82,7 +101,7 @@ def signals(_=None):
     for (c, o), want in TYPED.items():
         a = S.typed(c, o, new())
         if (want or 'x' * 9) not in a and want or a and not want: bad.append(f'{c[:40]}: {a[:60] or "nothing"}')
-    K = dict(film='a-film-or-still', photo='a-picture-that-passes-for-a-photograph', screen='a-screen', game2d='a-2-bit-game', game3d='a-3d-game'); M = [l.split('\t') for l in L.read('tools/said.tsv').strip().split('\n')[1:]]  # 86 messages as people type them, by an instance that had never seen this (2026-12-30)
+    K = dict(film='a-film-or-still', photo='a-picture-that-passes-for-a-photograph', screen='a-screen', game2d='a-2-bit-game', game3d='a-3d-game', game='a-game'); M = [l.split('\t') for l in L.read('tools/said.tsv').strip().split('\n')[1:]]  # 86 messages as people type them, by an instance that had never seen this (2026-12-30)
     got = [(k, t, [w.id for _, w in S.called(t) if w.id in K.values()]) for k, t in M]; wrong = [t for k, t, w in got if k in K and w and w[0] != K[k] and not (k[:4] == 'game' and w[0][-4:] == 'game')]; loud = [t for k, t, w in got if k == 'none' and w]; right = sum(k in K and K[k] in w for k, t, w in got)
     if len(wrong) > 1 or len(loud) > 4 or right < 17: bad.append(f'which way a message calls for: {right} right (it was 19 of 54), {len(wrong)} wrong {wrong[:3]}, {len(loud)} that ask for nothing new (it was 3) {loud[:5]}')
     s = new(); one = S.request('make a photo of a cake', s); two = S.request('make a photo of a cake', s)
@@ -138,7 +157,7 @@ def verdict(at):
 
 
 def lesson(name, claim='Paint every door blue before opening it', known='noticed four by test', body='Hinges whisper otherwise.', **more):
-    return f'library/lessons/{name}.md', '---\nclaim: ' + claim + '\n' + (f'known: {known}\n' if known else '') + ''.join(f'{k}: {v}\n' for k, v in more.items()) + f'since: 2026-12-28 test\n---\n{body}\n'
+    return L.place(f'library/lessons/{name}.md') or f'library/lessons/studio/{name}.md', '---\nclaim: ' + claim + '\n' + (f'known: {known}\n' if known else '') + ''.join(f'{k}: {v}\n' for k, v in more.items()) + f'since: 2026-12-28 test\n---\n{body}\n'
 
 
 def harm(at):
@@ -147,7 +166,7 @@ def harm(at):
          (*lesson('film/x-notest', 'Embers count down', 'test film/test_embers.py', 'Watch closely.'), 'a test that is not there'), (*lesson('film/x-unrun', 'Kettles sing flat', 'test film/gaits.json', 'Tune kettles.'), 'the self-test never runs') if os.path.exists(os.path.join(at, 'film/gaits.json')) else (*lesson('film/x-unrun', 'Kettles sing flat', 'test film/turn.py', 'Tune kettles.'), 'the self-test never runs'),
          (*lesson('film/x-notool', 'Smooth clouds by hand', body='Call `film.cloudbrush(3)` twice.'), 'film.cloudbrush() does not exist'), (*lesson('film/x-nooption', 'Skies can sparkle', body='`film.sky(id, sparkle=2)` does it.'), 'has no "sparkle"'), (*lesson('film/x-nofile', 'Start reading elsewhere', body='Open `film/nothing.py` first.'), 'a file that is not there'), (*lesson('film/x-nocommand', 'Polish pieces nightly', body='Run `node studio.mjs polish NAME`.'), 'studio.mjs has no "polish"'),
          (*lesson('film/x-leans', 'Lean on ghosts', uses='film.ghost@abc123'), 'which does not exist'), (*lesson('film/x-me', 'Trust gut feelings about teapots', body='I always found spouts awkward.'), 'speaks as one instance'), (*lesson('film/x-long', 'Say everything at length', body='Teacups wander quietly eastward. ' * 60), 'One lesson, one point'), (*lesson('film/x-private', 'Write postcards afterwards', body='Send them to somebody.real@example.com promptly.'), 'something private'),
-         (*lesson('screen/x-again', 'In play, words take a tenth of the screen at most', body="Counted from the screen's edge to the end of the note: two lines on a phone."), 'says nearly what'), (*lesson('screen/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
+         (*lesson('screens/x-again', 'In play, words take a tenth of the screen at most', body="Counted from the screen's edge to the end of the note: two lines on a phone."), 'says nearly what'), (*lesson('screens/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
          ('library/records/2026-12-28-x.md', '---\nkind: trial\ndate: 2026-12-28\npiece: nosuchpiece\n---\nSomething.\n', 'a piece that is not there')]
     for f, text, _ in P: open(os.path.join(at, f), 'w').write(text)
     more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('studio.mjs', ("cmd === 'know' && name) await run('python3', ['tools/library.py'", "cmd === 'know' && name) await run('python3', ['tools/mine.py'"), 'no longer sends `know`'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'what was there was changed'), ('library/records/bench-1.md', '', 'what was there was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
@@ -199,7 +218,7 @@ def crowd(at):
         for i, (w, (t, c1, b1, c2, b2)) in enumerate(zip(W, NOTES)):
             by = ('--by', f'w-{"abcdef"[i]}')
             if way == 'proposals':
-                bad += [x for x in (leave(w, 'verdict', f'{t}-1', *by, '--about', t, text=f'> "the {t} look wrong"\n'), leave(w, 'lesson', f'film/{t}-one', *by, '--proof', 'run proofs/p.py /fine/', '--claim', c1, '--known', f'eye {t}-1', '--asks', f'{t} look wrong', text=b1), leave(w, 'lesson', f'{t}/{t}-two', *by, '--proof', 'run proofs/p.py /fine/', '--claim', c2, '--known', 'noticed four', '--asks', f'odd {t}, {t} again', text=b2), leave(w, 'lesson', f'film/twin-of-{i}', *by, '--proof', 'run proofs/p.py /fine/', '--claim', 'Shadows under ladders fall in stripes', '--known', 'noticed four', '--asks', 'ladder shadow stripes', text='Rungs block light evenly.') if i < 2 else '') if x]
+                bad += [x for x in (leave(w, 'verdict', f'{t}-1', *by, '--about', t, text=f'> "the {t} look wrong"\n'), leave(w, 'lesson', f'film/{t}-one', *by, '--proof', 'run proofs/p.py /fine/', '--claim', c1, '--known', f'eye {t}-1', '--asks', f'{t} look wrong', text=b1), leave(w, 'lesson', f'studio/{t}/{t}-two', *by, '--proof', 'run proofs/p.py /fine/', '--claim', c2, '--known', 'noticed four', '--asks', f'odd {t}, {t} again', text=b2), leave(w, 'lesson', f'film/twin-of-{i}', *by, '--proof', 'run proofs/p.py /fine/', '--claim', 'Shadows under ladders fall in stripes', '--known', 'noticed four', '--asks', 'ladder shadow stripes', text='Rungs block light evenly.') if i < 2 else '') if x]
             else: open(os.path.join(w, 'docs/PLAN.md'), 'a').write(f'- **{c1}.** {b1}\n')
             G(w, 'add', '-A'); G(w, 'commit', '-qm', t)
         for w in W:
@@ -231,7 +250,7 @@ def part(x):
 if __name__ == '__main__':
     os.environ['STUDIO_BLANK'] = '0'  # (nobody is really asked by a test: tools/blank.py. Here and not at the top: the gate borrows from this file, and then nobody was ever asked)
     with tempfile.TemporaryDirectory() as t:
-        first = copy(os.path.join(t, 'a')); todo = [(crowd, first, t), (strangers, None, t), (unseen, None, t), (signals, None, t), (exam, None, t), (harm, first, t), (sweep, first, t), (uprooted, first, t), (changed, first, t)]; wrong = 0
+        first = copy(os.path.join(t, 'a')); todo = [(crowd, first, t), (strangers, None, t), (shelves, None, t), (unseen, None, t), (signals, None, t), (exam, None, t), (harm, first, t), (sweep, first, t), (uprooted, first, t), (changed, first, t)]; wrong = 0
         with ProcessPoolExecutor(os.cpu_count() or 4) as ex:
             for say, bad in ex.map(part, todo): wrong += len(bad); print(say + ''.join('\n  ' + b for b in bad), flush=True)
     print('the library works' if not wrong else f'{wrong} FAILED'); sys.exit(bool(wrong))

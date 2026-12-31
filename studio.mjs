@@ -10,12 +10,12 @@ const HELP = `node studio.mjs ...
   setup                              Blender (pip, free) and three small packages; under a minute, once
   start                              first thing in a session: who pushed what lately, what's next (Claude Code runs it by itself)
   signal "REQUEST"                   what a request lights up in the library (Claude Code runs this too)
-  know WORDS | NAME NAME | --check   what is already known: a fault, a tool, a thing, what the user said
-  map [SUBJECT] | guide SUBJECT      what there is to know, by name; everything about one subject, in order
+  know WORDS | NAME NAME | FILE      what is already known: a fault, a tool, a thing, what the user said; what is in a file of code
+  map [SHELF|SUBJECT] | guide SUBJECT   what there is to know, by name (shelves: games pictures film animation sound screens stock studio); everything about one subject
   learn ...                          leave what you found out, as a proposal; alone, it says how
   gate [FILE]                        does a proposal get into the library? It decides, and says why. Anybody can ask
   keeper ...                         the bookkeeper's desk (library/HANDOFF.md: how a session takes that role)
-  test [film pixel world voice real ui library] is everything in working order?
+  test [games film pixel world voice real ui library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
   new photo|film|screen NAME "WHAT WAS ASKED"               a file to start from: camera, lights, room, falling and wear are right in it already

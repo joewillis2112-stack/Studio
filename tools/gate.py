@@ -135,13 +135,14 @@ TRIED = {}
 
 def way(n, rest=''):
     """A way of working (path/...) claims nothing. It has to be whole: every step says or names something, everything it names is there, and all of it is read in one go."""
-    if not n.get('for', n.name).split('lessons/')[-1].startswith('path/'): return False, 'only a way of working (path/...) is proven by being whole'
+    if not L.named(n.get('for', n.path)).startswith('path/'): return False, 'only a way of working (path/...) is proven by being whole'
     S = L.steps(n); ids = {x.id for x in L.lessons()}; code = {*L.code(), *(k.split('.')[-1] for k in L.code())}; front = L.read('studio.mjs'); files = {f.split('/')[-1] for f in L.git('ls-files').split('\n')}; bad = []
     for i, name, what, tools, on in S:
         said = re.sub(r'`[^`]*`', '', what).strip(' .,'); bad += [f'step {i} names {x}, which is not there' for x in on if x not in ids] + ([] if said or on or tools else [f'step {i} says nothing'])
         for t in tools:
             if os.path.exists(at(t)) or t in files or t in code or t.split('(')[0] in code or all(w in front or any(w in L.read(k) for k in ('film/render.py', 'world/bake.py', 'tools/learn.py', 'world/look.mjs')) for w in re.findall(r'[\w-]{3,}', t) if not w.isupper()): continue
             bad.append(f'step {i} names `{t}`, which is not there')
+    if (told := len(re.findall(r'(?m)^\d+\. ', n.body))) != len(S): bad.append(f'{told - len(S)} of its {told} numbered lines cannot be read as a step: number, two stars, a name, a full stop, two stars')
     size = round(len(L.walk(n)) / 4)
     if size > 2600: bad.append(f'{size} tokens is more than anybody should read before starting (2600)')
     return (not bad and len(S) > 2), '; '.join(bad[:4]) or f'{len(S)} steps, everything it names is there, {size} tokens to read'
@@ -217,7 +218,9 @@ def draws(n):
 
 def decide(n, book):
     """(in or out, why). With `book`, what gets in is in when this returns."""
-    to = n.get('for'); quiet = io.StringIO()
+    to = L.place(n.get('for'), ' '.join(n.meta.get('files', [])))
+    if not to and n.get('for'): return False, L.WHICH + '. Say it in its `for:` line'
+    n.meta['for'] = [to]; quiet = io.StringIO()
     if not signed(n): return False, 'the session it names is not the one that committed it'
     if L.PRIVATE.search(L.read(n.path)): return False, 'it holds something private: an address or a key'
     if to.startswith('confirm '):
@@ -240,7 +243,7 @@ def decide(n, book):
         n.path_, ok_why = n.path, prove(n)
         if not ok_why[0]: return ok_why
         why = ok_why[1]
-        if x := loose(n) if not to.startswith(L.LESSONS + '/path/') else []: return False, f'it says {", ".join(x[:4])}, and no proof prints that. A number needs a proof that runs and prints it; or leave it in the record and out of the lesson'
+        if x := loose(n) if not L.named(to).startswith('path/') else []: return False, f'it says {", ".join(x[:4])}, and no proof prints that. A number needs a proof that runs and prints it; or leave it in the record and out of the lesson'
     elif to.startswith(L.PIECES):
         ok, why = draws(n)
         if not ok: return False, why
@@ -261,7 +264,7 @@ def decide(n, book):
     except SystemExit as x:
         if there: open(at(to), 'w', encoding='utf-8').write(old)
         L._memo.clear(); return False, re.sub(r'\s+', ' ', str(x)).replace('Not brought in: ', '')
-    if to.startswith(L.LESSONS) and not to.startswith(L.LESSONS + '/path/') and f'\nclaim: {n.get("claim")}\n' not in old:  # (last, because it is the one that costs something: four short questions on the user's plan)
+    if to.startswith(L.LESSONS) and not L.named(to).startswith('path/') and f'\nclaim: {n.get("claim")}\n' not in old:  # (last, because it is the one that costs something: four short questions on the user's plan)
         try: ok, news = needed(n)
         except Later: ok, news = None, sys.exc_info()[1]
         if not ok:
@@ -295,16 +298,16 @@ def reading(n):
 
 def run(paths=None, say=print):
     """Every proposal, or these. (how many in, how many out)"""
-    book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(r[2], r[7]): r[1] for r in L.ledger()}; because = {(r[2], r[7]): r[3] for r in L.ledger()}; got = lost = 0
+    book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(L.last(r[2]), r[7]): r[1] for r in L.ledger()}; because = {(L.last(r[2]), r[7]): r[3] for r in L.ledger()}; got = lost = 0
     order = lambda n: (0 if n.get('for').startswith(L.PIECES) else 1 if n.get('for').startswith(L.RECORDS) else 2, n.path)
     for n in sorted(N, key=order):
         proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(v for k in ('weak', 'catches', 'asks', 'cue') for v in n.meta.get(k, []))  # (a mended proof, scene, `weak` line, shape or question is asked again)
         mark = hashlib.sha1('|'.join([digest(n), proof, says, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
         mine = book and (bool(paths) or bool(lock.ids(n.get('session')) & lock.me())); read = f'       NOT IN YET: another session left it, and you are the one who reads. {reading(n)}\n       Then: node studio.mjs keeper take {n.path}   or: keeper refuse {n.path} --because "..."' if book and not mine else ''
-        if not paths and done.get((to, mark)) in ('out', 'passes') and not (mine and done[to, mark] == 'passes'): say(f'STILL {done[to, mark].upper():6} {to}  (nothing in it has changed since)\n       {because[to, mark]}' + ('\n' + read if read and done[to, mark] == 'passes' else '')); continue
+        if not paths and done.get((L.last(to), mark)) in ('out', 'passes') and not (mine and done[L.last(to), mark] == 'passes'): say(f'STILL {done[L.last(to), mark].upper():6} {to}  (nothing in it has changed since)\n       {because[L.last(to), mark]}' + ('\n' + read if read and done[L.last(to), mark] == 'passes' else '')); continue
         try: ok, why = decide(n, mine)
         except Later as x: say(f'LATER  {to}\n       {x}'); continue
-        word = 'in' if ok and mine else 'passes' if ok else 'out'; got += ok; lost += not ok
+        to = n.get('for') or to; word = 'in' if ok and mine else 'passes' if ok else 'out'; got += ok; lost += not ok
         if ok and mine and to.startswith((L.LESSONS, L.RECORDS, L.PIECES)): mark = digest(L.Note(to))  # (what is in the library now, so that a later change can't pass for it)
         log(n, word, why, mark); say(f'{word.upper():6} {to}\n       {why}')
         if ok and to.startswith(L.LESSONS) and (near := [e[1] for _, e in L.find(n.get('claim'), 8) if e[0] == 'lesson' and L.last(e[1]) != L.last(to)[:-3]][:2]): say(f'       A machine can\'t tell whether that is new. Closest: {", ".join(near)}')

@@ -10,7 +10,7 @@ since: 2026-12-26 studio
 ---
 Skip what the request doesn't need. Copy how it is built, not how it looks: the shopkeepers in `pixel/games/long_dusk/`.
 
-1. **Say the line.** `studio.mjs say`, and read what the listener wrote down (voices-and-a-listener, test-misheard-speech-step-by-step)
+1. **Say the line.** `studio.mjs say`, and read what the listener wrote down
 2. **Rephrase what it misheard.** In a voice of its own, worth reading once
-3. **Give the mouth the same line.** `voice.mouth`, on the same frame (check-a-tools-timings)
-4. **Measure it.** As a phone plays it, with nothing under 300 Hz (give-low-sounds-an-edge, never-say-it-sounds-good)
+3. **Give the mouth the same line.** `voice.mouth`, on the same frame
+4. **Measure it.** As a phone plays it, with nothing under 300 Hz

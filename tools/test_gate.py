@@ -86,9 +86,9 @@ def renders(at):
     if 'OUT ' not in o or 'hovers' not in o: bad.append('a piece with a fault it says nothing about got in: ' + o[-300:])
     put(at, 'film/films/c.py', SCENE % 0); o = studio(at, 'gate')
     if 'IN ' not in o: bad.append('a piece whose scene was mended was not asked again: ' + o[-300:])
-    studio(at, 'learn', 'still', 'grain-comes-last', '--by', 'tester', '--because', 'looked again'); o = studio(at, 'gate')
+    studio(at, 'learn', 'still', 'as-soft-as-the-camera-is', '--by', 'tester', '--because', 'looked again'); o = studio(at, 'gate')
     if 'IN ' not in o or 'all the same' not in o: bad.append('a tool that gives the same was not confirmed: ' + o[-300:])
-    commit(at, 'y'); s = open(at + '/real/develop.py').read(); assert 'contrast=1.0' in s; put(at, 'real/develop.py', s.replace('contrast=1.0', 'contrast=1.3', 1)); studio(at, 'learn', 'still', 'grain-comes-last', '--by', 'tester', '--because', 'looks fine to me'); o = studio(at, 'gate')
+    commit(at, 'y'); s = open(at + '/real/develop.py').read(); assert 'contrast=1.0' in s; put(at, 'real/develop.py', s.replace('contrast=1.0', 'contrast=1.3', 1)); studio(at, 'learn', 'still', 'as-soft-as-the-camera-is', '--by', 'tester', '--because', 'looks fine to me'); o = studio(at, 'gate')
     if 'no longer gives the same' not in o: bad.append('a tool that changed was confirmed on somebody\'s word: ' + o[-300:])
     return bad
 

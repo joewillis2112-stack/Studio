@@ -525,12 +525,13 @@ def related(n): return {last(v) for k in ('narrows', 'beside', 'disputes') for v
 def faults(n, more=()):
     """What is wrong with one lesson, or with one that wants to be. more: records waiting beside it."""
     out = []; say = out.append; R = {r.id: r for r in [*records(), *more]}; L = {x.id for x in lessons()}; tests = read('tools/check.mjs') if os.path.exists(at('tools/check.mjs')) else ''; txt = n.claim + '\n' + n.body
+    way = named(n.get('for', n.path)).startswith('path/')  # (one that is still a proposal, too)
     if not n.get('claim'): say('has no claim')
     if not (on_shelf(n.path) or on_shelf(place(n.get('for')))): say(f'stands on no shelf: {WHICH}')
     if len(n.claim) > 110: say('its claim is longer than a line')
-    if n.name.startswith('path/'):
+    if way:
         for x in [x for *_, on in steps(n) for x in on if x not in L]: say(f'names a lesson that is not there: {x}')
-    if len(n.body) > (2600 if n.name.startswith('path/') else 900): say(f'is {len(n.body) // 4} tokens. One lesson, one point: split it, or put the story in a record')
+    if len(n.body) > (2600 if way else 900): say(f'is {len(n.body) // 4} tokens. One lesson, one point: split it, or put the story in a record')
     if not n.get('since'): say('does not say since when, and by whom')
     if not known(n): say('does not say how it is known')
     for k, d in known(n):

@@ -15,6 +15,6 @@ Skip what the request doesn't need. A place to walk around in: path/a-3d-game. P
 3. **One world for every screen.** Same area, sides that follow the screen, places as shares of it. Bots play it wide, tall and square
 4. **Draw it.** What never moves is painted once and kept. The light, a shape, a row of things can say what a number would (how-other-games-look)
 5. **Sound, from what the rules say happened.** Measure each: is it there, is it lost on a phone? (read-a-players-rhythm-against-their-own-gap, recorded-sounds)
-6. **Every screen.** path/a-screen. The first minute teaches with nothing at stake. A closing screen goes where nothing else is happening
-7. **Play it through.** `games/bellwether/tests/play.mjs`: start to finish in a real browser, as a phone and as a PC (headless-hides-touch-bugs, touch-action-on-the-play-area-only, never-resize-the-canvas-in-play)
+6. **Every screen.** path/a-screen. The first minute teaches with nothing at stake. On a phone one finger can do what three buttons would: read-one-finger-controls. A closing screen goes where nothing else is happening
+7. **Play it through.** `games/bellwether/tests/play.mjs`: start to finish in a real browser, as a phone and as a PC. It fails for no reason? read-testing-a-game-that-runs (headless-hides-touch-bugs, touch-action-on-the-play-area-only, never-resize-the-canvas-in-play)
 8. **Show it.** Go back to the list from step 1. Say what you checked and that you can't hear it or feel it: `learn piece`. A page to play: `build` (a-whole-html-document)

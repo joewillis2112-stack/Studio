@@ -114,6 +114,8 @@ def signals(_=None):
     if S.written('film/films/x.py', "film.photo()\n# no pens, no paper\nfilm.box((1, 1, 1))", new()): bad.append('a comment was taken for a mistake')
     whole = "film.photo()\nfilm.sky('a', cap=4)\nfilm.window((1, 0, 1))\nfilm.sun(1, 2)\n"
     if S.written('film/films/x.py', "film.sky('a')\n", new(), whole): bad.append('an edit was judged without the rest of its file')
+    s = new(); a, b = S.typed('cat tools/library.py', '', s), S.typed('cat tools/library.py', '', s); c = S.typed('sed -n 1,20p tools/library.py', '', new()); o = L.outline('tools/library.py')
+    if 'know tools/library.py' not in a or 'know tools/library.py' in b or 'know tools' in c or 'def ' in o or 'past_the_gate' not in o or len(o) > .15 * len(L.read('tools/library.py')): bad.append('reading a long file whole is not answered once with the cheaper way, or the list of what is in it is no good')
     p = 'build/test/film/films/x.py'; os.makedirs(L.at('build/test/film/films'), exist_ok=True); wrong, right = SHAPES['nothing-small-is-set-down-by-hand'][1:]; s = new(); f = lambda t: open(L.at(p), 'w').write(t)
     f(wrong); S.written(p, wrong, s); one, two = S.ending(s), S.ending(s)
     if 'nothing-small' not in one or two: bad.append('the end of the turn: a standing mistake was not asked about once and only once')

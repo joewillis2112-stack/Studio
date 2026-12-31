@@ -12,3 +12,5 @@ asks: what was taken in, how much does a file cost to read, reading files whole
 **Next, in this order:** the thin shelves. `sound` has six tools and three lessons: a palette of effects that a film and a game can both call by name is missing, and Bellwether's trailer needs one. `animation` has a mule, falling, cloth and fire, and nothing yet about timing a movement. Each gets filled by the piece that needs it.
 
 **Later the same day.** An answer to a question went from 181 tokens to 131 with the same things found: a list names, and what is opened explains. Backups now hold both costs against the cheapest version there ever was, so they can fall and not creep up.
+
+**Correction.** "Read once" is too much for the notes on the old engine: those were gone through by headline and by search (read-old-repo says which).

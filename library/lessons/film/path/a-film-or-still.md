@@ -19,5 +19,5 @@ Skip what the request doesn't need. Copy how it is built, not how it looks: `fil
 7. **Look, small.** `--still` in three places. Name the worst thing in one phrase before changing anything
 8. **Check movement.** With numbers as well as pictures: stills hide a foot that slams
 9. **Render.** Last, and in the background: `--render` (ten-samples-look-like-eighteen, motion-blur-triples-the-time)
-10. **Sound, and cut.** Each sound on the frame of what makes it, and heard as a phone plays it, with nothing under 300 Hz: `--cut` `film/foley.py`
+10. **Sound, and cut.** Each sound on the frame of what makes it, and heard as a phone plays it, with nothing under 300 Hz: `--cut` `film/foley.py`. Then `studio.mjs hear`: does a listener who was told nothing name what is seen?
 11. **Show it.** As it will be met: first, middle and last frame, phone size, phone speaker. Go back to the list from step 1. Say what you checked and what is still weak: `learn piece`

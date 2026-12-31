@@ -109,7 +109,7 @@ The steps are in [working/1-loop](library/lessons/studio/working/1-loop) (`node 
 | [studio.mjs](studio.mjs) | one command for everything |
 | `games/` `world/` `pixel/` | games: plain code, 3D, 2-bit. Each has its guide and its games |
 | `film/` `real/` | films and stills, animals, cloth, fire, film sound |
-| `ui/` `voice/` | screens, and characters who speak, for any of these |
+| `ui/` `voice/` `sound/` | for any of these: screens, voices, sounds and an ear for them |
 | `node studio.mjs map SHELF` | everything there is for one craft (`sound`, `animation`, ...), wherever its tools live |
 | [library/](library/README.md) | what we know: what happened, the lessons that came of it, every finished piece, and what turned out wrong |
 | `proposals/` | what instances have left for the library, until a keeper brings it in |
@@ -120,6 +120,6 @@ The steps are in [working/1-loop](library/lessons/studio/working/1-loop) (`node 
 
 ## What it can't do yet
 
-A photoreal human face. Real-time film: there's no graphics card, so a shot takes minutes to hours. A picture of a real, particular person or place. Anything it can't hear for itself: sound is measured, never listened to, so ask a person.
+A photoreal human face. Real-time film: there's no graphics card, so a shot takes minutes to hours. A picture of a real, particular person or place. It can hear what a sound is (`studio.mjs hear`), not whether it is lovely: ask a person.
 
 Models, surfaces and skies come from [Poly Haven](https://polyhaven.com) (CC0); typefaces from [Google Fonts](https://fonts.google.com).

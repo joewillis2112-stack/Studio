@@ -1,6 +1,7 @@
 ---
 claim: The way to a 2-bit game
 known: noticed dusk by studio
+beside: a-game
 calls: /(?:1|2|4|8|16)[- ]?bit|pixel(?:s|ated)?(?: art| games?)?|retro (?:\w+ )?games?|text (?:adventure|game)s?|gameboy|game boy/
 asks: which example to copy from, pixel art, retro, text adventure, 2-bit, four colours, small game, steps, order
 cue: How do I start a tiny two-colour game from nothing, where's the order
@@ -13,6 +14,6 @@ Skip what the request doesn't need. Copy how it is built, not how it looks: `pix
 1. **Read the sentence.** List each separate thing it asks for, and tick them off at the end
 2. **The rules, with nothing drawn.** Then bots play hundreds of games in seconds (`bots.js`), seeing only what a player could. One that always wins may be standing where nothing reaches it
 3. **Pictures.** Small film scenes baked to two bits, ten lines each: `pixel/bake.py`. Look at them enlarged as well as at their size. Fog goes behind whoever acts; feet stay on the ground
-4. **Faces, sounds and one tune, in one voice.** `pixel/faces.js` `P.music` `P.say`. A line seen five times needs four others
+4. **Faces, sounds and one tune, in one voice.** `pixel/faces.js` `P.music` `P.say`, and `studio.mjs hear` for what they sound like. A line seen five times needs four others
 5. **Every screen.** `pixel NAME look`, with the longest name and the largest number; the rare ones forced by editing a saved run; words big enough on a phone. Then path/a-screen
 6. **Show it.** Go back to the list from step 1. Say what you checked and what is still weak: `learn piece`. A page to play: `build` (a-whole-html-document)

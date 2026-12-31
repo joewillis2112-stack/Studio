@@ -74,11 +74,11 @@ SHELVES = dict(
     pictures=('stills: light, camera, surfaces, what passes for a photograph', ('stock',), ('real/README.md', 'film.photo', 'film.agree', 'real/measure.py', 'real/close.py', 'real/lineup.py', 'film/patch.py')),
     film=('video: shots that move, rendering them, cutting', ('pictures', 'animation', 'sound', 'stock'), ('film/README.md', 'film/render.py', 'film/views.py', 'film.camera')),
     animation=('what moves and lives: walks, breath, fur, falling, cloth, fire, water', ('stock',), ('film/beast.py', 'film/fire.py', 'film.drop', 'film.settle', 'film.sparks', 'film.grass', 'pixel/faces.js')),
-    sound=('effects, music, voices', ('stock',), ('film/foley.py', 'film/sound.py', 'world/sound.js', 'games/bellwether/src/sound.js', 'P.music', 'voice/voice.py')),
+    sound=('effects, music, voices', ('stock',), ('sound/ear.py', 'sound/palette.js', 'film/foley.py', 'film/sound.py', 'world/sound.js', 'games/bellwether/src/sound.js', 'P.music', 'voice/voice.py')),
     screens=('menus, HUDs, lettering, what a page says', ('stock',), ('ui/README.md', 'ui/screen.mjs', 'ui/type.py', 'ui/ink.js', 'games/bellwether/src/knit.js')),
     stock=('where models, surfaces, typefaces, photographs and recordings come from, and making your own', (), ('film/find.py', 'film/objaverse.py', 'film/turn.py', 'real/gather.py', 'world/looks.py', 'film/CREDITS.md')),
     studio=('how to work, this machine, publishing, the user, the library itself', (), ('studio.mjs', 'tools/draw.py', 'library/HANDOFF.md')))
-KITS = ('film', 'real', 'world', 'pixel', 'games', 'voice', 'ui', 'tools')
+KITS = ('film', 'real', 'world', 'pixel', 'games', 'sound', 'voice', 'ui', 'tools')
 GUIDES = ('README.md', '.claude/skills/claude-studio/SKILL.md', 'film/README.md', 'real/README.md', 'world/README.md', 'world/LOOKS.md', 'pixel/README.md', 'games/README.md', 'ui/README.md', 'library/README.md', 'library/HANDOFF.md', 'docs/PLAN.md')
 # What is read without being asked for has to be short. In tokens (characters / 4).
 CEILING = {'CLAUDE.md': 950, '.claude/skills/claude-studio/SKILL.md': 900, 'README.md': 2500, 'library/README.md': 1800, 'docs/PLAN.md': 1900, 'real/README.md': 900, 'film/README.md': 1450, 'world/README.md': 1000, 'pixel/README.md': 1000, 'games/README.md': 900, 'ui/README.md': 1100}
@@ -123,7 +123,7 @@ def place(path, files=''):
     """Where an entry stands, from what somebody says it is for: as it says, or where it stands already, or the one shelf its subject (a lesson) or its files (a piece) are on. Nothing, if only they can tell."""
     if not path.startswith((LESSONS + '/', PIECES + '/')) or on_shelf(path): return path
     folder = LESSONS if path.startswith(LESSONS + '/') else PIECES; rest = path[len(folder) + 1:]; there = next((n.path for n in (lessons() if folder == LESSONS else pieces()) if n.id == last(rest).removesuffix('.md') and n.shelf), None)
-    on = {n.shelf for n in lessons() if n.shelf and n.name.split('/')[0] == rest.split('/')[0]} if folder == LESSONS else {dict(film='film' if '.mp4' in files else 'pictures', real='pictures', world='games', pixel='games', games='games', voice='sound', ui='screens').get(f.split('/')[0]) for f in re.findall(r'[\w./-]+', files)[:1]} - {None}
+    on = {n.shelf for n in lessons() if n.shelf and n.name.split('/')[0] == rest.split('/')[0]} if folder == LESSONS else {dict(film='film' if '.mp4' in files else 'pictures', real='pictures', world='games', pixel='games', games='games', voice='sound', sound='sound', ui='screens').get(f.split('/')[0]) for f in re.findall(r'[\w./-]+', files)[:1]} - {None}
     return there or (f'{folder}/{on.pop()}/{rest}' if len(on) == 1 else '')
 
 

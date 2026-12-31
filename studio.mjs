@@ -15,7 +15,7 @@ const HELP = `node studio.mjs ...
   learn ...                          leave what you found out, as a proposal; alone, it says how
   gate [FILE]                        does a proposal get into the library? It decides, and says why. Anybody can ask
   keeper ...                         the bookkeeper's desk (library/HANDOFF.md: how a session takes that role)
-  test [games film pixel world voice real ui library] is everything in working order?
+  test [games film sound pixel world voice real ui library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
   new photo|film|screen NAME "WHAT WAS ASKED"               a file to start from: camera, lights, room, falling and wear are right in it already
@@ -26,6 +26,7 @@ const HELP = `node studio.mjs ...
   screen FILE.html [out.png] [--tap "WORDS"]               a menu, HUD or page at four phone sizes in one picture, and what is wrong with it (ui/README.md)
   pixel NAME build | bots [games] | look SCRIPT.js [out.png]     2-bit games (pixel/README.md)
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
+  hear FILE [FILE ...] [--like "a bell; a frying pan"]      what a sound is, for somebody who can't hear: its name, notes, faults, and a picture to look at (sound/ear.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
 const WORTH = /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/;  // everything but Blender's own chatter. (A list of what to let through once hid what the lights, the physics and the camera had to say: 2026-12-29)
 // Runs a tool and passes on only the lines worth reading, as they come; when it fails, the end of everything it said.
@@ -53,6 +54,7 @@ else if (cmd === 'gate') process.exit(spawnSync('python3', ['tools/gate.py', nam
 else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['tools/learn.py', ...(cmd === 'keeper' ? ['keeper'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }
+else if (cmd === 'hear' && name) { await needBlender(); await run(py, ['sound/ear.py', ...[name, ...rest].map(x => /\.\w{2,4}$/.test(x) ? path.resolve(process.cwd(), x) : x)]); }
 else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py', 'voices']); }
 else if (cmd === 'film' && name) {
   await needBlender(); const film = `film/films/${name}.py`, dir = path.join(build, 'film', name), frames = () => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^frame_\d+\.png$/.test(f)) : [];

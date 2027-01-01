@@ -14,3 +14,5 @@ Read through on 2026-12-31 so that nobody has to again. It is read only. Its not
 **How it was read.** Whole: the notes on the games made there, the Quake port and the mashups, with the list of rebuilt games. The notes on the old engine (lines 292 to 746) only by their headlines, and by searching them for sound, movement, touch and swimming: something useful may still sit there. Not read again: PLAN.md and the ROBLOX_ files.
 
 **Added 2027-01-01.** Read again, this time whole: every line of RESEARCH.md and PLAN.md, all notes on games, mashups and tools, and the branches. Only the sheets describing Roblox's own functions were read by their headings, and the copies of two public skill packs not to the end. What it still held is in Studio now (one-repo lists it). Nobody needs the old repo any more: where a record here points into it, the record is history and the file may be gone.
+
+**Added 2027-01-01.** The old repo is empty now. These line numbers hold for its commit ebc2131: `git show ebc2131:RESEARCH.md` in a clone of it.

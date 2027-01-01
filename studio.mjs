@@ -15,6 +15,7 @@ const HELP = `node studio.mjs ...
   learn ...                          leave what you found out, as a proposal; alone, it says how
   gate [FILE]                        does a proposal get into the library? It decides, and says why. Anybody can ask
   keeper ...                         the bookkeeper's desk (library/HANDOFF.md: how a session takes that role)
+  spent                              what this session cost so far, where it went, and what would make it cheaper
   test [games film sound pixel world voice real ui library] is everything in working order?
   py film/turn.py ID ...             any of the Python tools the guides name, with the studio's own Python
   find WORDS [--kind models|hdris|textures]   Poly Haven's CC0 library: ids and a contact sheet to look at
@@ -50,6 +51,7 @@ else if (cmd === 'py' && name) { await needBlender(); await run(py, [name, ...re
 else if (cmd === 'know' && name) await run('python3', ['tools/library.py', name, ...rest]);
 else if (['start', 'signal'].includes(cmd)) process.exit(spawnSync('python3', ['tools/spark.py', ...(cmd === 'start' ? ['start'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (['map', 'guide'].includes(cmd)) process.exit(spawnSync('python3', ['tools/library.py', cmd, name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
+else if (cmd === 'spent') process.exit(spawnSync('python3', ['tools/spent.py', name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'new') process.exit(spawnSync('python3', ['tools/new.py', name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'gate') process.exit(spawnSync('python3', ['tools/gate.py', name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['tools/learn.py', ...(cmd === 'keeper' ? ['keeper'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);

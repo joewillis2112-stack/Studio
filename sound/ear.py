@@ -81,29 +81,31 @@ def words(m):
 
 # ---------------------------------------------------------------- what only a listener can say. They run in the voice kit's Python, which has the engine for it
 
-def _listen(path, like):
+def _listen(path, like, top=6):
     import onnxruntime as rt
-    X = np.load(path); o = rt.SessionOptions(); o.intra_op_num_threads = 4; run = lambda f: rt.InferenceSession(os.path.join(CACHE, f), o, providers=['CPUExecutionProvider']); out = []
+    X = np.load(path); o = rt.SessionOptions(); o.intra_op_num_threads = int(os.environ.get('EAR_THREADS', 4)); run = lambda f: rt.InferenceSession(os.path.join(CACHE, f), o, providers=['CPUExecutionProvider']); out = []
     mel = lambda f: 1127 * np.log(1 + f / 700)
     def bank(sr, n, bins, lo, hi, scale):
         f = np.fft.rfftfreq(n, 1 / sr); m = scale(f); p = np.linspace(scale(lo), scale(hi), bins + 2); return np.maximum(0, np.minimum((m[:, None] - p[:-2]) / (p[1:-1] - p[:-2]), (p[2:] - m[:, None]) / (p[2:] - p[1:-1])))
-    s = run('ast.onnx'); names = json.load(open(os.path.join(CACHE, 'ast.json')))['id2label']; B = bank(16000, 512, 128, 20, 8000, mel)
+    s = run('ast.onnx') if top else None; names = json.load(open(os.path.join(CACHE, 'ast.json')))['id2label']; B = bank(16000, 512, 128, 20, 8000, mel)
     for k in X.files:
+        if not top: out.append({}); continue
         x = X[k]; n = len(x) // 3; y = np.fft.irfft(np.fft.rfft(x[:n * 3])[:n // 2 + 1], n) / 3; y = np.tile(y, 1)[:16000 * 10]; y = y - y.mean(); y = np.pad(y, (0, max(0, 400 - len(y)))); F = np.lib.stride_tricks.sliding_window_view(y, 400)[::160]; F = F - F.mean(1, keepdims=True); F = np.c_[F[:, :1] * .03, F[:, 1:] - .97 * F[:, :-1]] * np.hanning(400)
-        G = np.log(np.maximum(np.abs(np.fft.rfft(F * 32768 / 32768, 512)) ** 2 @ B, 1.1920929e-07)); G = np.pad(G, ((0, max(0, 1024 - len(G))), (0, 0)))[:1024]; G = (G + 4.2677393) / (4.5689974 * 2); z = s.run(None, {s.get_inputs()[0].name: G[None].astype(np.float32)})[0][0]; p = 1 / (1 + np.exp(-z)); out.append(dict(names=[(names[str(i)], round(float(p[i]), 2)) for i in np.argsort(-p)[:6]]))
+        G = np.log(np.maximum(np.abs(np.fft.rfft(F * 32768 / 32768, 512)) ** 2 @ B, 1.1920929e-07)); G = np.pad(G, ((0, max(0, 1024 - len(G))), (0, 0)))[:1024]; G = (G + 4.2677393) / (4.5689974 * 2); z = s.run(None, {s.get_inputs()[0].name: G[None].astype(np.float32)})[0][0]; p = 1 / (1 + np.exp(-z)); out.append(dict(names=[(names[str(i)], round(float(p[i]), 2)) for i in np.argsort(-p)[:top]]))
     if like:
         import tokenizers
         T = tokenizers.Tokenizer.from_file(os.path.join(CACHE, 'clap.json')); T.enable_padding(pad_id=1, pad_token='<pad>'); E = T.encode_batch(like); c = run('clap.onnx'); need = {i.name for i in c.get_inputs()}
         sl = lambda f: np.where(f < 1000, f * 3 / 200, 15 + np.log(np.maximum(f, 1) / 1000) * 27 / np.log(6.4)); f = sl(np.array([50., 14000.])); hz = np.linspace(f[0], f[1], 66); hz = np.where(hz < 15, hz * 200 / 3, 1000 * np.exp(np.log(6.4) / 27 * (hz - 15))); q = np.fft.rfftfreq(1024, 1 / 48000)
         B = np.maximum(0, np.minimum((q[:, None] - hz[:-2]) / np.diff(hz)[:-1], (hz[2:] - q[:, None]) / np.diff(hz)[1:])) * 2 / (hz[2:] - hz[:-2])
-        for k, r in zip(X.files, out):
-            x = X[k][:480000]; x = np.pad(np.tile(x, max(1, 480000 // len(x))), (0, 480000))[:480000]; y = np.pad(x, 512, 'reflect'); F = np.lib.stride_tricks.sliding_window_view(y, 1024)[::480] * np.hanning(1025)[:-1]; G = 10 * np.log10(np.maximum(np.abs(np.fft.rfft(F)) ** 2 @ B, 1e-10))
-            z = {'input_ids': np.array([e.ids for e in E], np.int64), 'attention_mask': np.array([e.attention_mask for e in E], np.int64), 'input_features': G[None, None].astype(np.float32)}; got = dict(zip([o.name for o in c.get_outputs()], c.run(None, {a: b for a, b in z.items() if a in need}))); l = got['logits_per_audio'][0]; p = np.exp(l - l.max()); p /= p.sum(); r['like'] = sorted(((t, round(float(v), 2), round(float(w), 1)) for t, v, w in zip(like, p, l)), key=lambda v: -v[1])
+        def heard(x): x = x[:480000]; x = np.pad(np.tile(x, max(1, 480000 // len(x))), (0, 480000))[:480000]; y = np.pad(x, 512, 'reflect'); F = np.lib.stride_tricks.sliding_window_view(y, 1024)[::480] * np.hanning(1025)[:-1]; return 10 * np.log10(np.maximum(np.abs(np.fft.rfft(F)) ** 2 @ B, 1e-10)).astype(np.float32)
+        for i in range(0, len(out), 12):  # (a dozen at a time, so the descriptions are read once for all of them)
+            z = {'input_ids': np.array([e.ids for e in E], np.int64), 'attention_mask': np.array([e.attention_mask for e in E], np.int64), 'input_features': np.stack([heard(X[k]) for k in X.files[i:i + 12]])[:, None]}; got = dict(zip([o.name for o in c.get_outputs()], c.run(None, {a: b for a, b in z.items() if a in need})))['logits_per_audio']
+            for r, l in zip(out[i:i + 12], got): p = np.exp(l - l.max()); p /= p.sum(); r['like'] = sorted(((t, round(float(v), 3), round(float(w), 1)) for t, v, w in zip(like, p, l)), key=lambda v: -v[1])
     print(json.dumps(out))
 
 
-def listen(X, like=()):
-    """What the listeners make of several sounds: [dict(names=[(name, how sure)], like=[(description, share, score)])]"""
+def listen(X, like=(), top=6):
+    """What the listeners make of several sounds: [dict(names=[(name, how sure)], like=[(description, share, score)])]. top=0: only the second one, which is fifteen times as fast."""
     sys.path.insert(0, os.path.join(ROOT, 'voice')); import tempfile, voice
     os.makedirs(CACHE, exist_ok=True)
     if not os.path.exists(voice.PY): voice.setup()
@@ -111,7 +113,7 @@ def listen(X, like=()):
         p = os.path.join(CACHE, f)
         if not os.path.exists(p): subprocess.run(['curl', '-sfL', '-o', p + '.part', HUB + url], check=True); os.replace(p + '.part', p)
     with tempfile.TemporaryDirectory() as t:
-        np.savez(os.path.join(t, 'x.npz'), **{f's{i:04}': x.astype(np.float32) for i, x in enumerate(X)}); r = subprocess.run([voice.PY, os.path.abspath(__file__), '_listen', os.path.join(t, 'x.npz'), json.dumps(list(like))], capture_output=True, text=True)
+        np.savez(os.path.join(t, 'x.npz'), **{f's{i:04}': x.astype(np.float32) for i, x in enumerate(X)}); r = subprocess.run([voice.PY, os.path.abspath(__file__), '_listen', os.path.join(t, 'x.npz'), json.dumps(list(like)), str(top)], capture_output=True, text=True)
     if r.returncode: raise RuntimeError(r.stderr[-900:])
     return json.loads(r.stdout.strip().split('\n')[-1])
 
@@ -138,7 +140,7 @@ def draw(X, M, labels, out):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] == ['_listen']: _listen(a[1], json.loads(a[2])); sys.exit()
+    if a[:1] == ['_listen']: _listen(a[1], json.loads(a[2]), int(a[3])); sys.exit()
     opt = lambda k, d='': a[a.index('--' + k) + 1] if '--' + k in a else d; files = [x for i, x in enumerate(a) if not x.startswith('--') and not (i and a[i - 1] in ('--like', '--out'))]
     if not files: sys.exit(__doc__)
     like = [t.strip() for t in opt('like').split(';') if t.strip()]; X = [load(f) for f in files]; M = [{**measure(x), **w} for x, w in zip(X, listen(X, like))]; labels = [os.path.basename(f).rsplit('.', 1)[0] for f in files]

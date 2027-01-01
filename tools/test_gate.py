@@ -82,7 +82,7 @@ def renders(at):
     """Two scenes, built and looked over; a tool that changed, and one that didn't."""
     bad = []; put(at, 'film/films/a.py', SCENE % .2); put(at, 'film/films/b.py', SCENE % 0); studio(at, *SHAPE, '--proof', 'look film/films/a.py -> film/films/b.py /hovers/'); o = studio(at, 'gate')
     if 'IN ' not in o: bad.append('a crate that hovers before and stands after was not proof enough: ' + o[-300:])
-    studio(at, 'learn', 'piece', 'crate', 'about=A crate', 'files=film/films/c.py', 'cost=1', 'weak=it is only a crate', '--by', 'tester'); put(at, 'film/films/c.py', SCENE % .2); o = studio(at, 'gate')
+    studio(at, 'learn', 'piece', 'crate', 'about=A crate', 'files=film/films/c.py', 'cost=1', 'weak=it is only a crate', '--by', 'tester'); o = studio(at, 'gate'); bad += [] if 'what making it taught' in o else ['a piece that says nothing of what it taught got in: ' + o[-200:]]; studio(at, 'learn', 'piece', 'crate', 'taught=a crate is mostly its edges', '--by', 'tester'); put(at, 'film/films/c.py', SCENE % .2); o = studio(at, 'gate')
     if 'OUT ' not in o or 'hovers' not in o: bad.append('a piece with a fault it says nothing about got in: ' + o[-300:])
     put(at, 'film/films/c.py', SCENE % 0); o = studio(at, 'gate')
     if 'IN ' not in o: bad.append('a piece whose scene was mended was not asked again: ' + o[-300:])

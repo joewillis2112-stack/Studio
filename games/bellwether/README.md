@@ -18,7 +18,7 @@ A short browser game. You're a shepherd on a hillside at dusk, bringing a scatte
 |---|---|
 | `src/rules.js` | the game with nothing drawn: fields, sheep, wolves, the bell's reach |
 | `src/draw.js` | the hill, painted once at four hours of the evening and faded between them; everything on it |
-| `src/sound.js` | the instruments, the weather, and `arrange()`, which makes a tune of what was rung |
+| `src/sound.js` | the instruments, the weather, and `arrange()`, which makes a tune of what was rung. Everything alive (five kinds of sheep, owl, curlew, wolf) comes from the studio's own set, `sound/palette.js`, and the build takes it along |
 | `src/knit.js` | the stitches, the lettering, and a tune as a band of knitting |
 | `src/game.js`, `style.css`, `index.html` | the evening from title to scarf |
 | `build.mjs` | puts it all in `dist/bellwether.html` |
@@ -26,7 +26,7 @@ A short browser game. You're a shepherd on a hillside at dusk, bringing a scatte
 ## Checks
 
 - `node games/bellwether/tests/bots.mjs`: bots play 1,800 evenings on three shapes of screen. Doing nothing never wins, nor does ringing at the gate; herding the way people do does.
-- `node games/bellwether/tests/sound.mjs`: every sound is there, none clips, none is lost on a phone's speaker, every tune comes home.
+- `node games/bellwether/tests/sound.mjs`: every sound is there, none clips, none is lost on a phone's speaker, every tune comes home. With `--wav DIR` it keeps them as files, for `node studio.mjs hear`: does a listener who is told nothing call them what they are?
 - `node games/bellwether/tests/play.mjs`: the whole evening in a real browser, as a phone and as a PC, with taps and keys.
 
 A field is a few lines in `FIELDS` in `rules.js`: where the sheep are, where the fold is, the wall or beck, when the wolves come, and its ten notes.

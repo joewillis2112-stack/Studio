@@ -394,9 +394,160 @@ const SMIT = ['#d2503c', '#3f8f9c', '#d99a2b', '#7d6bc4', '#d2503c'].map(hex);
 
 return { hour, Hill };
 })();
-const sound_ = (() => {
+/*SOUNDS*/const settings_ = (() => {
+// The numbers behind the sounds of palette.js. sound/tune.py writes this file: it tries others, listens, and keeps what two listeners agree on.
+const SET = {
+  ewe: {"base":186,"secs":1.02,"size":1.05,"open":0.75,"shake":[9.4,0.52,0.04],"rasp":0.33,"breath":0.3,"tilt":0.4,"jitter":0.034},
+  lamb: {"base":385,"secs":0.82,"size":1.2,"open":0.8,"shake":[10,0.48,0.04],"rasp":0.42,"breath":0.13,"tilt":0.4,"jitter":0.025},
+  ram: {"base":106,"secs":1.2,"size":0.8,"open":0.8,"shake":[10.1,0.5,0.03],"rasp":0.35,"breath":0.13,"tilt":0.5,"jitter":0.022},
+  cow: {"base":172,"secs":1.5,"lift":0.16,"f2":1500,"g2":0.12,"wide":45,"shake":[5,0.06,0.006],"rasp":0.05,"breath":0.08,"tilt":0,"jitter":0.008,"air_":0.5},
+  dog: {"base":594,"secs":0.156,"gap":0.379,"drop":0.25,"rise":0.273,"fall":1.32,"f1":927,"f2":1166,"top":0.0492,"shake":[29,0.215,0.0348],"rasp":0.303,"breath":0.332,"tilt":0.0654,"jitter":0.0419,"air_":0.246},
+  cat: {"base":530,"secs":0.918,"lift":0.214,"f1":4959,"f2":1700,"shake":[2.77,0.0217,0.00429],"rasp":0.05,"breath":0.106,"tilt":0.582,"jitter":0.00993,"air_":0.783},
+  crow: {"base":403,"secs":0.224,"gap":1.09,"f1":1650,"f2":4174,"wide":356,"shake":[60,0.259,0.0207],"rasp":0.272,"breath":0.815,"tilt":0.11,"jitter":0.0285,"air_":0.4},
+  rooster: {"base":650,"secs":1.2,"f1":1900,"f2":2500,"shake":[24,0.25,0.012],"rasp":0.35,"breath":0.5,"tilt":0,"jitter":0.02,"air_":0.5},
+  frog: {"base":46,"secs":0.38,"gap":0.75,"f1":1950,"f2":1300,"g2":0.35,"wide":110,"shake":[9,0.1,0.01],"rasp":0.1,"breath":0.1,"tilt":0,"jitter":0.01,"air_":0.4},
+  bee: {"base":170,"secs":1.28,"f1":897,"f2":2387,"shake":[16,0.413,0.00822],"rasp":0.115,"breath":0.8,"tilt":0.2,"jitter":0.0351,"air_":0.494},
+  wolf: {"base":480,"secs":3,"f1":560,"f2":1050,"g2":0.35,"shake":[5,0.06,0.006],"rasp":0.02,"breath":0.1,"tilt":0.9,"jitter":0.006,"air_":0.3},
+  growl: {"base":91,"secs":1.48,"f1":163,"f2":858,"wide":70,"top":0.0798,"shake":[26.8,1.16,0.156],"rasp":0.322,"breath":1.15,"tilt":0.143,"jitter":1.05,"air_":0.805,"clear":false},
+  owl: {"base":324,"gap":1.19,"second":0.163,"third":0.0448,"breath":0.05,"vib":7.13,"air_":0.299},
+  songbird: {"base":3900,"secs":0.1,"gap":0.06,"notes":14,"range":0.25,"slide":0.2,"second":0.08,"trill":28,"deep":0.03,"air_":0.3},
+  curlew: {"base":3029,"secs":0.197,"gap":0.118,"slide":0.127,"bubbles":12.1,"fast":0.06,"second":0.0576,"breath":0.126,"air_":3.27},
+  wind: {"secs":9.36,"gust":1.07,"low":112,"high":283,"whistle":4.05,"air":1.13},
+  stream: {"secs":4.46,"low":371,"wash":0.213,"rate":93,"base":369,"range":2.3,"ring":0.00698,"rise":0.0837,"bubbles":0.316},
+  rain: {"secs":4,"high":5000,"wash":0.5,"rate":260,"drop":3800,"short":0.0018,"patter":1.5,"plink":0.1},
+  drip: {"gap":0.6,"base":1100,"ring":0.022,"rise":0.25,"tick":0.3,"air_":0.3},
+  splash: {"secs":1.3,"high":3200,"low":500,"fall":0.28,"rate":90,"base":500,"bubbles":0.4,"air_":0.3},
+  surf: {"secs":7,"low":209,"high":614,"up":0.486,"hiss":0.567},
+  thunder: {"secs":7,"late":0.3,"low":113,"roll":0.12,"crack":1631,"snap":0.0933,"air_":0.5},
+  fire: {"secs":5.41,"low":184,"roar":0.498,"hissat":4326,"hiss":0.0592,"rate":15.4,"snap":5551,"short":0.00238,"crackle":3.93,"pops":4.48},
+  bell: {"base":1150,"ring":1.3,"second":0.15,"third":0.5,"top":0.2,"knock":0.25,"hard":6000,"air_":0.3},
+  churchbell: {"base":701,"ring":8.33,"hum":0.274,"minor":0.668,"gap":0.625,"knock":0.361,"hard":1271,"air_":0.311},
+  coin: {"base":3300,"ring":0.22,"bounce":0.24,"less":0.72,"soft":0.75,"knock":0.25,"air_":0.3},
+  glass: {"secs":1.2,"high":5200,"burst":0.05,"crash":1.2,"base":2400,"range":1.5,"ring":0.09,"rate":38,"fall":0.4,"shards":0.6,"air_":0.3},
+  knock: {"base":258,"ring":0.04,"gap":0.197,"times":1.86,"top":0.383,"knock":0.15,"hard":442,"air_":0.6},
+  tick: {"base":2357,"ring":0.012,"gap":0.922,"tock":1.79,"knock":0.145,"hard":5661,"air_":0.0199},
+  step: {"gap":0.311,"thud":475,"heavy":0.02,"toe":0.0594,"soft":1.27,"high":1452,"scuff":0.644,"crunch":0.101,"rate":182,"grit":2.1,"air_":0.199},
+  creak: {"secs":1.4,"high":1450,"low":520,"back":1.35,"slip":0.05,"f1":1400,"wide":900,"shake":[30,0.15,0.01],"rasp":0.15,"breath":0.1,"tilt":0,"jitter":0.01,"air_":0.4},
+  heartbeat: {"base":62,"gap":0.85,"dub":0.27,"second":0.7,"ring":0.09,"edge":0.35,"knock":0.3},
+  whoosh: {"secs":0.55,"low":350,"high":2400,"narrow":1.6,"sharp":1.6,"air":0.4,"air_":0.3},
+  boom: {"secs":1.05,"low":105,"crack":516,"fall":0.998,"debris":0.21,"base":26,"body":0.177,"drive":4.76,"air_":0.259}
+};
+
+return { SET };
+})();
+const palette_ = (() => {
+// Sounds by name, made from nothing, for a film and a game alike: plain samples, so one line works in a browser and in node.
+//   import { make, NAMES } from '../sound/palette.js'      make('ewe', { seed: 3 }, 48000)      a Float32Array, peak 0.9, ready for an AudioBuffer. Another seed, another take
+//   make('ewe', { base: 220 })      any of a sound's settings (settings.js) can be given; air_: 0 for the sound alone, without the place it is in (a game or a film may have a room of its own)
+//        node studio.mjs sounds ewe owl --seed 3      the same as .wav files
+// A sound gets a name here when the ear (ear.py), told nothing, calls it that too, on takes it wasn't tuned on. HEARD says what it has to be called.
+// A new one: a recipe here, its first guess in settings.js, and `sound/tune.py NAME` finds the numbers by listening.
+const { SET } = settings_;
+const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, hump = (u, a, b) => smooth(0, a, u) * (1 - smooth(1 - b, 1, u));
+const dice = seed => { let s = (seed * 2654435761) >>> 0 || 1; const r = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; r(); r(); return r; };
+// A line that wanders: a new value `rate` times a second, joined smoothly. -1 to 1
+const drift = (rnd, rate, secs) => { const p = Array.from({ length: Math.ceil(secs * rate) + 3 }, () => rnd() * 2 - 1); return t => { const x = Math.max(0, t * rate), i = Math.min(p.length - 2, x | 0); return mix(p[i], p[i + 1], smooth(0, 1, x - i)); }; };
+const add = (x, y, at, g = 1) => { for (let i = Math.max(0, -at); i < y.length && at + i < x.length; i++) x[at + i] += y[i] * g; return x; };
+const blank = (R, secs) => new Float32Array(Math.max(1, Math.round(R * secs)));
+
+// ---------------------------------------------------------------- what things sound with
+
+// A throat: folds that buzz with every overtone and leak breath, behind a mouth that lets through what fits its shape.
+// f: pitch over the call, u in 0..1; mouth: u -> [[Hz, width, gain], ...]; shake: [times a second, how much of the loudness, of the pitch]; rasp: every other beat weaker; tilt: how fast the overtones fade; clear: nothing leaks outside the mouth's bands, as in most recordings of animals (the sheep are thick, and liked that way)
+function throat(R, rnd, { secs, f, mouth, loud, shake = [8, .5, .03], rasp = .2, breath = .3, tilt = 1, jitter = .012, clear = true }) {
+  const n = Math.round(R * secs), x = new Float32Array(n), wob = drift(rnd, 26, secs), slow = drift(rnd, 3, secs), H = 64, z = [], step = 48; let ph = 0, beat = 1, tr = rnd() * TAU, M = mouth(0), amp = new Float64Array(H + 1), next = new Float64Array(H + 1), top = 1, f0 = f(0), s0 = Math.sin(tr), wb = 0, n1 = 0, n2 = 0, half = 0, rough = 1;
+  const load = a => { top = 1; for (let k = 1; k <= H; k++) { const hz = k * f0; let s = 0; if (hz < R * .45) { for (const [c, w, g] of M) { const d = (hz - c) / w; s += g / (clear ? (1 + d * d) ** 1.6 : 1 + d * d); } s /= k ** tilt; } a[k] = s; if (s > 1e-4) top = k; } };
+  load(next); let L = loud(0);
+  for (let i = 0; i < n; i++) {
+    const u = i / n, j = i % step; if (!j) { amp.set(next); M = mouth(u); f0 = f(u); load(next); L = loud(u); tr += TAU * shake[0] * (1 + .25 * slow(i / R)) * step / R; s0 = Math.sin(tr); wb = jitter * wob(i / R); }
+    const k_ = j / step, was = ph; ph += TAU * f0 * (1 + shake[2] * s0 + wb) / R; if (ph > TAU) { ph -= TAU; half ^= 1; if (clear) { if (half) rough = rasp * (.6 + .8 * rnd()); } else beat = beat > .99 ? 1 - rasp * (.6 + .8 * rnd()) : 1; } if (clear) beat = 1 - rough * .5 * (1 - Math.cos((ph + half * TAU) / 2));
+    const c2 = 2 * Math.cos(ph); let p = 0, q = Math.sin(ph), v = 0; for (let k = 1; k <= top; k++) { v += (amp[k] + (next[k] - amp[k]) * k_) * q; const r = c2 * q - p; p = q; q = r; }
+    let w = 0; if (breath) { const raw = (rnd() * 2 - 1) * breath * (.35 + .65 * (.5 + .25 * c2)), puff = clear ? (raw - n2) * .7 : raw; n2 = n1; n1 = raw; for (let m = 0; m < M.length; m++) { const o = z[m] ||= [0, 0, 0, 0, 0]; if (!j) { const [c, b, g] = M[m], r = Math.exp(-Math.PI * b * 1.6 / R); o[2] = g * (1 - r) * 2.2; o[3] = 2 * r * Math.cos(TAU * c / R); o[4] = r * r; } const y = puff * o[2] + o[3] * o[0] - o[4] * o[1]; o[1] = o[0]; o[0] = y; w += y; } }
+    x[i] = (v * beat + w * 3) * L * (1 - shake[1] * (.5 + .5 * s0)); }
+  return x;
+}
+// A pipe: a whistle, a beak, a flute. over: how strong each overtone is; breath: air that goes with the note
+function pipe(R, rnd, { secs, f, loud, over = [1], breath = 0, vib = [0, 0], jitter = 0 }) {
+  const x = blank(R, secs), wob = drift(rnd, 18, secs); let ph = 0, a = 0, b = 0; for (let i = 0; i < x.length; i++) { const u = i / x.length, t = i / R, hz = f(u) * (1 + vib[1] * Math.sin(TAU * vib[0] * t) + jitter * wob(t)); ph += TAU * hz / R; let v = 0; for (let k = 0; k < over.length; k++) if (hz * (k + 1) < R * .45) v += over[k] * Math.sin((k + 1) * ph);
+    if (breath) { const g = Math.min(.9, TAU * hz / R), w = rnd() * 2 - 1; b += g * (w - b - a * .6); a += g * b; v += breath * b * 2; } x[i] = v * loud(u); } return x; }
+// Air or water rushing: noise through bands that move. bands: [[t -> Hz, how narrow, t -> loudness], ...]
+function rush(R, rnd, secs, bands) { const x = blank(R, secs); for (const [c, q, g] of bands) { let lo = 0, ba = 0, F = 0, G = 0; for (let i = 0; i < x.length; i++) { if (!(i & 31)) { F = 2 * Math.sin(Math.PI * Math.min(R / 6.5, c(i / R)) / R); G = g(i / R); } const hi = (rnd() * 2 - 1) - lo - ba / q; ba += F * hi; lo += F * ba; x[i] += ba * G / Math.sqrt(q); } } return x; }
+// Something struck: it rings in its own tones, [[times the lowest, strength, seconds], ...], after a knock of noise. hard: how bright the knock is
+function struck(R, rnd, { f, modes, knock = .2, hard = 3000, secs = 0, bend = 0 }) { const long = secs || Math.max(...modes.map(m => m[2])) * 2.2, x = blank(R, long); for (const [r, a, d] of modes) { const hz = f * r; if (hz > R * .45) continue; const dec = Math.exp(-3.2 / (d * R)); let ph = rnd() * .6, e = a; for (let i = 0; i < x.length && e > 1e-5; i++) { x[i] += e * Math.sin(ph); ph += TAU * hz * (1 + bend * Math.exp(-i / (.02 * R))) / R; e *= dec; } }
+  if (knock) { let l = 0; const g = 1 - Math.exp(-TAU * hard / R); for (let i = 0; i < R * .05 && i < x.length; i++) { l += g * ((rnd() * 2 - 1) - l); x[i] += l * knock * Math.exp(-i / (.006 * R)) * 3; } } for (let i = 0; i < 24 && i < x.length; i++) x[i] *= i / 24; return x; }
+// A bubble: what water sounds with. It rings as it closes, a little higher at the end
+const bubble = (R, f, d, rise = .1) => { const x = blank(R, d * 5); let ph = 0; for (let i = 0; i < x.length; i++) { const t = i / R; ph += TAU * f * (1 + rise * t / d) / R; x[i] = Math.sin(ph) * Math.exp(-t / d) * Math.min(1, i / (.0012 * R)); } return x; };
+// A grain: a speck of noise, for what crackles, crunches and patters
+const speck = (R, rnd, hz, d, q = 1.2) => { const x = blank(R, d * 6), F = 2 * Math.sin(Math.PI * Math.min(R / 6.5, hz) / R); let lo = 0, ba = 0; for (let i = 0; i < x.length; i++) { const e = Math.exp(-i / (d * R)), hi = (rnd() * 2 - 1) * e - lo - ba / q; ba += F * hi; lo += F * ba; x[i] = ba; } return x; };
+const many = (R, rnd, secs, rate, one, gain = () => 1) => { const x = blank(R, secs); let t = -Math.log(rnd() + 1e-9) / rate; while (t < secs) { add(x, one(t), Math.round(t * R), gain(t)); t += -Math.log(rnd() + 1e-9) / rate; } return x; };  // specks at random times, `rate` a second
+const calls = (R, rnd, list, one, tail = .1) => { const end = Math.max(...list.map(([at, secs]) => at + secs)) + tail, x = blank(R, end); for (const c of list) add(x, one(...c), Math.round(c[0] * R)); return x; };
+const around = (rnd, x, by) => x * (1 + by * (rnd() * 2 - 1));
+
+// ---------------------------------------------------------------- the sounds. p: its settings
+
+const sheep = (R, rnd, p) => { const b = around(rnd, p.base, .06), top = .06 + .05 * rnd(); return throat(R, rnd, { clear: false, ...p, secs: around(rnd, p.secs, .15), f: u => b * (1 + top * Math.sin(Math.PI * clamp(u * 1.3)) - .16 * smooth(.7, 1, u)), loud: u => smooth(0, .09, u) * (1 - smooth(.72, 1, u)),
+  mouth: u => { const o = smooth(.02, .16, u) * (1 - .5 * smooth(.8, 1, u)), z = p.size; return [[mix(300, 780, o * p.open) * z, 130, 1], [mix(1100, 1750, o * p.open) * z, 190, .75 * o + .08], [2650 * z, 260, .55 * o + .03], [3700 * z, 380, .35 * o], [5200 * z, 700, .16 * o]]; } }); };
+const MAKE = {
+  ewe: sheep, lamb: sheep, ram: sheep,
+  // (not there yet. Measured on two real ones: the second overtone stands 20 dB above the others, whatever the pitch, and the rest go on evenly to the eighteenth, with air between them. Built so, it is still a boing: what is missing is not in that measurement)
+  cow: (R, rnd, p) => { const b = around(rnd, p.base, .08), w = drift(rnd, 9, p.secs * 1.2), f = u => b * (1 - p.lift * .6 + p.lift * smooth(0, .4, u) - p.lift * .8 * smooth(.65, 1, u) + .03 * w(u * p.secs) * (1 - smooth(0, .3, u))); return throat(R, rnd, { ...p, secs: around(rnd, p.secs, .15), f, loud: u => hump(u, .1, .15) * (.55 + .45 * smooth(.1, .6, u)), mouth: u => [[2 * f(u), p.wide, 1], [p.f2, p.f2 * .9, p.g2 * (.4 + .6 * smooth(.1, .4, u))]] }); },
+  dog: (R, rnd, p) => calls(R, rnd, [[0, p.secs], [p.gap, p.secs * .95]], (at, secs) => { const b = around(rnd, p.base, .07); return throat(R, rnd, { ...p, secs, f: u => b * (1 + p.drop * Math.sin(Math.PI * Math.min(1, u * 1.5)) - p.drop * .8 * u), loud: u => smooth(0, p.rise, u) * (1 - smooth(p.rise, 1, u)) ** p.fall, mouth: u => [[mix(p.f1 * .7, p.f1, Math.sin(Math.PI * clamp(u * 1.1))), 320, 1], [p.f2, 420, .8], [p.f2 * 1.8, 600, p.top]] }); }),
+  cat: (R, rnd, p) => { const b = around(rnd, p.base, .08); return throat(R, rnd, { ...p, secs: around(rnd, p.secs, .15), f: u => b * (1 + p.lift * Math.sin(Math.PI * Math.min(1, u * 1.15)) - .18 * u), loud: u => hump(u, .14, .35), mouth: u => { const o = Math.sin(Math.PI * clamp(u * 1.1)) ** .8; return [[mix(500, p.f1, o), 420, 1], [mix(2300, p.f2, smooth(.1, .6, u)), 500, .9], [3400, 600, .4]]; } }); },
+  crow: (R, rnd, p) => calls(R, rnd, [[0, p.secs], [p.gap, p.secs], [p.gap * 2.05, p.secs * 1.1]], (at, secs) => { const b = around(rnd, p.base, .05); return throat(R, rnd, { ...p, secs, f: u => b * (1 + .12 * Math.sin(Math.PI * u) - .1 * u), loud: u => hump(u, .1, .35), mouth: () => [[p.f1, p.wide, 1], [p.f2, p.wide * 1.3, .5], [p.f1 * 3.3, 700, .12]] }); }),
+  rooster: (R, rnd, p) => { const k = around(rnd, 1, .05); return calls(R, rnd, [[0, .17, .8, .85], [.24, .13, .95, 1], [.42, .22, 1.1, 1.05], [.68, p.secs, 1.25, .72]], (at, secs, a, b) => throat(R, rnd, { ...p, secs, f: u => p.base * k * mix(a, b, smooth(.3, 1, u)) * (1 + .08 * Math.sin(Math.PI * u)), loud: u => hump(u, .1, .3), mouth: () => [[p.f1, 500, 1], [p.f2, 700, .5]] })); },
+  frog: (R, rnd, p) => calls(R, rnd, [[0, p.secs], [p.gap, p.secs * 1.1]], (at, secs) => { const b = around(rnd, p.base, .05); return throat(R, rnd, { ...p, secs, f: u => b * (1 + .15 * u), loud: u => smooth(0, .8, u) * (1 - smooth(.9, 1, u)), mouth: u => [[p.f1 * (.92 + .12 * u), p.wide, 1], [p.f2, p.wide * 1.6, p.g2]] }); }),
+  bee: (R, rnd, p) => { const near = drift(rnd, 1.3, p.secs), b = around(rnd, p.base, .05); return throat(R, rnd, { ...p, f: u => b * (1 + .07 * near(u * p.secs)), loud: u => hump(u, .2, .3) * (.55 + .45 * near(u * p.secs + .2)), mouth: () => [[p.f1, 500, 1], [p.f2, 900, .7], [p.f2 * 2, 1600, .4]] }); },
+  wolf: (R, rnd, p) => { const b = around(rnd, p.base, .06), w = drift(rnd, 2, p.secs); return throat(R, rnd, { ...p, secs: around(rnd, p.secs, .12), f: u => b * (mix(.62, 1, smooth(0, .22, u)) + .03 * w(u * p.secs) - .22 * smooth(.62, 1, u)), loud: u => hump(u, .16, .4), mouth: u => [[p.f1, 200, 1], [p.f2, 260, p.g2], [2600, 400, .06]] }); },
+  growl: (R, rnd, p) => { const w = drift(rnd, 5, p.secs), b = around(rnd, p.base, .08); return throat(R, rnd, { ...p, secs: around(rnd, p.secs, .1), f: u => b * (1 + .12 * w(u * p.secs) + .1 * u), loud: u => hump(u, .2, .3) * (.7 + .3 * w(u * p.secs + .3)), mouth: u => [[p.f1, p.wide, 1], [p.f2, p.wide * 1.5, .7], [2500, 500, p.top]] }); },
+  owl: (R, rnd, p) => { const b = around(rnd, p.base, .05); return calls(R, rnd, [[0, .42, 1], [p.gap, .16, .97], [p.gap + .24, .16, .97], [p.gap + .52, .5, 1], [p.gap * 2 + .55, .5, .98]], (at, secs, k) => pipe(R, rnd, { secs, f: u => b * k * (1 + .05 * Math.sin(Math.PI * u) - .03 * u), loud: u => hump(u, .25, .4), over: [1, p.second, p.third], breath: p.breath, vib: [p.vib, .008] })); },
+  songbird: (R, rnd, p) => { const L = []; let t = 0; for (let i = 0; i < p.notes; i++) { const secs = around(rnd, p.secs, .5); L.push([t, secs, around(rnd, p.base, p.range), around(rnd, 1, p.slide), 1 + (rnd() * 2 - 1) * p.slide]); t += secs + around(rnd, p.gap, .5); } return calls(R, rnd, L, (at, secs, f, a, b) => pipe(R, rnd, { secs, f: u => f * mix(a, b, u) * (1 + .06 * Math.sin(Math.PI * u)), loud: u => hump(u, .2, .4), over: [1, p.second], vib: [p.trill, p.deep] })); },
+  curlew: (R, rnd, p) => { const b = around(rnd, p.base, .04), L = [[0, p.secs, 1], [p.gap, p.secs, 1.03], [p.gap * 2, p.secs, 1.07]]; for (let i = 0; i < p.bubbles; i++) L.push([p.gap * 3 + i * p.fast, p.fast * 1.1, 1.12 + .02 * Math.sin(i)]); return calls(R, rnd, L, (at, secs, k) => pipe(R, rnd, { secs, f: u => b * k * mix(1 - p.slide, 1 + p.slide, smooth(.25, .9, u)), loud: u => hump(u, .2, .3), over: [1, p.second, p.second * .4], breath: p.breath })); },
+
+  wind: (R, rnd, p) => { const a = drift(rnd, p.gust, p.secs), b = drift(rnd, p.gust * 1.7, p.secs); return rush(R, rnd, p.secs, [[t => p.low * (1 + .35 * a(t)), .7, t => .8 + .5 * a(t)], [t => p.high * (1 + .3 * b(t)), p.whistle, t => p.air * clamp(.55 + .6 * b(t), .05, 2)], [t => p.high * 3.1 * (1 + .2 * a(t)), 1.5, t => p.air * .35 * clamp(.5 + .5 * a(t))]]); },
+  stream: (R, rnd, p) => { const a = drift(rnd, 2, p.secs), x = rush(R, rnd, p.secs, [[() => p.low, .8, t => p.wash * (1 + .2 * a(t))], [() => p.low * 4, .7, t => p.wash * .5]]), y = many(R, rnd, p.secs, p.rate, () => bubble(R, p.base * 2 ** (rnd() * p.range), around(rnd, p.ring, .6), p.rise), () => .15 + rnd() ** 3); return add(x, y, 0, p.bubbles); },
+  rain: (R, rnd, p) => { const x = rush(R, rnd, p.secs, [[() => p.high, .6, () => p.wash]]); return add(add(x, many(R, rnd, p.secs, p.rate, () => speck(R, rnd, around(rnd, p.drop, .6), p.short), () => .2 + rnd() ** 2), 0, p.patter), many(R, rnd, p.secs, p.rate * .08, () => bubble(R, 900 * 2 ** (rnd() * 1.6), .008, .2), () => rnd() ** 2), 0, p.plink); },
+  drip: (R, rnd, p) => { const x = blank(R, p.gap * 2.9); for (let k = 0; k < 3; k++) { const at = Math.round((k * around(rnd, p.gap, .08) + .02) * R), f = p.base * 2 ** ((rnd() - .5) * .5); add(x, speck(R, rnd, 3500, .003), at, p.tick); add(x, bubble(R, f, p.ring, p.rise), at + Math.round(.012 * R)); add(x, bubble(R, f * 1.5, p.ring * .5, p.rise), at + Math.round(.035 * R), .35); } return x; },
+  splash: (R, rnd, p) => { const secs = p.secs, x = rush(R, rnd, secs, [[t => mix(p.high, p.high * .4, clamp(t / secs)), .6, t => Math.min(1, t / .012) * Math.exp(-t / p.fall)], [() => p.low, .7, t => Math.min(1, t / .006) * Math.exp(-t / (p.fall * .5)) * 1.4]]); return add(x, many(R, rnd, secs, p.rate, () => bubble(R, p.base * 2 ** (rnd() * 2.4), .012, .25), t => rnd() ** 2 * smooth(.03, .15, t) * Math.exp(-t / (p.fall * 1.8))), 0, p.bubbles); },
+  surf: (R, rnd, p) => { const g = t => { const u = (t / p.secs) % 1; return .12 + smooth(0, p.up, u) * (1 - smooth(p.up, 1, u)) ** 1.4; }; return rush(R, rnd, p.secs, [[t => p.low * (1 + g(t)), .6, g], [t => p.high * (.6 + .9 * g(t)), .6, t => p.hiss * g(t) ** 1.5]]); },
+  thunder: (R, rnd, p) => { const x = blank(R, p.secs); let t = p.late; const start = t; while (t < p.secs - .4) { const u = (t - start) / (p.secs - start), g = Math.exp(-2.2 * u) * (.35 + .65 * rnd()), d = mix(.18, .55, rnd()), lo = p.low * mix(1.5, .8, u) * 2 ** (rnd() - .5); add(x, rush(R, rnd, Math.min(d * 5, p.secs - t), [[a => lo * (1 + 1.2 * Math.exp(-a * 9)), .7, a => Math.min(1, a / .03) * Math.exp(-a / d)], [a => p.crack * Math.exp(-a * 5) + 180, .7, a => p.snap * (1 - u) ** 3 * Math.min(1, a / .015) * Math.exp(-a / (d * .5))]]), Math.round(t * R), g); t += around(rnd, p.roll, .7); } return add(x, rush(R, rnd, p.secs, [[() => p.low, .6, a => .12 * smooth(0, start + .3, a) * (1 - smooth(.6, 1, a / p.secs))]]), 0); },
+  fire: (R, rnd, p) => { const a = drift(rnd, 6, p.secs), x = rush(R, rnd, p.secs, [[t => p.low * (1 + .3 * a(t)), .6, t => p.roar * (.8 + .4 * a(t))], [() => p.hissat, .7, t => p.hiss * (.7 + .4 * a(t))]]); return add(add(x, many(R, rnd, p.secs, p.rate, () => speck(R, rnd, p.snap * 2 ** (rnd() * 2 - 1), p.short * (.5 + rnd())), () => .1 + rnd() ** 4), 0, p.crackle), many(R, rnd, p.secs, p.rate * .07, () => speck(R, rnd, 900, .004), () => .5 + rnd()), 0, p.pops); },
+
+  bell: (R, rnd, p) => struck(R, rnd, { f: around(rnd, p.base, .05), modes: [[1, 1, p.ring], [1.004, .5, p.ring * .9], [2.0, p.second, p.ring * .6], [3.01, p.third, p.ring * .45], [4.17, p.top, p.ring * .25], [5.43, p.top * .8, p.ring * .18], [6.8, p.top * .6, p.ring * .1]], knock: p.knock, hard: p.hard }),
+  churchbell: (R, rnd, p) => { const f = around(rnd, p.base, .05), M = [[.5, p.hum, p.ring * 1.4], [1, .8, p.ring], [1.19, p.minor, p.ring * .8], [1.5, .35, p.ring * .5], [2, 1, p.ring * .55], [2.005, .5, p.ring * .5], [2.51, .4, p.ring * .35], [2.66, .35, p.ring * .3], [3.01, .5, p.ring * .28], [4.17, .4, p.ring * .2], [5.43, .3, p.ring * .13], [6.79, .25, p.ring * .1], [8.2, .18, p.ring * .07]]; const x = blank(R, p.gap + p.ring * 1.5); for (let k = 0; k < 2; k++) add(x, struck(R, rnd, { f, modes: M, knock: p.knock, hard: p.hard }), Math.round(k * p.gap * R)); return x; },
+  coin: (R, rnd, p) => { const x = blank(R, 1.2), f = around(rnd, p.base, .06); let t = .01, g = 1, d = p.bounce; for (let k = 0; k < 9 && t < 1.1; k++) { add(x, struck(R, rnd, { f, modes: [[1, .7, p.ring], [1.47, .9, p.ring * .8], [2.09, .7, p.ring * .7], [2.56, .5, p.ring * .5], [3.9, .3, p.ring * .3]], knock: p.knock, hard: 9000 }), Math.round(t * R), g); t += d; d *= p.less; g *= p.soft; } return x; },
+  glass: (R, rnd, p) => { const x = blank(R, p.secs); add(x, speck(R, rnd, p.high, p.burst, .7), 0, p.crash); add(x, struck(R, rnd, { f: 700, modes: [[1, .6, .05], [2.3, .5, .04]], knock: 1, hard: 6000 }), 0, .6); return add(x, many(R, rnd, p.secs - .25, p.rate, () => struck(R, rnd, { f: p.base * 2 ** (rnd() * p.range), modes: [[1, 1, p.ring * (.4 + rnd())], [1.6 + rnd() * .3, .6, p.ring * .6], [2.7, .3, p.ring * .3]], knock: .3, hard: 9000 }), t => (.15 + rnd() ** 2) * Math.exp(-t / p.fall)), Math.round(.01 * R), p.shards); },
+  knock: (R, rnd, p) => { const x = blank(R, p.gap * (p.times + .6)); for (let k = 0; k < p.times; k++) { const f = around(rnd, p.base, .03); add(x, struck(R, rnd, { f, modes: [[1, .8, p.ring], [1.58, 1, p.ring * .8], [2.43, .8, p.ring * .6], [3.3, p.top, p.ring * .45], [4.9, p.top * .7, p.ring * .3]], knock: p.knock, hard: p.hard }), Math.round((k * around(rnd, p.gap, .05) + .01) * R), around(rnd, 1, .25)); } return x; },
+  tick: (R, rnd, p) => { const x = blank(R, p.gap * 6); for (let k = 0; k < 6; k++) add(x, struck(R, rnd, { f: p.base * (k % 2 ? p.tock : 1), modes: [[1, 1, p.ring], [1.7, .6, p.ring * .6], [2.9, .4, p.ring * .4]], knock: p.knock, hard: p.hard }), Math.round((k * p.gap + .02) * R), k % 2 ? .8 : 1); return x; },
+  step: (R, rnd, p) => { const x = blank(R, p.gap * 4.3); for (let k = 0; k < 4; k++) { const at = k * p.gap + .03 + (rnd() - .5) * .06, g = around(rnd, 1, .25), f = around(rnd, 1, .12); for (const [d, h, q] of [[0, 1, 1], [p.toe * around(rnd, 1, .2), p.soft, 1.3]]) { const i = Math.round((at + d) * R); add(x, speck(R, rnd, p.thud * f * q, p.heavy, .8), i, g * h); add(x, speck(R, rnd, p.high * f * q, p.heavy * .5, .7), i, g * h * p.scuff); add(x, many(R, rnd, p.crunch, p.rate, () => speck(R, rnd, p.high * 2 ** (rnd() * 1.6 - .9), .003), t => rnd() ** 2 * (1 - t / p.crunch)), i, g * h * p.grit); } } return x; },
+  creak: (R, rnd, p) => { const secs = around(rnd, p.secs, .15), w = drift(rnd, 5, secs), j = drift(rnd, 22, secs), turn = .55 + .2 * rnd(); return throat(R, rnd, { ...p, secs, f: u => (u < turn ? mix(p.high, p.low, smooth(0, turn, u)) : mix(p.low, p.low * p.back, smooth(turn, 1, u))) * (1 + p.slip * w(u * secs) + p.slip * .3 * j(u * secs)), loud: u => hump(u, .12, .2) * clamp(.65 + .5 * w(u * secs + .1) + .3 * j(u * secs), .08, 1.2), mouth: () => [[p.f1, p.wide, 1], [p.f1 * 2.3, p.wide * 1.5, .6], [p.f1 * 4.3, p.wide * 2, .3]] }); },
+  heartbeat: (R, rnd, p) => { const x = blank(R, p.gap * 3); for (let k = 0; k < 3; k++) for (const [d, g, f] of [[0, 1, 1], [p.dub, p.second, 1.25]]) { add(x, struck(R, rnd, { f: p.base * f, modes: [[1, 1, p.ring], [2, p.edge, p.ring * .7], [3.1, p.edge * .6, p.ring * .5]], knock: p.knock, hard: 400, bend: .5 }), Math.round((k * p.gap + d + .02) * R), g); } return x; },
+  whoosh: (R, rnd, p) => rush(R, rnd, p.secs, [[t => mix(p.low, p.high, Math.sin(Math.PI * clamp(t / p.secs)) ** 1.5), p.narrow, t => Math.sin(Math.PI * clamp(t / p.secs)) ** p.sharp], [t => mix(p.low, p.high, Math.sin(Math.PI * clamp(t / p.secs))) * 2.3, 1, t => p.air * Math.sin(Math.PI * clamp(t / p.secs)) ** 3]]),
+  boom: (R, rnd, p) => { const w = drift(rnd, 14, p.secs), x = rush(R, rnd, p.secs, [[t => p.low + p.crack * Math.exp(-t * 9), .6, t => Math.min(1, t / .004) * Math.exp(-t / p.fall) * (1 + .3 * w(t))], [t => p.crack * 2 * Math.exp(-t * 6) + 300, .6, t => p.debris * Math.exp(-t / (p.fall * .6))]]); add(x, struck(R, rnd, { f: p.base, modes: [[1, 1, p.fall]], knock: 1, hard: 3000, bend: 1.5 }), 0, p.body); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * p.drive); return x; } };
+
+// What the listeners have to say: [the first one's names for it, a description for the second]
+const HEARD = { ewe: [['Sheep', 'Bleat', 'Goat'], 'a sheep bleating'], lamb: [['Sheep', 'Bleat', 'Goat'], 'a sheep bleating'], ram: [['Sheep', 'Bleat', 'Goat'], 'a sheep bleating'], cow: [['Moo', 'Cattle, bovinae', 'Livestock, farm animals, working animals'], 'a cow mooing'], dog: [['Dog', 'Bark', 'Bow-wow', 'Domestic animals, pets', 'Yip'], 'a dog barking'], cat: [['Cat', 'Meow', 'Caterwaul'], 'a cat meowing'], crow: [['Crow', 'Caw'], 'a crow cawing'], rooster: [['Chicken, rooster', 'Crowing, cock-a-doodle-doo', 'Fowl', 'Cluck'], 'a rooster crowing'], frog: [['Frog', 'Croak'], 'a frog croaking'], bee: [['Bee, wasp, etc.', 'Buzz', 'Insect', 'Fly, housefly', 'Mosquito'], 'a bee buzzing'], wolf: [['Howl', 'Canidae, dogs, wolves'], 'a wolf howling'], growl: [['Growling', 'Roar', 'Roaring cats (lions, tigers)', 'Snarl'], 'an animal growling'], owl: [['Owl', 'Hoot'], 'an owl hooting'], songbird: [['Bird', 'Bird vocalization, bird call, bird song', 'Chirp, tweet'], 'a small bird singing'], curlew: [['Bird', 'Bird vocalization, bird call, bird song', 'Chirp, tweet', 'Whistling', 'Whistle'], 'a bird calling over open land'],
+  wind: [['Wind', 'Wind noise (microphone)', 'Rustling leaves'], 'wind blowing'], stream: [['Stream', 'Waterfall', 'Trickle, dribble', 'Water', 'Gurgling', 'Liquid'], 'a small stream of water'], rain: [['Rain', 'Raindrop', 'Rain on surface'], 'rain falling'], drip: [['Drip', 'Water', 'Water tap, faucet', 'Liquid', 'Plop'], 'water dripping'], splash: [['Splash, splatter', 'Water', 'Liquid', 'Slosh'], 'a splash in water'], surf: [['Waves, surf', 'Ocean'], 'waves on a beach'], thunder: [['Thunder', 'Thunderstorm'], 'thunder'], fire: [['Fire', 'Crackle'], 'a crackling fire'],
+  bell: [['Bell', 'Ding', 'Bicycle bell', 'Chime', 'Jingle bell', 'Tubular bells', 'Glockenspiel'], 'a small hand bell'], churchbell: [['Church bell', 'Bell', 'Change ringing (campanology)'], 'a church bell'], coin: [['Coin (dropping)', 'Cash register', 'Chink, clink', 'Clang'], 'a coin dropping'], glass: [['Glass', 'Shatter', 'Breaking', 'Chink, clink', 'Smash, crash'], 'glass breaking'], knock: [['Knock', 'Door', 'Tap', 'Wood'], 'knocking on a wooden door'], tick: [['Tick', 'Tick-tock', 'Clock'], 'a clock ticking'], step: [['Walk, footsteps', 'Run', 'Crunch'], 'footsteps'], creak: [['Creak', 'Squeak', 'Door'], 'a door creaking'], heartbeat: [['Heart sounds, heartbeat', 'Heart murmur', 'Throbbing'], 'a heartbeat'], whoosh: [['Whoosh, swoosh, swish', 'Arrow', 'Whip'], 'a quick whoosh of air'], boom: [['Explosion', 'Boom', 'Artillery fire', 'Burst, pop', 'Eruption'], 'an explosion'] };
+// Made, and not yet what they are called: the ear hears something else. `tune.py NAME` tries on; or look at a real one beside it (`studio.mjs hear mine.wav real.wav`) and mend the recipe. (wind: the ear calls real wind a vehicle, too, so there a person has to say)
+const LATER = ['cow', 'rooster', 'wind', 'thunder', 'step', 'creak'], NAMES = Object.keys(MAKE).filter(n => !LATER.includes(n));
+
+// The open air: a few late copies of a sound, each duller than it was, off the ground, the trees and the wall behind. Without any, a sound is a machine's
+function outdoors(R, rnd, x, air, tail = .16) { const y = new Float32Array(x.length + Math.round(R * tail)); y.set(x); for (let k = 0; k < 18; k++) { const u = (k + rnd()) / 18, d = Math.round(R * (.006 + tail * .92 * u * u)), g = air * .55 * Math.exp(-3.2 * u) * (rnd() < .5 ? -1 : 1), c = mix(.5, .12, u); let l = 0; for (let i = 0; i < x.length; i++) { l += c * (x[i] - l); y[i + d] += l * g; } } return y; }
+
+// Ready to play: as loud as it should be, no click at either end. loop: the end runs into the beginning, for what goes on (wind, rain, a fire)
+function make(name, { seed = 1, loop = false, peak = .9, ...o } = {}, rate = 48000) {
+  if (!MAKE[name]) throw new Error(`no sound called ${name}. There are: ${NAMES.join(' ')}`); const p = { ...SET[name], ...o }; let x = MAKE[name](rate, dice(seed + 7), p), m = 1e-9; if (p.air_ > 0) x = outdoors(rate, dice(seed + 99), x, p.air_);
+  if (loop) { const n = Math.min(x.length >> 2, Math.round(rate * .6)), y = x.slice(0, x.length - n); for (let i = 0; i < n; i++) { const k = i / n; y[i] = y[i] * Math.sqrt(k) + x[x.length - n + i] * Math.sqrt(1 - k); } x = y; }
+  for (const v of x) m = Math.max(m, Math.abs(v)); const n = Math.min(x.length, Math.round(rate * .005)); for (let i = 0; i < x.length; i++) x[i] *= peak / m * (loop ? 1 : Math.min(1, i / 48, (x.length - 1 - i) / n)); return x;
+}
+
+return { HEARD, LATER, make };
+})();
+/*SOUNDS*/const sound_ = (() => {
 // Bellwether: everything you hear, made here with Web Audio. No recordings.
 const { dice } = rules_;
+const { make } = palette_;
+const { SET } = settings_;
 const hz = m => 440 * Math.pow(2, (m - 69) / 12), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------------------------------------------------------------- the tune: what was rung, made playable
@@ -418,7 +569,7 @@ function arrange(tune, F, { most = 44, end = true } = {}) {
 // ---------------------------------------------------------------- the instruments
 
 class Sound {
-  constructor(vol = {}) { this.vol = { bell: .8, music: .7, weather: .6, ...vol }; this.ctx = null; this.rnd = dice(4242); this.plucks = new Map(); this.stops = new Set(); }
+  constructor(vol = {}) { this.vol = { bell: .8, music: .7, weather: .6, ...vol }; this.ctx = null; this.rnd = dice(4242); this.plucks = new Map(); this.stops = new Set(); this.animals(); }
   // Called from the first touch: a browser lets nothing sound before that
   wake(ctx) {
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume?.(); return this; }
@@ -428,7 +579,7 @@ class Sound {
     this.noise = this.buffer(3, (i, n, r) => r() * 2 - 1); let a = 0, b = 0, d = 0; this.pink = this.buffer(6, (i, n, r) => { const w = r() * 2 - 1; a = .997 * a + .029 * w; b = .985 * b + .032 * w; d = .95 * d + .048 * w; return (a + b + d + w * .02) * 2.4; });
     this.room = c.createConvolver(); this.room.buffer = this.valley(); this.wet = g(.55); this.room.connect(this.wet); this.wet.connect(this.master);
     this.bus = {}; for (const k of ['bell', 'music', 'weather']) { this.bus[k] = g(this.vol[k] ** 1.6); this.bus[k].connect(this.master); const s = this.bus[k + 'Room'] = g(this.vol[k] ** 1.6); s.connect(this.room); }
-    this.weather(); return this;
+    this.weather(); if (c.startRendering) this.rest(); return this;
   }
   volume(k, v) { this.vol[k] = v; if (this.ctx) for (const b of [this.bus[k], this.bus[k + 'Room']]) b.gain.setTargetAtTime(v ** 1.6, this.ctx.currentTime, .04); }
   buffer(secs, f) { const c = this.ctx, n = Math.round(secs * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), r = dice(7 + n); for (let i = 0; i < n; i++) d[i] = f(i, n, r); return b; }
@@ -458,22 +609,27 @@ class Sound {
   // Held notes under everything: two reeds, a little out of tune with each other
   pad(midis, { at = this.now, len = 4, gain = 1, bright = 700, bus = 'music' } = {}) { if (!this.ctx) return; const g = this.ctx.createGain(), lp = this.band(bright, .4, 'lowpass'); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.055 * gain, at + Math.min(1.4, len * .4)); g.gain.setValueAtTime(.055 * gain, at + len * .7); g.gain.linearRampToValueAtTime(.0001, at + len + 1.2); for (const m of midis) for (const [t, d] of [['sawtooth', -5], ['triangle', 4]]) { const o = this.osc(t, hz(m), at, len + 1.3, lp); o.detune.value = d; } lp.connect(g); this.to(g, bus, 0, .4); return g; }
 
-  // A sheep: a buzzing throat behind a mouth that opens. Lambs are high and short; the old ram is a door
-  baa(kind, { at = this.now, gain = 1, pan = 0, midi = 0 } = {}) {
-    if (!this.ctx) return; const K = { ewe: [300, .62, 1], lamb: [560, .36, 1.32], ram: [150, .85, .8], black: [235, .6, .92], wether: [190, .7, .88] }[kind] || [300, .6, 1], c = this.ctx, r = this.rnd; let f = midi ? hz(midi) : K[0] * (.92 + r() * .16); while (midi && f > K[0] * 1.45) f /= 2; while (midi && f < K[0] * .7) f *= 2; const len = K[1] * (.8 + r() * .45), mix = c.createGain(); mix.gain.value = 1;
-    const throat = c.createGain(); throat.gain.value = 1; const o = this.osc('sawtooth', f, at, len + .1, throat), o2 = this.osc('square', f * 1.004, at, len + .1, throat); for (const x of [o, o2]) { x.frequency.setValueAtTime(f * .93, at); x.frequency.linearRampToValueAtTime(f * 1.05, at + len * .22); x.frequency.linearRampToValueAtTime(f * .9, at + len); }
-    const shake = 7.5 + r() * 3 + (kind === 'lamb' ? 2 : 0), v = c.createGain(); v.gain.value = f * .035; this.osc('sine', shake, at, len + .1, v); v.connect(o.frequency); v.connect(o2.frequency); const trem = c.createGain(); trem.gain.value = .68; const tg = c.createGain(); tg.gain.value = .32; this.osc('sine', shake, at, len + .1, tg); tg.connect(trem.gain);
-    for (const [fr, q, a] of [[620, 5, .9], [1180, 7, .75], [2500, 8, .34]]) { const b = this.band(fr * K[2], q), g = c.createGain(); g.gain.value = a; b.frequency.setValueAtTime(fr * K[2] * .72, at); b.frequency.linearRampToValueAtTime(fr * K[2], at + len * .25); b.frequency.linearRampToValueAtTime(fr * K[2] * .85, at + len); throat.connect(b); b.connect(g); g.connect(trem); }
-    const breath = this.band(1900 * K[2], 1.2), bg = c.createGain(); bg.gain.value = .10; this.hiss(at, len, breath); breath.connect(bg); bg.connect(trem); const e = this.env(.34 * gain, at, .05, len * .55, len * .4); trem.connect(e); this.to(e, 'bell', pan, .35);
+  // What is alive up here: the studio's own sounds (sound/palette.js), each taken for what it is by a listener who is told nothing. A few takes of each, worked out on a thread of their own, or nobody's hill would move while the sheep clear their throats
+  animals() {
+    const K = { ewe: ['ewe', 3], lamb: ['lamb', 3], ram: ['ram', 3], black: ['ewe', 3, { base: 150, size: .96, rasp: .5 }], wether: ['ram', 3, { base: 128, size: .88, secs: 1.1 }], wolf: ['wolf', 2], growl: ['growl', 2], owl: ['owl', 2, { air_: .5 }], curlew: ['curlew', 2, { air_: .6 }] }, todo = []; this.takes = {};
+    for (let seed = 1; seed < 4; seed++) for (const k in K) if (seed <= K[k][1]) { const [name, , o = {}] = K[k]; todo.push({ k, base: o.base || SET[name].base, a: [name, { seed, air_: 0, ...o }, 32000] }); }
+    const keep = ({ k, base }, x) => { (this.takes[k] ||= { base, x: [], b: [] }).x.push(x); }; this.rest = () => { for (const j of todo.splice(0)) keep(j, make(...j.a)); }; if (!globalThis.document) return;
+    const here = () => { const j = todo.shift(); if (j) { keep(j, make(...j.a)); setTimeout(here, 120); } };  // no thread to be had: one by one, here
+    try { const code = [...document.scripts].map(s => s.textContent).join('').split('/*SOUNDS*/')[1]; if (!code) return void setTimeout(here, 300); const w = new Worker(URL.createObjectURL(new Blob([code + ';onmessage = e => { const x = palette_.make(...e.data); postMessage(x, [x.buffer]); };'], { type: 'text/javascript' }))), next = () => todo.length ? w.postMessage(todo[0].a) : w.terminate(); w.onmessage = e => { const j = todo.shift(); if (j) keep(j, e.data); next(); }; w.onerror = () => { w.terminate(); here(); }; next(); } catch { setTimeout(here, 300); }
   }
+  cry(kind, { at = this.now, gain = 1, pan = 0, rate = 1, bus = 'weather', send = .4 } = {}) {
+    const t = this.takes[kind]; if (!this.ctx || !t) return; const i = Math.floor(this.rnd() * t.x.length), b = t.b[i] ||= (() => { const b = this.ctx.createBuffer(1, t.x[i].length, 32000); b.getChannelData(0).set(t.x[i]); return b; })();
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); s.start(at); this.to(g, bus, pan, send);
+  }
+  baa(kind, { at = this.now, gain = 1, pan = 0, midi = 0 } = {}) { const base = this.takes[kind]?.base; if (!base) return; let rate = .94 + this.rnd() * .12; if (midi) { rate = hz(midi) / base; while (rate > 1.3) rate /= 2; while (rate < .66) rate *= 2; } this.cry(kind, { at, gain: .42 * gain, pan, rate, bus: 'bell' }); }  // in tune, when it is part of the music
 
   knock({ at = this.now, midi = 62, gain = 1, pan = 0 } = {}) { if (!this.ctx) return; const g = this.env(.5 * gain, at, .002, .09), b = this.band(640, 3); this.hiss(at, .12, b); b.connect(g); const h = this.env(.35 * gain, at, .002, .13); this.osc('triangle', 210, at, .15, h).frequency.exponentialRampToValueAtTime(120, at + .1); this.to(g, 'bell', pan, .2); this.to(h, 'bell', pan, .2); this.pluck(midi, { at: at + .03, gain: .8 * gain, pan, bus: 'bell' }); } // the gate, and a string for each one that is in
   step(kind = 'grass', pan = 0) { if (!this.ctx) return; const at = this.now, wet = kind === 'water', g = this.env(wet ? .4 : .55, at, .006, wet ? .16 : .07), b = this.band(wet ? 900 + this.rnd() * 500 : 2100 + this.rnd() * 900, wet ? 2 : .8); this.hiss(at, .2, b); b.connect(g); this.to(g, 'weather', pan, .1); }
   gone(pan = 0) { if (!this.ctx) return; const at = this.now; this.baa('ewe', { at, gain: .8, pan }); const g = this.env(.30, at + .16, .02, .7), b = this.band(260, 1.5); this.hiss(at + .16, .8, b); b.connect(g); this.to(g, 'bell', pan, .7); for (const [m, d] of [[45, 0], [46, .02]]) this.pluck(m, { at: at + .2 + d, gain: 1.1, bus: 'music' }); }
-  howl({ at = this.now, gain = 1, pan = 0 } = {}) { if (!this.ctx) return; const f = 300 + this.rnd() * 60, g = this.env(.10 * gain, at, .5, 1.5, 1.2), b = this.band(700, .8, 'lowpass'); for (const [t, k] of [['triangle', 1], ['sine', 2.01]]) { const o = this.osc(t, f * k, at, 3.3, b); o.frequency.setValueAtTime(f * k * .8, at); o.frequency.exponentialRampToValueAtTime(f * k * 1.42, at + .7); o.frequency.setValueAtTime(f * k * 1.42, at + 1.5); o.frequency.exponentialRampToValueAtTime(f * k * .95, at + 3.2); } b.connect(g); this.to(g, 'weather', pan, 1.5); }
-  growl(pan = 0) { if (!this.ctx) return; const at = this.now, g = this.env(.6, at, .04, .5, .1), b = this.band(420, 2.4), t = this.ctx.createGain(); t.gain.value = .5; const l = this.ctx.createGain(); l.gain.value = .5; this.osc('sawtooth', 27, at, .7, l); l.connect(t.gain); this.osc('sawtooth', 88, at, .7, b); b.connect(t); t.connect(g); this.to(g, 'bell', pan, .3); }
-  curlew({ at = this.now, pan = 0, gain = 1 } = {}) { if (!this.ctx) return; const g = this.ctx.createGain(); g.gain.value = .045 * gain; let t = at; for (let i = 0; i < 3; i++) { const e = this.env(1, t, .05, .16, .22), o = this.osc('sine', 1150, t, .5, e); o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(1950 + i * 60, t + .4); e.connect(g); t += .62 - i * .04; } for (let i = 0; i < 9; i++) { const e = this.env(.8 - i * .06, t, .02, .07), o = this.osc('sine', 1700, t, .1, e); o.frequency.exponentialRampToValueAtTime(2250 - i * 40, t + .07); e.connect(g); t += .105; } this.to(g, 'weather', pan, 1.2); }
-  owl({ at = this.now, pan = 0 } = {}) { if (!this.ctx) return; for (const [d, l] of [[0, .5], [1.05, .13], [1.3, .7]]) { const e = this.env(.06, at + d, .05, l * .6, l * .4), v = this.ctx.createGain(); v.gain.value = 9; const o = this.osc('sine', 372, at + d, l + .1, e); this.osc('sine', 11, at + d, l + .1, v); v.connect(o.frequency); this.to(e, 'weather', pan, 1.2); } }
+  howl({ at = this.now, gain = 1, pan = 0 } = {}) { this.cry('wolf', { at, pan, gain: .16 * gain, rate: .9 + this.rnd() * .2, send: 1.5 }); }  // far off, in the wood
+  growl(pan = 0) { this.cry('growl', { pan, gain: .28, bus: 'bell', send: .3, rate: .95 + this.rnd() * .1 }); }
+  curlew({ at = this.now, pan = 0, gain = 1 } = {}) { this.cry('curlew', { at, pan, gain: .09 * gain, rate: .94 + this.rnd() * .1, send: .3 }); }
+  owl({ at = this.now, pan = 0 } = {}) { this.cry('owl', { at, pan, gain: .15, rate: .97 + this.rnd() * .06, send: .3 }); }
 
   weather() { // wind in grass, a whistle over the wall, water: always there, turned up and down
     const c = this.ctx, make = (buf, f, q, type) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; const b = this.band(f, q, type), g = c.createGain(); g.gain.value = 0; s.connect(b); b.connect(g); g.connect(this.bus.weather); s.start(0, this.rnd() * 2); return { b, g }; };

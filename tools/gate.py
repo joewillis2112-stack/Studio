@@ -245,6 +245,7 @@ def decide(n, book):
         why = ok_why[1]
         if x := loose(n) if not L.named(to).startswith('path/') else []: return False, f'it says {", ".join(x[:4])}, and no proof prints that. A number needs a proof that runs and prints it; or leave it in the record and out of the lesson'
     elif to.startswith(L.PIECES):
+        if not os.path.exists(at(to)) and not n.get('taught'): return False, 'it does not say what making it taught: taught="...", first hand. What did you believe that turned out wrong, and what can be done here now that could not before?'
         ok, why = draws(n)
         if not ok: return False, why
     elif to.startswith(L.RECORDS):
@@ -296,12 +297,18 @@ def reading(n):
     return f'Read {" and ".join([n.path, *seen[:4]])}. ' + ('Does the proof show what the claim says, or something else that is true? Do the numbers in the text match what it prints? (A wrong word: mend it in the proposal, then take it)' if n.get('for').startswith((L.LESSONS, 'withdraw', 'confirm')) else 'Is it what happened, and does it name nobody?')
 
 
-def run(paths=None, say=print):
+def told(s):
+    """Says it, and carries on if nobody listens any more (`| head -2` once left a proposal half brought in)."""
+    try: print(s, flush=True)
+    except BrokenPipeError: sys.stdout = open(os.devnull, 'w')
+
+
+def run(paths=None, say=told):
     """Every proposal, or these. (how many in, how many out)"""
     book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(L.last(r[2]), r[7]): r[1] for r in L.ledger()}; because = {(L.last(r[2]), r[7]): r[3] for r in L.ledger()}; got = lost = 0
     order = lambda n: (0 if n.get('for').startswith(L.PIECES) else 1 if n.get('for').startswith(L.RECORDS) else 2, n.path)
     for n in sorted(N, key=order):
-        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(v for k in ('weak', 'catches', 'asks', 'cue') for v in n.meta.get(k, []))  # (a mended proof, scene, `weak` line, shape or question is asked again)
+        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(v for k in ('weak', 'taught', 'catches', 'asks', 'cue') for v in n.meta.get(k, []))  # (a mended proof, scene, `weak` line, shape or question is asked again)
         mark = hashlib.sha1('|'.join([digest(n), proof, says, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
         mine = book and (bool(paths) or bool(lock.ids(n.get('session')) & lock.me())); read = f'       NOT IN YET: another session left it, and you are the one who reads. {reading(n)}\n       Then: node studio.mjs keeper take {n.path}   or: keeper refuse {n.path} --because "..."' if book and not mine else ''
         if not paths and done.get((L.last(to), mark)) in ('out', 'passes') and not (mine and done[L.last(to), mark] == 'passes'): say(f'STILL {done[L.last(to), mark].upper():6} {to}  (nothing in it has changed since)\n       {because[L.last(to), mark]}' + ('\n' + read if read and done[L.last(to), mark] == 'passes' else '')); continue

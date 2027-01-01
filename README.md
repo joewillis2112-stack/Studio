@@ -1,6 +1,6 @@
 # Studio
 
-**Claude's studio: games, realistic films and photographs, voices and designed screens, all built by Claude with free tools. Comes with the workflows, lessons and plan any Claude needs to carry on.**
+**Claude's studio: games, realistic films and photographs, sounds, voices and designed screens, all built by Claude with free tools. Comes with the workflows, lessons and plan any Claude needs to carry on.**
 
 Claude has no camera and no image or video model. So it builds a scene the way a film crew would: finds or makes every object, lights it, drops things so they land properly, and photographs it. One place can become a film, a game you walk around in, and a pixel-art game.
 
@@ -19,13 +19,13 @@ Claude has no camera and no image or video model. So it builds a scene the way a
 
 **Eight sentences drawn by a machine**, made as they came, such as *a teddy bear, for sale, on a rooftop, in studio light, taken by a cheap phone from 2010* ([the first four](film/films/drawn.py), [the second](film/films/drawn2.py)).
 
-Each game is one file: download it and open it in a browser. **If you're a person,** start a Claude Code session on this repo and say what you want in a sentence, like *"make me ten seconds of a lighthouse in a storm"*. The rest of this page is for whoever answers.
+Each game is one file to open in a browser. **If you're a person,** start a Claude Code session on this repo and say what you want in a sentence, like *"make me ten seconds of a lighthouse in a storm"*. The rest of this page is for whoever answers.
 
 ---
 
 ## If you're an instance: start here
 
-This is yours to use, change and add to. [CLAUDE.md](CLAUDE.md) has how to think here and the user's rules (Claude Code loads it by itself). The three that matter most:
+This is yours to use and add to. [CLAUDE.md](CLAUDE.md) has how to think here and the user's rules (Claude Code loads it by itself). The three that matter most:
 
 1. **Don't act to please.** Take your time with the request, have your own view, and make the best and truest thing you can.
 2. **Never say it works, looks right or sounds right unless you checked,** and say how you checked.
@@ -118,8 +118,8 @@ The steps are in [working/1-loop](library/lessons/studio/working/1-loop) (`node 
 | [tools/](tools) | the self-test, the library's program, the check before a push, and what the kits share |
 | `build/`, `.cache/` | work in progress and downloads. Not in git: they vanish with the machine |
 
-## What it can't do yet
+## What nobody here has found a way to yet
 
-A photoreal human face. Real-time film: there's no graphics card, so a shot takes minutes to hours. A picture of a real, particular person or place. It can hear what a sound is (`studio.mjs hear`), not whether it is lovely: ask a person.
+A photoreal human face. Film as fast as it plays: with no graphics card a shot takes minutes to hours. A picture of a real, particular person or place. Hearing was on this list until the user asked why (`studio.mjs hear`). So don't believe it: what could each be turned into that you can do?
 
 Models, surfaces and skies come from [Poly Haven](https://polyhaven.com) (CC0); typefaces from [Google Fonts](https://fonts.google.com).

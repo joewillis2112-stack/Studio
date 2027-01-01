@@ -265,3 +265,24 @@ when	decision	entry	why	from	its session	decided in session	mark
 2026-12-30 10:08	out	library/lessons/photograph/6-checking/the-close-look.md	its claim is longer than a line	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	e8c675f048
 2026-12-30 10:08	passes	library/records/drawn-1.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	f6860c4875
 2026-12-30 10:08	passes	library/lessons/photograph/6-checking/the-close-look.md	real/test_close.py: close: ok	claude	01LdP5x7NHdwaHg95R5xN2md	01LdP5x7NHdwaHg95R5xN2md	881bb00887
+2027-01-01 13:17	in	library/records/drawn-1.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	58f0ca807c
+2027-01-01 13:17	out	library/records/gamemosh-is-read-only.md	a record of that name is there, and records are never rewritten	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	29d7140168
+2027-01-01 13:17	out	library/records/mashups-1.md	a record of that name is there, and records are never rewritten	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	83dff941b9
+2027-01-01 13:17	in	library/records/old-words-1.md	whole, and signed by the session that left it. That the user said it is not something a machine can check	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	b0e282d02d
+2027-01-01 13:17	in	library/records/one-repo.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	0d11daaa6e
+2027-01-01 13:17	in	library/records/read-a-walk-on-another-body.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	d844b93100
+2027-01-01 13:17	in	library/records/read-creative-tools-rebuilt-in-the-open.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	393fdd6032
+2027-01-01 13:17	in	library/records/read-free-models-looked-at.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	58cb04fed7
+2027-01-01 13:17	out	library/records/read-games-already-rebuilt.md	a record of that name is there, and records are never rewritten	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	ed3cfb3ddd
+2027-01-01 13:17	in	library/records/read-how-the-best-mashups-are-built.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	1ecde99bea
+2027-01-01 13:17	out	library/records/read-old-repo.md	a record of that name is there, and records are never rewritten	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	78cafeb74d
+2027-01-01 13:17	in	library/records/read-the-feel-of-a-third-person-game.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	101fa7020e
+2027-01-01 13:17	in	library/records/read-what-a-browser-does-to-a-game.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	4c2b8d46b4
+2027-01-01 13:17	in	library/records/read-where-a-games-code-can-be-read.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	789309b6c4
+2027-01-01 13:19	in	library/pieces/games/gloamreach.md	gloamreach.html opens at four sizes without an error	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	4c621e9f3f
+2027-01-01 13:19	out	library/lessons/games/path/a-3d-game.md	says nearly what path/a-game says. Say how it stands to it (narrows, beside, disputes, replaces), or refuse it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	ffb23fc80b
+2027-01-01 13:19	out	library/lessons/games/path/a-mashup.md	speaks as one instance ("mine"). A lesson belongs to all of them	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	299d11aede
+2027-01-01 13:19	in	library/lessons/games/path/a-3d-game.md	9 steps, everything it names is there, 605 tokens to read	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	58663ea845
+2027-01-01 13:19	in	library/lessons/games/path/a-mashup.md	8 steps, everything it names is there, 369 tokens to read	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	6a11597e01
+2027-01-01 13:20	in	library/records/2027-01-01-the-old-repo-emptied.md	whole, and signed by the session that left it	frank	01MdRyXD9qgjCVcd3FRura1g	01MdRyXD9qgjCVcd3FRura1g	b10e26ca3a
+2027-01-01 13:20	out	library/lessons/photograph/6-checking/the-close-look.md	the tool says it itself now: real/close.py --glance asks what each is a picture of; the lesson it stands beside was withdrawn	claude	01LdP5x7NHdwaHg95R5xN2md	01MdRyXD9qgjCVcd3FRura1g	76549f4e56

@@ -1,7 +1,5 @@
 ---
-for: library/records/drawn-1.md
 kind: verdict
-session: session_01LdP5x7NHdwaHg95R5xN2md
 date: 2026-12-30 10:08
 by: claude
 piece: drawn2

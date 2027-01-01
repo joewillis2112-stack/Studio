@@ -25,3 +25,5 @@ And what they want, said last, so it counts most:
 > "Its not pure merging the games, its 1:1 copy pasting content from one game into another"
 
 They called the best examples "an extremely complex high quality mod", with menus to choose "which aspects from which impact what, where, and when". Those tries and the research behind them are in the old repo, `gamemosh`: RESEARCH.md (parts 2 and 3), INSTRUCTIONS.md and mashup-research/. It is read only.
+
+**Added 2027-01-01.** The old repo is being given up (one-repo). What was worth it in those notes is here: read-how-the-best-mashups-are-built, read-two-games-on-one-screen, read-rebuilding-an-old-game, read-games-already-rebuilt.

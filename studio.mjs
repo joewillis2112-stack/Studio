@@ -26,6 +26,7 @@ const HELP = `node studio.mjs ...
   screen FILE.html [out.png] [--tap "WORDS"]               a menu, HUD or page at four phone sizes in one picture, and what is wrong with it (ui/README.md)
   pixel NAME build | bots [games] | look SCRIPT.js [out.png]     2-bit games (pixel/README.md)
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
+  sounds [NAME ...] [--seed 1,2] [--loop]                  sounds by name, made from nothing: ewe owl rain coin knock ... as .wav files; a game or a film calls them itself (sound/palette.js)
   hear FILE [FILE ...] [--like "a bell; a frying pan"]      what a sound is, for somebody who can't hear: its name, notes, faults, and a picture to look at (sound/ear.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
 const WORTH = /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/;  // everything but Blender's own chatter. (A list of what to let through once hid what the lights, the physics and the camera had to say: 2026-12-29)
@@ -54,6 +55,7 @@ else if (cmd === 'gate') process.exit(spawnSync('python3', ['tools/gate.py', nam
 else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['tools/learn.py', ...(cmd === 'keeper' ? ['keeper'] : []), name, ...rest].filter(x => x !== undefined), { cwd: here, stdio: 'inherit' }).status);
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }
+else if (cmd === 'sounds') await run('node', ['sound/make.mjs', name, ...rest].filter(x => x !== undefined));
 else if (cmd === 'hear' && name) { await needBlender(); await run(py, ['sound/ear.py', ...[name, ...rest].map(x => /\.\w{2,4}$/.test(x) ? path.resolve(process.cwd(), x) : x)]); }
 else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py', 'voices']); }
 else if (cmd === 'film' && name) {

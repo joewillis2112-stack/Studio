@@ -9,7 +9,7 @@ Start from how [Bellwether](bellwether/README.md) is built, never from how it lo
 | `src/rules.js` | the whole game: `step(state, input, dt)`, no drawing, no clock, no `Math.random()` it wasn't handed | bots play a thousand evenings in seconds, and the same start gives the same game |
 | `tests/bots.mjs` | players who see only what a person could | whoever does nothing has to lose; whoever plays the way people do has to win |
 | `src/draw.js` | the state, drawn | what never moves is painted once and kept; only what moves is drawn each frame |
-| `src/sound.js` | every sound, from what the rules say happened | measured offline: is it there, does it clip, is it lost on a phone's speaker |
+| `src/sound.js` | every sound, from what the rules say happened; what has a name already comes from `sound/palette.js` (`studio.mjs sounds`) | measured offline: is it there, does it clip, is it lost on a phone. Then `studio.mjs hear`: is it what you meant? |
 | `src/game.js` | input, screens, the loop | |
 | `tests/play.mjs` | start to finish in a real browser, as a phone and as a PC | with `tools/browser.mjs` |
 | `build.mjs` | one file in `dist/` | |
@@ -21,4 +21,4 @@ What held up:
 - **One action that does two jobs** gives a small game its shape. In Bellwether the ring that calls the sheep also writes the tune.
 - **On an iPhone** Web Audio is silent with the side switch on, unless `navigator.audioSession.type = 'playback'` is set first. From the documentation: not heard on a real one yet.
 
-Nobody here can hear, and a bot can't say whether it is fun. Say so, and ask.
+A bot can't say whether it is fun, nor the ear whether it is lovely. Ask, and write down what they say: that is what the game was for.

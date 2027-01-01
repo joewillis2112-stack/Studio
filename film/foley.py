@@ -20,7 +20,7 @@ band = beds_.band
 
 def clip(name):
     if name not in CLIPS:  # one of sound/palette.js, with the number of the take behind it if wanted: 'ewe', 'ewe 3'
-        n, _, seed = name.partition(' '); q = os.path.join(CACHE, 'made'); subprocess.run(['node', os.path.join(HERE, '..', 'sound', 'palette.js'), n, '--seed', seed or '1', '--out', q], check=True, capture_output=True); return wavfile.read(os.path.join(q, f'{n}-{seed or 1}.wav'))[1] / 32767.
+        n, _, seed = name.partition(' '); q = os.path.join(CACHE, 'made'); subprocess.run(['node', os.path.join(HERE, '..', 'sound', 'make.mjs'), n, '--seed', seed or '1', '--out', q], check=True, capture_output=True); return wavfile.read(os.path.join(q, f'{n}-{seed or 1}.wav'))[1] / 32767.
     f, a, b = CLIPS[name]; p = os.path.join(CACHE, f.replace('/', '_') + '.mp3')
     if not os.path.exists(p) or not os.path.getsize(p): os.makedirs(CACHE, exist_ok=True); got = urllib.request.urlopen(urllib.request.Request(FS + f + '-hq.mp3', headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read(); open(p, 'wb').write(got)
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-i', p, '-t', str(b - a), '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float); return x / max(1e-6, np.percentile(np.abs(x), 99.5))

@@ -1,5 +1,7 @@
 // Bellwether: everything you hear, made here with Web Audio. No recordings.
 import { dice } from './rules.js';
+import { make } from '../../../sound/palette.js';
+import { SET } from '../../../sound/settings.js';
 const hz = m => 440 * Math.pow(2, (m - 69) / 12), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------------------------------------------------------------- the tune: what was rung, made playable
@@ -21,7 +23,7 @@ export function arrange(tune, F, { most = 44, end = true } = {}) {
 // ---------------------------------------------------------------- the instruments
 
 export class Sound {
-  constructor(vol = {}) { this.vol = { bell: .8, music: .7, weather: .6, ...vol }; this.ctx = null; this.rnd = dice(4242); this.plucks = new Map(); this.stops = new Set(); }
+  constructor(vol = {}) { this.vol = { bell: .8, music: .7, weather: .6, ...vol }; this.ctx = null; this.rnd = dice(4242); this.plucks = new Map(); this.stops = new Set(); this.animals(); }
   // Called from the first touch: a browser lets nothing sound before that
   wake(ctx) {
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume?.(); return this; }
@@ -31,7 +33,7 @@ export class Sound {
     this.noise = this.buffer(3, (i, n, r) => r() * 2 - 1); let a = 0, b = 0, d = 0; this.pink = this.buffer(6, (i, n, r) => { const w = r() * 2 - 1; a = .997 * a + .029 * w; b = .985 * b + .032 * w; d = .95 * d + .048 * w; return (a + b + d + w * .02) * 2.4; });
     this.room = c.createConvolver(); this.room.buffer = this.valley(); this.wet = g(.55); this.room.connect(this.wet); this.wet.connect(this.master);
     this.bus = {}; for (const k of ['bell', 'music', 'weather']) { this.bus[k] = g(this.vol[k] ** 1.6); this.bus[k].connect(this.master); const s = this.bus[k + 'Room'] = g(this.vol[k] ** 1.6); s.connect(this.room); }
-    this.weather(); return this;
+    this.weather(); if (c.startRendering) this.rest(); return this;
   }
   volume(k, v) { this.vol[k] = v; if (this.ctx) for (const b of [this.bus[k], this.bus[k + 'Room']]) b.gain.setTargetAtTime(v ** 1.6, this.ctx.currentTime, .04); }
   buffer(secs, f) { const c = this.ctx, n = Math.round(secs * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), r = dice(7 + n); for (let i = 0; i < n; i++) d[i] = f(i, n, r); return b; }
@@ -61,22 +63,27 @@ export class Sound {
   // Held notes under everything: two reeds, a little out of tune with each other
   pad(midis, { at = this.now, len = 4, gain = 1, bright = 700, bus = 'music' } = {}) { if (!this.ctx) return; const g = this.ctx.createGain(), lp = this.band(bright, .4, 'lowpass'); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(.055 * gain, at + Math.min(1.4, len * .4)); g.gain.setValueAtTime(.055 * gain, at + len * .7); g.gain.linearRampToValueAtTime(.0001, at + len + 1.2); for (const m of midis) for (const [t, d] of [['sawtooth', -5], ['triangle', 4]]) { const o = this.osc(t, hz(m), at, len + 1.3, lp); o.detune.value = d; } lp.connect(g); this.to(g, bus, 0, .4); return g; }
 
-  // A sheep: a buzzing throat behind a mouth that opens. Lambs are high and short; the old ram is a door
-  baa(kind, { at = this.now, gain = 1, pan = 0, midi = 0 } = {}) {
-    if (!this.ctx) return; const K = { ewe: [300, .62, 1], lamb: [560, .36, 1.32], ram: [150, .85, .8], black: [235, .6, .92], wether: [190, .7, .88] }[kind] || [300, .6, 1], c = this.ctx, r = this.rnd; let f = midi ? hz(midi) : K[0] * (.92 + r() * .16); while (midi && f > K[0] * 1.45) f /= 2; while (midi && f < K[0] * .7) f *= 2; const len = K[1] * (.8 + r() * .45), mix = c.createGain(); mix.gain.value = 1;
-    const throat = c.createGain(); throat.gain.value = 1; const o = this.osc('sawtooth', f, at, len + .1, throat), o2 = this.osc('square', f * 1.004, at, len + .1, throat); for (const x of [o, o2]) { x.frequency.setValueAtTime(f * .93, at); x.frequency.linearRampToValueAtTime(f * 1.05, at + len * .22); x.frequency.linearRampToValueAtTime(f * .9, at + len); }
-    const shake = 7.5 + r() * 3 + (kind === 'lamb' ? 2 : 0), v = c.createGain(); v.gain.value = f * .035; this.osc('sine', shake, at, len + .1, v); v.connect(o.frequency); v.connect(o2.frequency); const trem = c.createGain(); trem.gain.value = .68; const tg = c.createGain(); tg.gain.value = .32; this.osc('sine', shake, at, len + .1, tg); tg.connect(trem.gain);
-    for (const [fr, q, a] of [[620, 5, .9], [1180, 7, .75], [2500, 8, .34]]) { const b = this.band(fr * K[2], q), g = c.createGain(); g.gain.value = a; b.frequency.setValueAtTime(fr * K[2] * .72, at); b.frequency.linearRampToValueAtTime(fr * K[2], at + len * .25); b.frequency.linearRampToValueAtTime(fr * K[2] * .85, at + len); throat.connect(b); b.connect(g); g.connect(trem); }
-    const breath = this.band(1900 * K[2], 1.2), bg = c.createGain(); bg.gain.value = .10; this.hiss(at, len, breath); breath.connect(bg); bg.connect(trem); const e = this.env(.34 * gain, at, .05, len * .55, len * .4); trem.connect(e); this.to(e, 'bell', pan, .35);
+  // What is alive up here: the studio's own sounds (sound/palette.js), each taken for what it is by a listener who is told nothing. A few takes of each, worked out on a thread of their own, or nobody's hill would move while the sheep clear their throats
+  animals() {
+    const K = { ewe: ['ewe', 3], lamb: ['lamb', 3], ram: ['ram', 3], black: ['ewe', 3, { base: 150, size: .96, rasp: .5 }], wether: ['ram', 3, { base: 128, size: .88, secs: 1.1 }], wolf: ['wolf', 2], growl: ['growl', 2], owl: ['owl', 2, { air_: .5 }], curlew: ['curlew', 2, { air_: .6 }] }, todo = []; this.takes = {};
+    for (let seed = 1; seed < 4; seed++) for (const k in K) if (seed <= K[k][1]) { const [name, , o = {}] = K[k]; todo.push({ k, base: o.base || SET[name].base, a: [name, { seed, air_: 0, ...o }, 32000] }); }
+    const keep = ({ k, base }, x) => { (this.takes[k] ||= { base, x: [], b: [] }).x.push(x); }; this.rest = () => { for (const j of todo.splice(0)) keep(j, make(...j.a)); }; if (!globalThis.document) return;
+    const here = () => { const j = todo.shift(); if (j) { keep(j, make(...j.a)); setTimeout(here, 120); } };  // no thread to be had: one by one, here
+    try { const code = [...document.scripts].map(s => s.textContent).join('').split('/*SOUNDS*/')[1]; if (!code) return void setTimeout(here, 300); const w = new Worker(URL.createObjectURL(new Blob([code + ';onmessage = e => { const x = palette_.make(...e.data); postMessage(x, [x.buffer]); };'], { type: 'text/javascript' }))), next = () => todo.length ? w.postMessage(todo[0].a) : w.terminate(); w.onmessage = e => { const j = todo.shift(); if (j) keep(j, e.data); next(); }; w.onerror = () => { w.terminate(); here(); }; next(); } catch { setTimeout(here, 300); }
   }
+  cry(kind, { at = this.now, gain = 1, pan = 0, rate = 1, bus = 'weather', send = .4 } = {}) {
+    const t = this.takes[kind]; if (!this.ctx || !t) return; const i = Math.floor(this.rnd() * t.x.length), b = t.b[i] ||= (() => { const b = this.ctx.createBuffer(1, t.x[i].length, 32000); b.getChannelData(0).set(t.x[i]); return b; })();
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); s.start(at); this.to(g, bus, pan, send);
+  }
+  baa(kind, { at = this.now, gain = 1, pan = 0, midi = 0 } = {}) { const base = this.takes[kind]?.base; if (!base) return; let rate = .94 + this.rnd() * .12; if (midi) { rate = hz(midi) / base; while (rate > 1.3) rate /= 2; while (rate < .66) rate *= 2; } this.cry(kind, { at, gain: .42 * gain, pan, rate, bus: 'bell' }); }  // in tune, when it is part of the music
 
   knock({ at = this.now, midi = 62, gain = 1, pan = 0 } = {}) { if (!this.ctx) return; const g = this.env(.5 * gain, at, .002, .09), b = this.band(640, 3); this.hiss(at, .12, b); b.connect(g); const h = this.env(.35 * gain, at, .002, .13); this.osc('triangle', 210, at, .15, h).frequency.exponentialRampToValueAtTime(120, at + .1); this.to(g, 'bell', pan, .2); this.to(h, 'bell', pan, .2); this.pluck(midi, { at: at + .03, gain: .8 * gain, pan, bus: 'bell' }); } // the gate, and a string for each one that is in
   step(kind = 'grass', pan = 0) { if (!this.ctx) return; const at = this.now, wet = kind === 'water', g = this.env(wet ? .4 : .55, at, .006, wet ? .16 : .07), b = this.band(wet ? 900 + this.rnd() * 500 : 2100 + this.rnd() * 900, wet ? 2 : .8); this.hiss(at, .2, b); b.connect(g); this.to(g, 'weather', pan, .1); }
   gone(pan = 0) { if (!this.ctx) return; const at = this.now; this.baa('ewe', { at, gain: .8, pan }); const g = this.env(.30, at + .16, .02, .7), b = this.band(260, 1.5); this.hiss(at + .16, .8, b); b.connect(g); this.to(g, 'bell', pan, .7); for (const [m, d] of [[45, 0], [46, .02]]) this.pluck(m, { at: at + .2 + d, gain: 1.1, bus: 'music' }); }
-  howl({ at = this.now, gain = 1, pan = 0 } = {}) { if (!this.ctx) return; const f = 300 + this.rnd() * 60, g = this.env(.10 * gain, at, .5, 1.5, 1.2), b = this.band(700, .8, 'lowpass'); for (const [t, k] of [['triangle', 1], ['sine', 2.01]]) { const o = this.osc(t, f * k, at, 3.3, b); o.frequency.setValueAtTime(f * k * .8, at); o.frequency.exponentialRampToValueAtTime(f * k * 1.42, at + .7); o.frequency.setValueAtTime(f * k * 1.42, at + 1.5); o.frequency.exponentialRampToValueAtTime(f * k * .95, at + 3.2); } b.connect(g); this.to(g, 'weather', pan, 1.5); }
-  growl(pan = 0) { if (!this.ctx) return; const at = this.now, g = this.env(.6, at, .04, .5, .1), b = this.band(420, 2.4), t = this.ctx.createGain(); t.gain.value = .5; const l = this.ctx.createGain(); l.gain.value = .5; this.osc('sawtooth', 27, at, .7, l); l.connect(t.gain); this.osc('sawtooth', 88, at, .7, b); b.connect(t); t.connect(g); this.to(g, 'bell', pan, .3); }
-  curlew({ at = this.now, pan = 0, gain = 1 } = {}) { if (!this.ctx) return; const g = this.ctx.createGain(); g.gain.value = .045 * gain; let t = at; for (let i = 0; i < 3; i++) { const e = this.env(1, t, .05, .16, .22), o = this.osc('sine', 1150, t, .5, e); o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(1950 + i * 60, t + .4); e.connect(g); t += .62 - i * .04; } for (let i = 0; i < 9; i++) { const e = this.env(.8 - i * .06, t, .02, .07), o = this.osc('sine', 1700, t, .1, e); o.frequency.exponentialRampToValueAtTime(2250 - i * 40, t + .07); e.connect(g); t += .105; } this.to(g, 'weather', pan, 1.2); }
-  owl({ at = this.now, pan = 0 } = {}) { if (!this.ctx) return; for (const [d, l] of [[0, .5], [1.05, .13], [1.3, .7]]) { const e = this.env(.06, at + d, .05, l * .6, l * .4), v = this.ctx.createGain(); v.gain.value = 9; const o = this.osc('sine', 372, at + d, l + .1, e); this.osc('sine', 11, at + d, l + .1, v); v.connect(o.frequency); this.to(e, 'weather', pan, 1.2); } }
+  howl({ at = this.now, gain = 1, pan = 0 } = {}) { this.cry('wolf', { at, pan, gain: .16 * gain, rate: .9 + this.rnd() * .2, send: 1.5 }); }  // far off, in the wood
+  growl(pan = 0) { this.cry('growl', { pan, gain: .28, bus: 'bell', send: .3, rate: .95 + this.rnd() * .1 }); }
+  curlew({ at = this.now, pan = 0, gain = 1 } = {}) { this.cry('curlew', { at, pan, gain: .09 * gain, rate: .94 + this.rnd() * .1, send: .3 }); }
+  owl({ at = this.now, pan = 0 } = {}) { this.cry('owl', { at, pan, gain: .15, rate: .97 + this.rnd() * .06, send: .3 }); }
 
   weather() { // wind in grass, a whistle over the wall, water: always there, turned up and down
     const c = this.ctx, make = (buf, f, q, type) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; const b = this.band(f, q, type), g = c.createGain(); g.gain.value = 0; s.connect(b); b.connect(g); g.connect(this.bus.weather); s.start(0, this.rnd() * 2); return { b, g }; };

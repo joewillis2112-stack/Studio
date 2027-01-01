@@ -1,4 +1,4 @@
-"""Does the ear hear what is there? python sound/test_ear.py    Sounds whose answer is known, made here; then the palette, by calls nobody tuned it on."""
+"""Does the ear hear what is there? python sound/test_ear.py    Sounds whose answer is known, made here; then the palette, every sound by a take nobody tuned it on."""
 import os, subprocess, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ear
@@ -8,9 +8,8 @@ KNOWN = dict(line=np.concatenate([tone(hz(m), half) * fade for m in line]), sine
 M = {k: ear.measure(x) for k, x in KNOWN.items()}
 ok([n[1] for n in M['line']['notes']] == [ear.note(hz(m)) for m in line], f"a line of eight notes was written down as {[n[1] for n in M['line']['notes']]}"); ok(M['semitone']['rough'] > .7 > .1 > M['octave']['rough'], 'two tones that grate are not told from two that agree'); ok(M['noise']['noise'] > .15 > .02 > M['sine']['noise'], 'noise is not told from a tone')
 ok(M['low']['phone'] < .1 and M['sine']['phone'] > .9, 'it does not know what a phone loses'); ok(M['hot']['clipped'] > 1000 and not M['sine']['clipped'], 'it does not see clipping'); ok(M['cut']['clicks'] and not M['sine']['clicks'] and not M['line']['clicks'], 'it does not see a click where a sound is cut off, or sees one where there is none')
-with tempfile.TemporaryDirectory() as d:
-    subprocess.run(['node', os.path.join(ear.HERE, 'palette.js'), 'ewe', 'lamb', 'ram', '--seed', '21,22,23,24', '--out', d], check=True, capture_output=True); F = sorted(os.listdir(d)); X = [ear.load(os.path.join(d, f)) for f in F]
-    L = ear.listen([KNOWN['sine'], KNOWN['noise'], *X], ['a sheep bleating', 'a cartoon boing', 'static noise', 'a synthesizer']); first = [r['names'][0][0] for r in L]; ok('Sine' in first[0], f'a sine wave is called {first[0]}'); ok(first[1] in ('Static', 'White noise', 'Pink noise', 'Noise'), f'noise is called {first[1]}')
-    sheep = sum(n in ('Sheep', 'Bleat', 'Goat') for n in first[2:]); ok(sheep >= 9, f'only {sheep} of 12 sheep are heard as sheep: {first[2:]}'); ok(L[1]['like'][0][0] == 'static noise', 'the second listener does not know noise')
-    p = ear.draw(X[:2], [{**ear.measure(x), **w} for x, w in zip(X, L[2:4])], F[:2], os.path.join(d, 'a.png')); ok(os.path.getsize(p) > 20000, 'the picture is empty')
-print('\n'.join(bad) if bad else f'the ear hears: eight notes of eight, roughness, noise, clipping, clicks, what a phone loses; {sheep} of 12 made sheep are sheep'); sys.exit(bool(bad))
+import tune
+names = subprocess.run(['node', os.path.join(ear.HERE, 'make.mjs')], capture_output=True, text=True, check=True).stdout.split('\n')[0].split(); J = tune.judge([(n, {**tune.settings()[n], 'seed': 201}) for n in names]); wrong = [f'{n} (called {r[2]})' for n, r in zip(names, J) if not r[1]]; ok(len(wrong) <= .2 * len(names), f'{len(wrong)} of {len(names)} sounds of the palette are not heard as what they are: {", ".join(wrong)}')
+L = ear.listen([KNOWN['sine'], KNOWN['noise']], ['a sheep bleating', 'a cartoon boing', 'static noise', 'a synthesizer']); first = [r['names'][0][0] for r in L]; ok('Sine' in first[0], f'a sine wave is called {first[0]}'); ok(first[1] in ('Static', 'White noise', 'Pink noise', 'Noise'), f'noise is called {first[1]}'); ok(L[1]['like'][0][0] == 'static noise', 'the second listener does not know noise')
+with tempfile.TemporaryDirectory() as d: p = ear.draw([KNOWN['line'], KNOWN['noise']], [{**M['line'], **L[0]}, {**M['noise'], **L[1]}], ['line', 'noise'], os.path.join(d, 'a.png')); ok(os.path.getsize(p) > 20000, 'the picture is empty')
+print('\n'.join(bad) if bad else f'the ear hears: eight notes of eight, roughness, noise, clipping, clicks, what a phone loses; {len(names) - len(wrong)} of {len(names)} sounds of the palette are heard as what they are' + (f' (not: {", ".join(wrong)})' if wrong else '')); sys.exit(bool(bad))

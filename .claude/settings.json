@@ -1,4 +1,5 @@
 {
+  "autoCompactWindow": 400000,
   "permissions": {
     "deny": [
       "Edit(/library/**)"
@@ -14,7 +15,14 @@
       "Edit(/tools/meaning.py)",
       "Edit(/tools/test_library.py)",
       "Edit(/tools/test_lock.py)",
-      "Edit(/tools/gate.py)"
+      "Edit(/tools/gate.py)",
+      "Edit(/tools/backup.py)",
+      "Edit(/tools/blank.py)",
+      "Edit(/tools/meaning.bin)",
+      "Edit(/tools/strangers.tsv)",
+      "Edit(/tools/said.tsv)",
+      "Edit(/tools/test_gate.py)",
+      "Edit(/tools/test_backup.py)"
     ]
   },
   "hooks": {

@@ -1,6 +1,6 @@
 # Pixel
 
-A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pictures, chip sound, touch and keys. Output is one HTML file (the first game is 151 KB). A game is a folder in `games/` (the smallest one that runs is in the front page's README; only the first three files are needed):
+A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pictures, chip sound, touch and keys. Output is one HTML file. A game is a folder in `games/` (the smallest one that runs is in the front page's README; only the first three files are needed):
 
 (`python x.py` below means `node studio.mjs py x.py`.)
 
@@ -27,4 +27,4 @@ A tiny console for 2-bit games: four shades, real pixel typefaces, dithered pict
 
 `look.mjs` plays with keys and puts screenshots in one sheet; `--start='{"start":{"stop":3}}'` starts partway (the game reads `data.start`).
 
-**What was learned:** `node studio.mjs guide pixel`, `guide game`, `guide phone`.
+**What was learned:** `know path/a-2-bit-game`, `guide games/phone`, `map games`.

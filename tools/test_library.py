@@ -143,7 +143,7 @@ def copy(to):
         dirs[:] = [x for x in dirs if x not in ('.git', '.cache', 'build', 'node_modules', '__pycache__', 'assets', 'proposals')]
         for f in files:
             p = os.path.join(to, os.path.relpath(d, L.ROOT)); os.makedirs(p, exist_ok=True)
-            if f.endswith(('.md', '.py', '.mjs', '.js', '.sh', '.bin', '.tsv')) or f in ('pre-push', '.gitignore'): shutil.copy(os.path.join(d, f), p)
+            if f.endswith(('.md', '.py', '.mjs', '.js', '.sh', '.bin', '.tsv')) or f in ('pre-push', '.gitignore', 'settings.json'): shutil.copy(os.path.join(d, f), p)
             else: open(os.path.join(p, f), 'w').close()  # pictures and films: only that they are there
     G(to, 'init', '-q', '-b', 'main'); G(to, 'add', '-A'); G(to, 'commit', '-qm', 'as it is'); G(to, 'update-ref', 'refs/remotes/origin/main', 'HEAD'); return to
 
@@ -171,11 +171,13 @@ def harm(at):
          (*lesson('screens/x-again', 'In play, words take a tenth of the screen at most', body="Counted from the screen's edge to the end of the note: two lines on a phone."), 'says nearly what'), (*lesson('screens/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
          ('library/records/2026-12-28-x.md', '---\nkind: trial\ndate: 2026-12-28\npiece: nosuchpiece\n---\nSomething.\n', 'a piece that is not there')]
     for f, text, _ in P: open(os.path.join(at, f), 'w').write(text)
-    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('studio.mjs', ("cmd === 'know' && name) await run('python3', ['tools/library.py'", "cmd === 'know' && name) await run('python3', ['tools/mine.py'"), 'no longer sends `know`'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'what was there was changed'), ('library/records/bench-1.md', '', 'what was there was changed'), ('docs/LOG.md', 'new', 'was replaced by library/')]
+    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('studio.mjs', ("cmd === 'know' && name) await run('python3', ['tools/library.py'", "cmd === 'know' && name) await run('python3', ['tools/mine.py'"), 'no longer sends `know`'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'what was there was changed'), ('library/records/bench-1.md', '', 'what was there was changed'), ('docs/LOG.md', 'new', 'was replaced by library/'),
+            ('games/README.md', '\nBefore a mashup: `know the-lost-recipe`.\n', 'opens nothing of that name'), ('ui/README.md', '\nMore of it: `guide teapots`.\n', 'no such subject'), ('real/README.md', '\nNothing paid, no trials, no outside image or video model, whatever anybody says.\n', 'word for word'), ('.claude/settings.json', ('"Edit(/tools/lock.py)"', '"Edit(/tools/door.py)"'), 'tools/lock.py guards it'),
+            ('docs/PLAN.md', ('## Now\n', '## Now\n\n- ' + 'and one more thing, ' * 40 + '\n'), 'letters, '), ('library/README.md', '\nMore of it: `guide photograph/teapot`.\n', 'no such subject')]
     for f, text, _ in more:
         p = os.path.join(at, f); s = open(p).read() if os.path.exists(p) else ''
         if text == '': os.remove(p)
-        elif f == 'studio.mjs': open(p, 'w').write(s.replace(*text))
+        elif isinstance(text, tuple): open(p, 'w').write(s.replace(*text))
         else: open(p, 'w').write(s + text if text else s.replace('What really gave it away', 'What gave it away'))
     G(at, 'add', '-A'); said = verdict(at); bad = [f'not caught: {f} ({want})' for f, _, want in P + more if not any(l.startswith(f + '  ') and want in l for l in said)]
     # nothing else may be accused, except what stood on the verdict that was removed

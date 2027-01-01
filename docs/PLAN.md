@@ -25,12 +25,18 @@ The studio is "done" when all six exist, finished and seen by the user.
 | 5 | A designed piece | **Made.** Both games' screens (`ui/README.md`) |
 | 6 | Another Claude, given one sentence and this repo, makes a film and a game that pass, with no help | **Begun.** A photograph (`film/films/sink.jpg`): one sentence, 31 minutes, alone. To come: a whole film, a whole game |
 
-## Now: take in what we know
+## Now
 
-The library has a shelf for each craft (`node studio.mjs map`), lights up by itself, and is locked, gated and backed up. That will do for the machinery. "We need to get started on information processing and protecting into the repo before we can worry about perfecting the system" (the user, 2026-12-31). Next, in this order:
+Every session is shown these lines when it starts, and nothing else of this page. One line for each thing, a pointer for the rest; change them before you leave, and take out what is done.
 
-1. **Take in what is known already, and process it:** read a source once, and leave a tool, a lesson or a few lines of record, so nobody reads it again. The old repo's notes are in (`know read-old-repo`). Now the thin shelves: `sound` has an ear (`studio.mjs hear`) and a set of sounds for films and games (`studio.mjs sounds`), each one judged by it; five are not there yet. `animation` wants the same: something that sees whether a movement is right, and movements by name. Cost has to fall while it grows: every backup says what a session's start and an answer cost.
-   *Bellwether* (`games/bellwether/`) went down well (`know bellwether-2`). Its animals have new voices (`know bellwether-3`). Then its trailer, which needs film, animation and sound at once.
+- **Next:** an eye for movement, as `studio.mjs hear` is an ear for sound: does a movement look right? Then movements by name. Then *Bellwether*'s trailer, which needs film, animation and sound at once. Five sounds are still missing (`studio.mjs sounds`).
+- **Resting:** pictures that pass for photographs, until they ask (`know pause-images`).
+
+## Next: take in what we know
+
+The library's machinery will do as it is. "We need to get started on information processing and protecting into the repo before we can worry about perfecting the system" (the user, 2026-12-31). Next, in this order:
+
+1. **Take in what is known already, and process it:** read a source once, and leave a tool, a lesson or a few lines of record, so nobody reads it again. The old repo is read and emptied (`know one-repo`). Now the thin shelf, `animation`. Cost has to fall while it grows, job after job: `know where-the-tokens-go`.
 2. **A fresh instance, from one sentence to a finished piece:** does it use `studio.mjs new`, does it leave what it learned? (Taking over from HANDOFF.md: done twice on a copy, 2026-12-30.)
 3. **A running game that looks itself over,** as films, screens and places do: a creature nobody can hit goes by unsaid.
 4. **What new instances make, seen by the user.** A score counts what is known and shows in a file. Whether the pictures are better is theirs to say.

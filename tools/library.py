@@ -436,16 +436,30 @@ def beside(n, most=3):
     return [o for o, k in sorted(near.items(), key=lambda x: -x[1]) if k > .7 and o in L][:most]
 
 
+undated = lambda id: re.sub(r'^\d{4}-\d\d-\d\d-', '', id)  # a record goes by its name without the date too
+
+
+def unheard(q):
+    """The words of a question that stand nowhere here: in no note, waiting and withdrawn ones too, no page, no tool. Then what comes back is near it at best, and may be no answer."""
+    P = [f'{d}/{f}' for top in ('library', 'proposals') for d, _, F in os.walk(at(top)) for f in F if f.endswith('.md')]; all_ = '\n'.join([open(p, encoding='utf8').read() for p in P] + [read(p) for p in PAGES if os.path.exists(at(p))] + [f'{k} {c["doc"]}' for k, c in code().items()]).lower()
+    return [w for w in dict.fromkeys(re.findall(r"[a-z][a-z'-]{2,}", q.lower())) if words(w) and re.sub(r"(?:'s|s|ed|ing|y)$", '', w) not in all_]
+
+
+def called(notes, k):
+    """The notes of that name: the whole one, or the one that has it without its date, if there is only one."""
+    X = list(notes); return [n for n in X if n.id == k] or (W if len(W := [n for n in X if undated(n.id) == k]) == 1 else [])
+
+
 def entity(name):
     """Everything about one name, or nothing if there is no such name."""
     out = []; k = name.strip().rstrip('()').strip('`')
     for n in lessons():
         if k in (n.id, n.name, f'{n.shelf}/{n.name}'): out.append(walk(n) if n.name.startswith('path/') else full(n))
-    for n in records():
-        if n.id == k:
-            on = [x for x in lessons() if any(d == k for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{n.body}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
+    for n in called(records(), k):
+            on = [x for x in lessons() if any(d == n.id for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{n.body}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
     for n in pieces():
         if n.id == k: rec = [r.id for r in records() if r.get('piece') == k]; out.append(f'{n.id}  {n.claim}\n' + '\n'.join(f'{a}: {v}' for a, vs in n.meta.items() if a not in ('about',) for v in vs) + ('\n' + n.body if n.body else '') + (f'\nWhat the user said: {", ".join(rec)}' if rec else ''))
+    for n in called(notes('proposals'), k): out.append(f'{n.id}  {n.claim}  WAITING: nobody has checked it yet\n{n.body}\n{n.path}')
     for n in withdrawn():
         if n.id == k: out.append(f'WITHDRAWN: {n.claim}\n{n.body}\n{n.path}')
     if not out and re.search(r'\.(?:py|js|mjs)$', k) and os.path.exists(at(k)) and (o := outline(k)): return o
@@ -628,6 +642,7 @@ def check():
             text = read(p); size = len(text) // 4
             if size > CEILING.get(p, 9999): say(p, f'is {size} tokens, over its ceiling of {CEILING[p]}. What was learned belongs in the library, where it costs nothing until it is asked for')
             for why in untrue(text, p): say(p, why)
+    for p, why in astray(): say(p, why)
     for why in front_door(): say('studio.mjs', why)
     for p, why in past_the_gate(): say(p, why)
     for folder in ('library', 'docs', 'proposals'):
@@ -645,6 +660,39 @@ def check():
             if p.startswith(LESSONS) and re.search(r'^-(?!--|uses:|confirmed:|asks:)', git('diff', '--no-renames', '-U0', b, '--', p), re.M): gone += 1
         if gone > 8 and not any(r.get('kind') == 'permission' and git('diff', '--name-only', '--diff-filter=A', b, '--', r.path) for r in records()): say(LESSONS, f'{gone} lessons rewritten or removed at once. Change a few at a time, or record the user\'s permission (kind: permission)')
     return list(dict.fromkeys(bad))
+
+
+def state():
+    """The lines of docs/PLAN.md, "Now": the one place that says how things stand. Every session is shown them."""
+    m = re.search(r'(?ms)^## Now\n(.*?)(?=^## |\Z)', read('docs/PLAN.md')) if os.path.exists(at('docs/PLAN.md')) else None; return re.findall(r'(?m)^(?:[-*] |[ \t]+\S).*$', m[1]) if m else []
+
+
+STATE = 700  # letters the lines under "Now" may take: every session pays for them
+PAGES = tuple(dict.fromkeys(('CLAUDE.md', 'library/README.md', *GUIDES, 'library/KEEPERS.md')))  # the first that says a thing is its home
+
+
+def astray():
+    """[(file, what is wrong)]: a pointer that opens something else, a rule written out in two places, a list that has fallen behind its original. One home for each thing, and the others point to it."""
+    out = []; said = {}; P = [p for p in PAGES if os.path.exists(at(p))]
+    if len(lessons()) < 20: return out  # a corner of a library, set up for a test
+    for p in [*P, *(n.path for n in lessons())]:
+        for span in re.findall(r'`([^`\n]+)`', read(p)):
+            m = re.match(r'(?:node )?(?:studio\.mjs )?(know|guide|map) ([a-z0-9][\w/-]*)$', span)
+            if not m or m[2] in ('a-film-or-still',): continue
+            if m[1] == 'know' and '-' in m[2] and not entity(m[2]): out.append((p, f'`{span}` opens nothing of that name'))
+            s = m[2].partition('/')[2] if m[2].split('/')[0] in SHELVES else m[2]; sub, _, grp = s.partition('/'); S = subjects()
+            if m[1] == 'guide' and s and (sub not in S or grp and re.sub(r'^\d+-', '', grp) not in S[sub]): out.append((p, f'`{span}`: there is no such subject'))
+            if m[1] == 'map' and m[2] not in SHELVES and m[2] not in subjects(): out.append((p, f'`{span}`: there is no such shelf'))
+    for p in P:
+        W = re.findall(r"[a-z0-9']+", re.sub(r'(?s)```.*?```|"[^"\n]*"|\]\([^)]*\)', ' . ', read(p)).lower())
+        for i in range(len(W) - 9):
+            k = ' '.join(W[i:i + 10]); o = said.setdefault(k, p)
+            if o != p: out.append((p, f'says word for word what {o} says: "{k} ...". One home, and a pointer to it')); break
+    if not state() and os.path.exists(at('docs/PLAN.md')): out.append(('docs/PLAN.md', 'has no "## Now" with its lines: it is what every session is shown first'))
+    if len('\n'.join(state())) > STATE: out.append(('docs/PLAN.md', f'"Now" is {len(chr(10).join(state()))} letters, {STATE} at most: every session is shown it'))
+    if os.path.exists(at('.claude/settings.json')):
+        have = re.findall(r'"Edit\(/([^)]*?)(?:/\*\*)?\)"', read('.claude/settings.json')); out += [('.claude/settings.json', f'does not ask before {g} is changed, and tools/lock.py guards it') for g in lock.GUARDED if not any(g == h or g.startswith(h + '/') for h in have)]
+    return out
 
 
 def untrue(text, where):
@@ -674,6 +722,7 @@ def main(a):
     if a[0] == 'guide': return print(guide(a[1]) if len(a) > 1 else map_())
     a = a[1:] if a[0] == 'know' else a; q = ' '.join(a); by = {n.id: n for n in lessons()}
     if len(a) > 1 and all(last(x) in by for x in a): return print('\n\n'.join(walk(by[last(x)]) if by[last(x)].name.startswith('path/') else full(by[last(x)], short=True) for x in a))  # several opened at once
+    if len(a) > 1 and all(last(x) in by or re.search('[-_]', x) and (called(records(), x) or called(notes('proposals'), x) or any(n.id == x for n in [*pieces(), *withdrawn()])) for x in a): return print('\n\n'.join(entity(last(x)) for x in a))  # other notes among them
     if len(a) == 1 or re.fullmatch(r'[\w./-]+\(?\)?', q):
         e = entity(q)
         if e:
@@ -682,6 +731,7 @@ def main(a):
         if q in subjects() or q in SHELVES: return print(map_(q))
     hit = find(q)
     if not hit: return print('Nothing about that yet. If you find out, leave it: node studio.mjs learn')
+    if (u := unheard(q)): print(f'Nobody here wrote: {", ".join(u)}. See whether what follows answers you all the same.')
     first = hit[0][1]; n = next((x for x in lessons() if first[0] == 'lesson' and x.name == first[1]), None); print(f'{n.name}  {n.claim}: ' + ' > '.join(x for _, x, *_ in steps(n)) if n and n.name.startswith('path/') else full(n, short=True) if n else line(first)); print('\n'.join(line(e) for _, e in hit[1:]))
 
 

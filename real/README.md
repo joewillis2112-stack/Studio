@@ -2,7 +2,7 @@
 
 How to make a picture that looks photographed, by whatever camera, in whatever light, of whatever was asked for. Copy how `film/films/cakes.py` and `four.py` are built; `three.py`, `bench.py` and `breakfast.py` are older and do some things a worse way.
 
-**What makes a picture believable is in the library:** `node studio.mjs guide photograph` (about 2,300 tokens, once, before your first one), or `know` for one thing. The order of work: `know path/a-picture-that-passes-for-a-photograph`.
+**What makes a picture believable is in the library:** `node studio.mjs guide photograph` (once, before your first one), or `know` for one thing. The order of work: `know path/a-picture-that-passes-for-a-photograph`.
 
 ```
 python film/views.py HDRI_ID                         a photographed room, turned six ways: choose by side light and a background you can read

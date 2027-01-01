@@ -1,7 +1,7 @@
 ---
 paths:
   - "library/**"
-  - "tools/{library,learn,lock,spark,meaning,test_library,test_lock}.py"
+  - "tools/{library,learn,gate,backup,lock,spark,meaning,blank,test_library,test_lock,test_gate,test_backup}.py"
   - "tools/hooks/**"
   - "CLAUDE.md"
   - ".claude/**"

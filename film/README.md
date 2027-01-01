@@ -38,7 +38,7 @@ Sound is made too: `--cut --sound "wind=.4 fire=.8 crickets=.3 rain=0 surf=0"`, 
 
 **Meant to pass for a photograph?** [../real/README.md](../real/README.md) is the guide: `film.photo()`, true lights, things that fall (`film.drop`, `film.settle`), wear (`film.weather`) and the checks (`film.physical`, `film.agree`).
 
-One set, several requests: give the film a `TAKES` dict and render with `--take NAME`; `film.take` says which (`films/cakes.py`).
+One set, several requests: a `TAKES` dict, rendered with `studio.mjs py film/render.py FILE --take NAME` (`films/cakes.py`).
 
 Several shots: call `film.camera(..., cut=6.2)` once each; `cut` is the second that camera takes over. A film can use another's set (`import long_dusk as L`, then `L.wagon(film)`).
 

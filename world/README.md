@@ -33,4 +33,4 @@ A game is a folder in `games/`:
 
 `controls.js` (touch and keyboard), `sound.js` (all sound made on the spot; `createSound({ box })` plays a tune on a music box that stands somewhere and can run down), `style.css` (the basics) are shared.
 
-**What was learned:** `node studio.mjs guide world` (light, speed), `guide game` (aiming, starting, bots), `guide phone` (touch, sizes, browsers).
+**What was learned:** `know path/a-3d-game`, `node studio.mjs guide world`, `guide phone`, `map games`.

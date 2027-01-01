@@ -21,7 +21,7 @@ One library, a shelf for each craft. "Same library, just on a different bookshel
 
 **What it has to become:**
 
-- **A treasure trove that costs less to use the more is in it.** "If you must read the same page twice, nothing was learned" (the user). Whatever had to be read or worked out is left so nobody has to again: a tool if it can be one, else a starting file, a lesson, a few lines of record. No backup is kept of a version that costs more to start with than the cheapest before it.
+- **A treasure trove that costs less to use the more is in it.** "If you must read the same page twice, nothing was learned" (the user). Whatever had to be read or worked out is left so nobody has to again: a tool if it can be one, else a starting file, a lesson, a few lines of record.
 - **As full for every craft as it is for pictures.** It isn't yet: pictures were made most. A shelf fills by making pieces that need it, and by taking in what is known already.
 - **Enough for one sentence.** Any instance, alone, takes a sentence from the user to a finished piece of any kind.
 - **Open.** A new craft is one more line in `SHELVES` (`tools/library.py`).
@@ -55,7 +55,7 @@ node studio.mjs map [SHELF | SUBJECT]    guide SUBJECT[/PART]    what there is, 
 
 **Without a terminal,** read the file names on a shelf: each one says its point. Its `path/` has the ways of working.
 
-How far to trust a lesson is worked out from what it stands on, never from who says so: *the user saw the fault*, with or without *the cure held*; *the user saw it work*; *the user said so*; *tested*; *measured*; *documented*; *held for two instances*; *held twice, for one instance*; *a hunch* (try it, don't lean on it). `DISPUTED` and `HAS CHANGED` mean what they say.
+How far to trust a lesson is worked out from what it stands on, never from who says so: *the user saw the fault*, with or without *the cure held*; *the user saw it work*; *the user said so*; *tested*; *a check shows it*; *measured*; *documented*; *held for two instances*; *held twice, for one instance*; *a hunch* (try it, don't lean on it). `DISPUTED` and `HAS CHANGED` mean what they say.
 
 ## Leaving something
 

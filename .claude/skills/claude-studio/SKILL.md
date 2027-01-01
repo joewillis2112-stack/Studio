@@ -10,14 +10,14 @@ One command, run from the repo root: `node studio.mjs` prints its usage. First t
 | Asked for | Kit | How to use it | Copy the shape of |
 |---|---|---|---|
 | A game drawn in code, seen from above or the side, and any game that fits nothing below | none needed | `games/README.md` | `games/bellwether/` |
-| Realistic video, a still, a product or place shot | film | `film/README.md` | `film/test_film.py`; a whole landscape: `films/long_dusk.py`; an animal: `regret.py` |
-| A picture or shot meant to pass for a real photograph, by any camera from a studio's to a Nintendo DS's | film, with `film.photo()` | `real/README.md` | `film/films/cakes.py`, `four.py` |
+| Realistic video, a still, a product or place shot | film | `film/README.md` | `node studio.mjs new film NAME "their words"` hands you a start; a whole landscape: `films/long_dusk.py`; an animal: `regret.py` |
+| A picture or shot meant to pass for a real photograph, by any camera from a studio's to a Nintendo DS's | film, with `film.photo()` | `real/README.md` | `new photo NAME "their words"` hands you a start; then `film/films/cakes.py`, `four.py` |
 | 3D game, first person, high-end look, on a phone or PC | world | `world/README.md`; how others get their look: `world/LOOKS.md` | `world/games/long_dusk/` |
 | 2-bit game, pixel art, a text or menu game | pixel | `pixel/README.md` | `pixel/games/long_dusk/` |
 | Someone who speaks, in any of these | voice: `studio.mjs say "..."` | the top of `voice/voice.py` | the shopkeepers in `pixel/games/long_dusk/` |
 | Any screen, menu, HUD or label | your own idea first, then the ink kit if it suits | `ui/README.md`; look with `studio.mjs screen FILE.html` | nobody's: answer its four questions |
 
-One library, a shelf for each craft: games, pictures, film, animation, sound, screens, stock, studio. `node studio.mjs map sound` shows all there is for one, tools too: look before you make anything. It lights up what matters as you go. It is read-only for everyone but its bookkeeper; what you learn goes in as a proposal, and `node studio.mjs gate` says at once whether it passes.
+The library has a shelf for each craft. `node studio.mjs map sound` shows all there is for one, tools too: look before you make anything. It lights up what matters as you go. It is read-only for everyone but its bookkeeper; what you learn goes in as a proposal, and `node studio.mjs gate` says at once whether it passes.
 
 Read the kit's guide, not its source. Copy how an example is built, never how it looks: that comes from the request.
 

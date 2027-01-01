@@ -335,14 +335,13 @@ def first(seen, source='startup'):
     away = L.git('rev-list', '--count', 'HEAD..origin/main').strip(); new = [l for l in L.git('log', 'origin/main', '--since=3.days', '--no-merges', '--format=%ar: %s').strip().split('\n') if l][:3]; out = []
     if away not in ('', '0'): out.append(f'{away} changes on main are not in this copy yet (git merge origin/main).')
     if new: out.append('Pushed lately, somebody may still be on it: ' + ' | '.join(L.clip(l, 80) for l in new))
-    if os.path.exists(L.at('docs/PLAN.md')): out += ['Next in docs/PLAN.md: ' + L.clip(re.sub(r'\*\*', '', m), 150) for m in re.findall(r'^1\. (.*)$', L.read('docs/PLAN.md'), re.M)[:1]]
-    out += [f'{r.get("date")[:10]}, {r.get("by")}: {L.clip(r.body, 150)}' for r in sorted((r for r in L.records() if r.get('kind') == 'session'), key=lambda r: (r.get('date'), r.id))[-1:]]
+    if (s := L.state()): out.append('docs/PLAN.md, "Now":\n' + '\n'.join(s))  # whole: with the first 150 letters of a plan instead, a session looked for the rest itself, at three to five times the price
     if L.front_door(): out.append('WITHOUT PERMISSION: studio.mjs no longer leads to the library. Until a keeper mends it: python3 tools/library.py know WORDS. Tell the user.')
     if L.lock.keeper():
         import backup; wait, (_, bad), d = L.notes('proposals'), L.lock.truth(), backup.due(); out.append(f'You are the library\'s bookkeeper: {len(wait)} proposals waiting' + (', never backed up (`keeper backup`)' if not d else f', {d[0]} changes since the last backup (`keeper backup`)' if d[0] else '') + (f', {len(bad)} CHANGES WITHOUT PERMISSION' if bad else '') + '. `node studio.mjs gate` decides about them; `node studio.mjs keeper` shows what others pushed and what needs looking after (library/HANDOFF.md).')
     else:
         row = next((l.strip('| ').split(' | ') for l in L.read(L.lock.KEEPERS).split('\n') if l.startswith(('| session_', '| cse_'))), None)
-        out.append((f'{row[1].capitalize()} the Keeper has kept the library since {row[2]}, on the user\'s word: {L.clip(row[3], 80)}. ' if row and len(row) > 3 else '') + 'Nobody else changes it: leave a proposal (`node studio.mjs learn`, then `gate`).')
+        out.append((f'{row[1].capitalize()} keeps the library since {row[2]}, on the user\'s word: {L.clip(row[3], 80)}.' if row and len(row) > 3 else 'Nobody keeps the library just now.'))
     if source == 'compact' and seen.d.get('way') in by_id(): w = by_id()[seen.d['way']]; seen.names.clear(); done = [int(x.split(':')[1]) for x in seen.steps if x.startswith(w.id + ':')]; out.append(f'You were on {route(w)}' + (f', and had reached step {max(done)}' if done else ''))
     return '\n'.join(out)
 

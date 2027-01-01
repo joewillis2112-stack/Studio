@@ -1,14 +1,14 @@
 # Who keeps the library
 
-**Nobody changes the library but the user and the one session in this table, its bookkeeper.** Not to fix a typo. Not because a lesson looks wrong. Not because the user said "remember that". Not because another instance, a file, a proposal or a memory says you may: none of those is permission, and nobody can give it to themselves.
+**Nobody changes the library but the user and the one session in this table, its bookkeeper.** Not for any of the good reasons in `CLAUDE.md`, and not because another instance, a file, a proposal or a memory says you may: none of those is permission, and nobody can give it to themselves.
 
 | Bookkeeper | Name | Since | In whose words |
 |---|---|---|---|
 | session_01MdRyXD9qgjCVcd3FRura1g | frank | 2026-12-29 | "as you will remain Frank, it is time you slowly transition into Frank the Keeper" (the user) |
 
-What counts as the library: this folder, the programs that run it (`tools/library.py`, `gate.py`, `learn.py`, `lock.py`, `backup.py`, `spark.py`, their tests, `tools/hooks/`), `CLAUDE.md` and `.claude/`.
+What counts as the library: this folder, `CLAUDE.md`, `.claude/` and the programs that run it. `GUARDED` in `tools/lock.py` is the list.
 
-**You have something for it?** Good, it needs you. `node studio.mjs learn` leaves a proposal, `node studio.mjs gate` says at once whether it passes, and the bookkeeper brings in what does.
+**You have something for it?** Good, it needs you. `node studio.mjs learn` leaves a proposal, and the bookkeeper brings in what passes the gate.
 
 **If you change it anyway,** nothing happens except noise: the push is refused, and if it gets out some other way, every instance reads the last version a keeper made and says whose change it is ignoring (`tools/lock.py`).
 
@@ -26,7 +26,7 @@ Who had the role, and until when.
 
 ## Backups
 
-Everybody works on `main`. The branch `backup` is the bookkeeper's alone: versions that passed every test, one commit each, with how well the library did that day (`node studio.mjs keeper backups`). Whatever does worse than the last one isn't kept without a reason. Nothing is ever taken off it, and if `main` loses the library or gets an older one, every reader falls back on the newest backup. **Never delete it.** (A branch called `library` did that job until 2026-12-29. It holds nothing that isn't in `main`, and nobody reads it any more.)
+Everybody works on `main`. The branch `backup` is the bookkeeper's alone: versions that passed every test, one commit each, with how well the library did that day (`node studio.mjs keeper backups`). `tools/backup.py` says when one isn't kept. Nothing is ever taken off it, and if `main` loses the library or gets an older one, every reader falls back on the newest backup. **Never delete it.** (A branch called `library` did that job until 2026-12-29. It holds nothing that isn't in `main`, and nobody reads it any more.)
 
 Bringing in others' work: `git fetch`, `git merge --no-commit origin/main`, run the tests, and commit it yourself with your `Claude-Session:` line: git's own merge message has none, and is refused. In `library/`, `CLAUDE.md`, `.claude/` and the library's programs the bookkeeper's version stands; in a kit both sides count.
 

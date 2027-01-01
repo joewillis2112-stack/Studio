@@ -1,6 +1,6 @@
 # Games made in plain code
 
-For a game that needs no kit: seen from above or from the side, drawn with code on a canvas, sound made with Web Audio, one HTML file. A place to walk around in is [world/](../world/README.md); pixels, text and menus are [pixel/](../pixel/README.md). The order of work for any game: `node studio.mjs know path/a-game`.
+For a game that needs no kit: seen from above or from the side, drawn with code on a canvas, sound made with Web Audio, one HTML file. [Gloamreach](gloamreach/README.md) stands here too: a 3D world grown from a word, with real physics, on its own libraries. A place to walk around in is [world/](../world/README.md); pixels, text and menus are [pixel/](../pixel/README.md). The order of work for any game: `node studio.mjs know path/a-game`.
 
 Start from how [Bellwether](bellwether/README.md) is built, never from how it looks or plays:
 

@@ -238,13 +238,18 @@ def decide(n, book):
             with contextlib.redirect_stdout(quiet): learn.take_out(to[9:], n.body, n.get('by'))
         return ok, why
     if to.startswith(L.LESSONS):
-        if not n.meta.get('proof'):
+        if n.get('unproven') and not n.meta.get('proof'):  # the second way in: no proof, and it says so
+            if n.meta.get('catches'): return False, 'what is unproven does not speak up as a known mistake: leave out --catches, or prove it'
+            if x := re.search(r'\d\S*|\b(?:percent|half|twice|double|triple|(?:two|three|four|five|six|seven|eight|nine|ten) times|a (?:third|quarter|fifth|tenth) of)\b', re.sub(r'`[^`]*`', '', f'{n.get("claim")} {n.get("when")} {n.body}')): return False, f'it says {x[0]}, and nothing shows that. An unproven lesson states no number'
+            why = 'unproven, and it says so'
+        elif not n.meta.get('proof'):
             rec = next((d for k, d in L.known(n) if k in ('eye', 'held', 'user')), None)
-            return False, 'nothing a machine can check stands behind it' + (f'. The user\'s words count on their own, as {rec}; what is made of them needs a proof' if rec else '. Leave a before and an after, or a test: --proof')
-        n.path_, ok_why = n.path, prove(n)
-        if not ok_why[0]: return ok_why
-        why = ok_why[1]
-        if x := loose(n) if not L.named(to).startswith('path/') else []: return False, f'it says {", ".join(x[:4])}, and no proof prints that. A number needs a proof that runs and prints it; or leave it in the record and out of the lesson'
+            return False, 'nothing a machine can check stands behind it' + (f'. The user\'s words count on their own, as {rec}; what is made of them needs a proof' if rec else '. Leave a before and an after, or a test: --proof. Or, if it cannot be shown yet: --unproven "what would show it wrong"')
+        else:
+            n.path_, ok_why = n.path, prove(n)
+            if not ok_why[0]: return ok_why
+            why = ok_why[1]
+        if n.meta.get('proof') and (x := loose(n) if not L.named(to).startswith('path/') else []): return False, f'it says {", ".join(x[:4])}, and no proof prints that. A number needs a proof that runs and prints it; or leave it in the record and out of the lesson'
     elif to.startswith(L.PIECES):
         if not os.path.exists(at(to)) and not n.get('taught'): return False, 'it does not say what making it taught: taught="...", first hand. What did you believe that turned out wrong, and what can be done here now that could not before?'
         ok, why = draws(n)
@@ -309,7 +314,7 @@ def run(paths=None, say=told):
     book = lock.keeper(); N = [L.Note(os.path.relpath(at(p), L.ROOT).replace(os.sep, '/')) for p in paths] if paths else L.notes('proposals'); done = {(L.last(r[2]), r[7]): r[1] for r in L.ledger()}; because = {(L.last(r[2]), r[7]): r[3] for r in L.ledger()}; got = lost = 0
     order = lambda n: (0 if n.get('for').startswith(L.PIECES) else 1 if n.get('for').startswith(L.RECORDS) else 2, n.path)
     for n in sorted(N, key=order):
-        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(v for k in ('weak', 'taught', 'catches', 'asks', 'cue') for v in n.meta.get(k, []))  # (a mended proof, scene, `weak` line, shape or question is asked again)
+        proof = '|'.join(n.meta.get('proof', [])); shown = [text_of(w) or '' for w in re.findall(r'[\w./:-]+\.(?:py|mjs|js|css|html)', ' '.join([proof, *n.meta.get('files', [])]))]; says = '|'.join(v for k in ('weak', 'taught', 'catches', 'asks', 'cue', 'unproven') for v in n.meta.get(k, []))  # (a mended proof, scene, `weak` line, shape or question is asked again)
         mark = hashlib.sha1('|'.join([digest(n), proof, says, *shown, str(signed(n))]).encode()).hexdigest()[:10]; to = n.get('for')
         mine = book and (bool(paths) or bool(lock.ids(n.get('session')) & lock.me())); read = f'       NOT IN YET: another session left it, and you are the one who reads. {reading(n)}\n       Then: node studio.mjs keeper take {n.path}   or: keeper refuse {n.path} --because "..."' if book and not mine else ''
         if not paths and done.get((L.last(to), mark)) in ('out', 'passes') and not (mine and done[L.last(to), mark] == 'passes'): say(f'STILL {done[L.last(to), mark].upper():6} {to}  (nothing in it has changed since)\n       {because[L.last(to), mark]}' + ('\n' + read if read and done[L.last(to), mark] == 'passes' else '')); continue

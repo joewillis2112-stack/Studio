@@ -37,7 +37,7 @@ The library has a shelf for each craft (`node studio.mjs map`), lights up by its
 
 ## Resting: pictures people take for photographs
 
-Where it stands and what is open: `node studio.mjs know pause-images`. Nothing is rendered until the user asks.
+Where it stands and what is open: `node studio.mjs know pause-images`. Only these rest. Films, games, trailers, anything that moves: render what they need.
 
 "We are good on image generation for now" (the user, 2026-12-29). What comes after, when they want it again:
 
@@ -67,7 +67,7 @@ A new session gets one sentence, such as "make me ten seconds of a lighthouse in
 - Every session ends with something to watch, play or look at.
 - A tool gets built when a piece needs it, never because another product has it.
 - If two sessions in a row finish nothing, stop and tell the user.
-- Each finished piece leaves its cost, speed and weak points (`node studio.mjs learn piece`), and beats the last of its kind on tokens, speed or looks (`know` its name).
+- Each finished piece leaves its cost, speed and weak points (`node studio.mjs learn piece`). Compare them when the same job is done again; something new may cost more.
 
 ## Limits, said plainly
 

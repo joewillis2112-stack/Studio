@@ -8,7 +8,7 @@ SHAPE = ('learn', 'lesson', 'film/no-neon', '--by', 'tester', '--claim', 'Neon p
 
 
 def sh(at, *a, who=None, secs=170, blank='0'):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME; e['STUDIO_BLANK'] = blank; e['GIT_CONFIG_GLOBAL'] = os.devnull  # (a new machine: git knows nobody)
+    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['STUDIO_ROOMY'] = '1'; e['CLAUDE_CODE_REMOTE_SESSION_ID'] = who or ME; e['STUDIO_BLANK'] = blank; e['GIT_CONFIG_GLOBAL'] = os.devnull  # (a new machine: git knows nobody)
     r = subprocess.run(a, cwd=at, capture_output=True, text=True, env=e, timeout=secs); return r.stdout + r.stderr
 
 
@@ -116,6 +116,22 @@ def out(at):
     return bad
 
 
+def second(at):
+    """Without a proof a lesson gets in by saying so, and stays unproven until something shows it."""
+    bad = []; f = at + '/library/lessons/film/no-neon.md'; new = lambda text, *a, blank='0': (shutil.rmtree(at + '/proposals/tester', ignore_errors=True), studio(at, *SHAPE[:-4], '--text', text, *a), studio(at, 'gate', blank=blank))[2]; doubt = ('--unproven', 'somebody sees such a hull and likes it')
+    for o, want in ((new('Nine in ten hate it, 90% of them.', *doubt), 'states no number'), (new('Salt eats it in a season.', *doubt, '--catches', 'film /neon_hull/'), 'leave out --catches'), (new('Salt eats all of it.', *doubt, blank='3'), 'never saw this library')):
+        if want not in o or os.path.exists(f): bad.append(f'an unproven lesson got in, or not for the reason ({want}): ' + o[-200:])
+    o = new('Salt eats it in a season.', *doubt); k = sh(at, 'python3', 'tools/library.py', 'know', 'no-neon'); m = sh(at, 'python3', 'tools/library.py', 'know', 'garish hull colour on a trawler')
+    if 'IN ' not in o or not k.startswith('UNPROVEN') or 'likes it' not in k.split('\n')[0] or 'UNPROVEN' not in m and '(unproven) no-neon' not in m: bad.append('an unproven lesson is not in, or does not say so first: ' + o[-300:] + k[:200] + m[:200])
+    if bad: return bad
+    s = open(f).read(); put(at, 'library/lessons/film/no-neon.md', re.sub(r'(?m)^known: .*$', 'known: noticed camp, four by wren, moss, tester', s))
+    if not sh(at, 'python3', 'tools/library.py', 'know', 'no-neon').startswith('UNPROVEN'): bad.append('agreeing made it proven')
+    put(at, 'library/lessons/film/no-neon.md', s); put(at, 'film/films/a.py', 'neon_hull = 1\n'); put(at, 'film/films/b.py', 'hull = 1\n'); commit(at, 'in'); o = new('Salt eats it in a season.', '--catches', 'film /neon_hull/', '--proof', 'shape film/films/a.py -> film/films/b.py', '--replaces', 'no-neon')
+    if 'UNPROVEN' in sh(at, 'python3', 'tools/library.py', 'know', 'no-neon'): bad.append('a proof did not end it: ' + o[-400:])
+    put(at, 'docs/PLAN.md', open(at + '/docs/PLAN.md').read() + 'x' * 400); c = sh(at, 'env', '-u', 'STUDIO_ROOMY', 'python3', 'tools/library.py', '--check')
+    return bad + ([] if 'getting long: docs/PLAN.md' in c and 'sound' in c else ['a page a little too long is not just mentioned: ' + c[-300:]])
+
+
 def role(at):
     """On the user's word, alone in its commit; not without words, not with something slipped in, not by editing the table."""
     bad = []; me = lambda who: 'bookkeeper: ' in sh(at, 'python3', 'tools/spark.py', 'start', who=who); git = lambda *a: sh(at, 'git', *a); push = lambda who: sh(at, 'git', 'push', '-q', 'origin', 'HEAD:main', who=who)
@@ -158,6 +174,6 @@ def own(base, name):
 
 
 if __name__ == '__main__':
-    base = tempfile.mkdtemp(); stand(base); T = [t for t in (shapes, scripts, renders, out, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
+    base = tempfile.mkdtemp(); stand(base); T = [t for t in (shapes, scripts, renders, out, second, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
     with ThreadPoolExecutor(4) as ex: bad = [b for x in ex.map(lambda f: f(own(base, f.__name__)), T) for b in x]
     shutil.rmtree(base, ignore_errors=True); print('the gate holds, and the role changes hands only on the user\'s word' if not bad else 'WRONG:\n  ' + '\n  '.join(bad)); sys.exit(bool(bad))

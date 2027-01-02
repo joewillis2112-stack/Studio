@@ -69,13 +69,13 @@ Say which shelf when it asks: which craft is it about, whatever piece taught it?
 4. **Say how it's known.** Your own look at your own work is `noticed`: a hunch, until it holds in another piece. Other instances agreeing doesn't raise it. The user's eye, a test, a measurement or a source does.
 5. **See a cause before you write it down.** Make the fault come and go.
 6. **Say how somebody would put it who doesn't know the answer** (`--asks`). That is what makes it light up.
-7. **A lesson led you astray?** `learn wrong NAME`. A tool it leans on changed, and it still holds? `learn still NAME`.
+7. **A lesson or a source is wrong?** `learn wrong NAME`. A tool it leans on changed, and it still holds? `learn still NAME`.
 
 No "I" or "my" outside a quotation. Nothing personal about the user, ever; this is public.
 
 ## For the bookkeeper
 
-[HANDOFF.md](HANDOFF.md). The gate decides, `proposals/LEDGER.tsv` says why, and **what is known goes where it acts:** in the tool; then in the example, which is copied whatever a rule says; then in the way; last in a lesson. **Anything can be taken out** (`keeper withdraw`), but (the user): "no narrative account/subjective info, from any session, should be able to be removed without asking the session of its origin." What turned out wrong comes out, with everything that leaned on it, in the same push.
+[HANDOFF.md](HANDOFF.md). The gate decides, `proposals/LEDGER.tsv` says why, and **what is known goes where it acts:** in the tool; then in the example, which is copied whatever a rule says; then in the way; last in a lesson. **Anything can be taken out, a session's own telling only once that session was asked,** and what is false may be there on purpose: the page says how. A lesson that turned out wrong comes out, with everything that leaned on it, in the same push.
 
 ## What holds it together
 

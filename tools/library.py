@@ -436,6 +436,11 @@ def beside(n, most=3):
     return [o for o, k in sorted(near.items(), key=lambda x: -x[1]) if k > .7 and o in L][:most]
 
 
+def warned(n):
+    """What a record says, with what is known to be false in it said first."""
+    F = [l for l in n.body.split('\n') if l.startswith(FALSE)]; return '\n'.join('HOLDS SOMETHING FALSE, ON PURPOSE' + l[len(FALSE):] for l in F) + ('\n' if F else '') + '\n'.join(l for l in n.body.split('\n') if not l.startswith(FALSE)).strip()
+
+
 def entity(name):
     """Everything about one name, or nothing if there is no such name."""
     out = []; k = name.strip().rstrip('()').strip('`')
@@ -443,7 +448,7 @@ def entity(name):
         if k in (n.id, n.name, f'{n.shelf}/{n.name}'): out.append(walk(n) if n.name.startswith('path/') else full(n))
     for n in records():
         if n.id == k:
-            on = [x for x in lessons() if any(d == k for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{n.body}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
+            on = [x for x in lessons() if any(d == k for _, d in known(x))]; out.append(f'{n.id}  {n.claim}  {n.get("date")}\n{warned(n)}\n' + ('Lessons standing on it:\n' + '\n'.join('  ' + line(('lesson', x.name, '', '', '', '')) for x in on) if on else 'No lesson stands on it.') + f'\n{n.path}')
     for n in pieces():
         if n.id == k: rec = [r.id for r in records() if r.get('piece') == k]; out.append(f'{n.id}  {n.claim}\n' + '\n'.join(f'{a}: {v}' for a, vs in n.meta.items() if a not in ('about',) for v in vs) + ('\n' + n.body if n.body else '') + (f'\nWhat the user said: {", ".join(rec)}' if rec else ''))
     for n in withdrawn():
@@ -503,6 +508,7 @@ def guide(subject):
 # ---------------------------------------------------------------- is it sound?
 
 
+FALSE = '**Known to be false, and kept on purpose**'  # stands below an account or a source; whoever opens it sees it first
 ACCOUNTS = ('session', 'verdict')  # somebody's own account: what a session lived through, what the user said of its work and how that turned out
 
 

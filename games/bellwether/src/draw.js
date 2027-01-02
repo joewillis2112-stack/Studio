@@ -4,7 +4,7 @@ const TAU = 6.28318, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), m
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), rgb = (c, a = 1) => `rgba(${c.map(v => Math.round(v)).join()},${a})`, blend = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
 
 // Four hours of the evening: gold, rose, violet, night
-const HOURS = [
+export const HOURS = [
   { at: 1, top: '#5b8ea0', mid: '#e9cf8e', low: '#f6b56b', cloud: '#fbe3b0', far1: '#8fa58a', far2: '#6f8f74', lit: '#d6c25c', grass: '#8f9d47', dim: '#4c6b3b', ink: '#2f4c35', line: '#f3e39a', tree: '#2a4a38', treelit: '#7d8d45', stone: '#c9bda0', stonedim: '#7c7663', water: '#a9c6bd', deep: '#4d7a7b', wool: '#fbf1d8', woold: '#c4ae8c', coat: '#e2c77e', face: '#2b2a2c' },
   { at: .66, top: '#4b5c8c', mid: '#cf8d93', low: '#f79f6c', cloud: '#f7b9a0', far1: '#82788e', far2: '#5c6a78', lit: '#c79a5c', grass: '#78804b', dim: '#3a5846', ink: '#24403c', line: '#f0be86', tree: '#1f3a38', treelit: '#7d6a4c', stone: '#b59c93', stonedim: '#645f66', water: '#c79aa0', deep: '#44607a', wool: '#fbe0cb', woold: '#ab8c8e', coat: '#d9a670', face: '#25242c' },
   { at: .33, top: '#262f63', mid: '#6d5794', low: '#d27a86', cloud: '#a86f98', far1: '#574f80', far2: '#3b426c', lit: '#7f748a', grass: '#4d5f6b', dim: '#273f55', ink: '#182c42', line: '#b79ab4', tree: '#13233a', treelit: '#4a4668', stone: '#8481a0', stonedim: '#45486a', water: '#8a78ae', deep: '#2f4270', wool: '#d6cbe0', woold: '#7f7aa6', coat: '#a98d9a', face: '#1a1b2a' },

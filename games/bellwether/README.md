@@ -29,4 +29,12 @@ A short browser game. You're a shepherd on a hillside at dusk, bringing a scatte
 - `node games/bellwether/tests/sound.mjs`: every sound is there, none clips, none is lost on a phone's speaker, every tune comes home. With `--wav DIR` it keeps them as files, for `node studio.mjs hear`: does a listener who is told nothing call them what they are?
 - `node games/bellwether/tests/play.mjs`: the whole evening in a real browser, as a phone and as a PC, with taps and keys.
 
+## The trailer
+
+`node games/bellwether/trailer/render.mjs` draws it one picture at a time and writes its sound: 64 s, `build/bellwether-trailer.mp4`, some six minutes. `--look 5.1,16,39 out.png` shows moments on one sheet, `--only ram,gate` draws some shots again, `--sound` only the sound, `--size 1280` a quick one.
+
+- `shots.js`: who stands where, where the camera goes, what happens when. It counts in beats: every ring that is seen is a note of the tune at the end.
+- `stage.js`: the game's own hill with a camera that can go close, painted again as sharp as the closest view needs. Its sheep and shepherd are redrawn for that: a foot on the ground goes back exactly as fast as the body goes forward, heads start late and go a little too far, the bell is drawn back before it swings.
+- `main.js`: puts pictures, captions (knitted) and sound together.
+
 A field is a few lines in `FIELDS` in `rules.js`: where the sheep are, where the fold is, the wall or beck, when the wolves come, and its ten notes.

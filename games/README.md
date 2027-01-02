@@ -19,6 +19,7 @@ What held up:
 - **One world for every screen.** The area stays the same and its sides follow the screen; every place is a share across and a share up. Bots play it wide, tall and square.
 - **A whole scene costs nothing if it is painted ahead.** Paint it at a few hours of the day and fade between them.
 - **One action that does two jobs** gives a small game its shape. In Bellwether the ring that calls the sheep also writes the tune.
+- **Whoever walks can be checked:** `tools/track.mjs` hands a canvas figure or a three.js one to `film/moves.py`, which says how far its feet slide.
 - **On an iPhone** Web Audio is silent with the side switch on, unless `navigator.audioSession.type = 'playback'` is set first. From the documentation: not heard on a real one yet.
 
 A bot can't say whether it is fun, nor the ear whether it is lovely. Ask, and write down what they say: that is what the game was for.

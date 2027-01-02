@@ -28,6 +28,7 @@ const HELP = `node studio.mjs ...
   pixel NAME build | bots [games] | look SCRIPT.js [out.png]     2-bit games (pixel/README.md)
   say "WORDS" [--voice am_michael] [--speed .92] [--out x.wav] | voices      free speech, with the time of every sound (voice/voice.py)
   sounds [NAME ...] [--seed 1,2] [--loop]                  sounds by name, made from nothing: ewe owl rain coin knock ... as .wav files; a game or a film calls them itself (sound/palette.js)
+  moves film/films/NAME.py | walk.glb [--loop]           what is wrong with a movement, for somebody who only sees stills: sliding feet, jumps, loops that don't meet (film/moves.py; a game: tools/track.mjs)
   hear FILE [FILE ...] [--like "a bell; a frying pan"]      what a sound is, for somebody who can't hear: its name, notes, faults, and a picture to look at (sound/ear.py)
   world NAME bake [--draft] [--only set,light,...] | pack | build | check | bots [nights] | look SHOTS.mjs [out.png] [--phone]     3D games (world/README.md)`;
 const WORTH = /^(?!Fra:|\d\d:\d\d|.*CUEW|Saved:|\s*$)/;  // everything but Blender's own chatter. (A list of what to let through once hid what the lights, the physics and the camera had to say: 2026-12-29)
@@ -58,6 +59,7 @@ else if (['learn', 'keeper'].includes(cmd)) process.exit(spawnSync('python3', ['
 else if (cmd === 'find') { await needBlender(); await run(py, ['film/find.py', name, opt('kind', 'models')]); }
 else if (cmd === 'say' && name) { await needBlender(); await run(py, ['voice/voice.py', 'say', name, ...rest]); }
 else if (cmd === 'sounds') await run('node', ['sound/make.mjs', name, ...rest].filter(x => x !== undefined));
+else if (cmd === 'moves' && name) { await needBlender(); await run(py, ['film/moves.py', path.resolve(process.cwd(), name), ...rest], WORTH); }
 else if (cmd === 'hear' && name) { await needBlender(); await run(py, ['sound/ear.py', ...[name, ...rest].map(x => /\.\w{2,4}$/.test(x) ? path.resolve(process.cwd(), x) : x)]); }
 else if (cmd === 'voices') { await needBlender(); await run(py, ['voice/voice.py', 'voices']); }
 else if (cmd === 'film' && name) {

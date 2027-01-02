@@ -152,7 +152,7 @@ class Mule:
         L_ = s.leg[n]; tip = L_['toe'] - L[1]; roll = lambda p, deg, w, h: p + turn(Z, h) @ np.r_[0, tip * (1 - math.cos(math.radians(deg))) * w, 0]  # the heel peels off first; the toe is the last to go
         if f < duty or k + s.LANDS[n] + duty / 2 >= final: peel = 0.0 if k + s.LANDS[n] + duty / 2 >= final else loop(g['hoof'], f) * float(smooth(duty - .12, duty, f)); return roll(a, peel, 1, ha), peel, ha, 1, loop(g['cannon'], min(f, duty)) * (1 - still)
         b, hb = plant(k + 1); v = (f - duty) / (1 - duty); far = np.linalg.norm(b - a) / s.stride; q = float(smooth(0, 1, v))  # (over the ground; leaves and lands as gently as the measured one)
-        few = min(1, .45 + far); p = a + (b - a) * q; p[2] = loop(g['z'], f) * TALL * few * smooth(0, .15, v) * smooth(0, .15, 1 - v); few += (1 - few) * (1 - float(smooth(0, .4, v))); return roll(p, loop(g['hoof'], f) * few, 1 - float(smooth(0, .4, v)), ha), loop(g['hoof'], f) * few, ha + (hb - ha) * q, 0, loop(g['cannon'], f) * few
+        few = min(1, .45 + far); p = a + (b - a) * q; p[2] = max(loop(g['z'], f), .02) * TALL * few * smooth(0, .15, v) * smooth(0, .15, 1 - v); few += (1 - few) * (1 - float(smooth(0, .4, v))); flat = loop(g['hoof'], f) * few * float(smooth(0, .15, 1 - v)); return roll(p, flat, 1 - float(smooth(0, .4, v)), ha), flat, ha + (hb - ha) * q, 0, loop(g['cannon'], f) * few
 
     # ---- the whole animal at one moment
     def bones(s, t):

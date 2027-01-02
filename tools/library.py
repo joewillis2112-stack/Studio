@@ -503,6 +503,9 @@ def guide(subject):
 # ---------------------------------------------------------------- is it sound?
 
 
+ACCOUNTS = ('session', 'verdict')  # somebody's own account: what a session lived through, what the user said of its work and how that turned out
+
+
 def bases():
     """What others already have: where this work left the shared branch, the same branch on the server, and whatever is being pushed to (the door says)."""
     out = []
@@ -637,11 +640,15 @@ def check():
                 if m: say(p, 'holds something private: an address or a key')
     for old, new in (('VERDICTS', '`learn verdict`'), ('KNOWLEDGE', '`learn lesson`'), ('WORKFLOW', '`learn lesson`'), ('LOG', '`learn record NAME --kind session`'), ('BENCH', '`learn piece`')):
         if os.path.exists(at(f'docs/{old}.md')): say(f'docs/{old}.md', f'was replaced by library/ on 2026-12-28. Leave what is new in it with {new}, then delete it')
-    # What happened is never rewritten, and what is known is changed a piece at a time. Rewriting a memory wholesale is how it goes bad.
+    # Anything can come out, with the reason. Somebody's own account is theirs: nobody rewords it, and it goes only once they were asked. And what is known is changed a piece at a time: rewriting a memory wholesale is how it goes bad.
+    taken = {r[2] for r in ledger() if r[1] == 'in' and r[2].startswith('withdraw ')}
     for b in bases():
         gone = 0
         for p in git('diff', '--name-only', '--no-renames', '--diff-filter=MDT', b, '--', 'library').split('\n'):
-            if p.startswith(RECORDS) and not (os.path.exists(at(p)) and read(p).startswith(git('show', f'{b}:{p}').rstrip('\n'))): say(p, 'is a record, and what was there was changed. Records only grow: add below what is there')
+            if p.startswith(RECORDS):
+                was = git('show', f'{b}:{p}').rstrip('\n'); mine = re.search(r'(?m)^kind: (\w+)', was)
+                if not os.path.exists(at(p)): f'withdraw {os.path.basename(p)[:-3]}' in taken or say(p, 'was taken out, and nobody said why: node studio.mjs keeper withdraw NAME --because "..."')
+                elif mine and mine[1] in ACCOUNTS and not read(p).startswith(was): say(p, "is somebody's own account, and it was reworded. Add below what is there")
             if p.startswith(LESSONS) and re.search(r'^-(?!--|uses:|confirmed:|asks:)', git('diff', '--no-renames', '-U0', b, '--', p), re.M): gone += 1
         if gone > 8 and not any(r.get('kind') == 'permission' and git('diff', '--name-only', '--diff-filter=A', b, '--', r.path) for r in records()): say(LESSONS, f'{gone} lessons rewritten or removed at once. Change a few at a time, or record the user\'s permission (kind: permission)')
     return list(dict.fromkeys(bad))

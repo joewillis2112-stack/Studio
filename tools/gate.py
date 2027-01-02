@@ -254,7 +254,7 @@ def decide(n, book):
         why = 'whole, and signed by the session that left it' + ('. That the user said it is not something a machine can check' if n.get('kind') == 'verdict' else '')
     else: return False, f'it says it is for {to or "nothing"}'
     head = [(k, v) for k, vs in n.meta.items() if k not in ('for', 'session', 'unanswered') and not (k == 'by' and to.startswith(L.LESSONS)) for v in vs]; there = os.path.exists(at(to)); old = L.read(to) if there else ''
-    if there and to.startswith(L.RECORDS): return False, 'a record of that name is there, and records are never rewritten'
+    if there and to.startswith(L.RECORDS): return False, 'a record of that name is there. Add below it, or take it out first (keeper withdraw)'
     try:
         with contextlib.redirect_stdout(quiet):
             if there and to.startswith(L.PIECES): learn.add_lines(to, [h for h in head if h[0] not in ('made', 'by')])

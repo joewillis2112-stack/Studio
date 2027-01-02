@@ -24,3 +24,5 @@ Noted then, not in their own words:
 - **An original game may earn money** later, by adverts or purchases, through an advertising network's own kit used as it is documented. A rebuilt or mixed game never.
 - **Rebuilding is not copying.** From a bare program one finds out what every part is for and makes it again. Credit that work for what it is. The line that stays: no file of the original goes out as ours, changed or not.
 - **Wanted once, never finished:** a drawing of a character becomes a small blocky figure that walks, and then a real one. The first half worked without any generator: parts found from the outline, colours taken at 8 to 32 squares across the head, eyes stamped in so that they survive, the back filled from the edges.
+
+**Added 2027-01-02.** The user wants only game dev and design from the old repo here (rules-stay). Of this, that is the last point, and it stands in read-a-walk-on-another-body now. The rest is history: nothing in it asks to be done.

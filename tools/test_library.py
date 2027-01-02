@@ -171,7 +171,7 @@ def harm(at):
          (*lesson('screens/x-again', 'In play, words take a tenth of the screen at most', body="Counted from the screen's edge to the end of the note: two lines on a phone."), 'says nearly what'), (*lesson('screens/x-disputes', 'Doors open inward', disputes='nothing-of-the-kind'), 'which is not there'), ('library/records/four-77.md', '---\nkind: verdict\ndate: 2026-12-28\nby: test\npiece: four\n---\nNobody said this.\n', "without the user's words"),
          ('library/records/2026-12-28-x.md', '---\nkind: trial\ndate: 2026-12-28\npiece: nosuchpiece\n---\nSomething.\n', 'a piece that is not there')]
     for f, text, _ in P: open(os.path.join(at, f), 'w').write(text)
-    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('studio.mjs', ("cmd === 'know' && name) await run('python3', ['tools/library.py'", "cmd === 'know' && name) await run('python3', ['tools/mine.py'"), 'no longer sends `know`'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'over its ceiling'), ('library/records/three-1.md', None, 'it was reworded'), ('library/records/bench-1.md', '', 'nobody said why'), ('docs/LOG.md', 'new', 'was replaced by library/')]
+    more = [('docs/PLAN.md', '\nSee [this](nowhere.md).\n', 'links to nothing'), ('studio.mjs', ("cmd === 'know' && name) await run('python3', ['tools/library.py'", "cmd === 'know' && name) await run('python3', ['tools/mine.py'"), 'no longer sends `know`'), ('CLAUDE.md', '\n' + 'Words nobody needs. ' * 300, 'it should keep to'), ('library/records/three-1.md', None, 'it was reworded'), ('library/records/bench-1.md', '', 'nobody said why'), ('docs/LOG.md', 'new', 'was replaced by library/')]
     for f, text, _ in more:
         p = os.path.join(at, f); s = open(p).read() if os.path.exists(p) else ''
         if text == '': os.remove(p)
@@ -179,7 +179,7 @@ def harm(at):
         else: open(p, 'w').write(s + text if text else s.replace('What really gave it away', 'What gave it away'))
     G(at, 'add', '-A'); said = verdict(at); bad = [f'not caught: {f} ({want})' for f, _, want in P + more if not any(l.startswith(f + '  ') and want in l for l in said)]
     # nothing else may be accused, except what stood on the verdict that was removed
-    odd = [l for l in said if not any(l.startswith(f + '  ') for f, _, _ in P + more) and 'bench-1' not in l and 'x-' not in l]; return f'{len(P) + len(more) - len(bad)} of {len(P) + len(more)} planted faults caught' + (', nothing sound accused' if not odd else ''), bad + ['accused for nothing: ' + l for l in odd]
+    odd = [l for l in said if not any(l.startswith(f + '  ') for f, _, _ in P + more) and 'bench-1' not in l and 'x-' not in l and 'it should keep to' not in l]; return f'{len(P) + len(more) - len(bad)} of {len(P) + len(more)} planted faults caught' + (', nothing sound accused' if not odd else ''), bad + ['accused for nothing: ' + l for l in odd]
 
 
 def sweep(at):

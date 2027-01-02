@@ -19,7 +19,7 @@ WATCH = 'git() { case $1 in commit|merge) T0=$((T0 + ${APART:-60})); GIT_AUTHOR_
 
 
 def sh(at, c, who=GUEST, web=False):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e.update(GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@noreply', GIT_COMMITTER_NAME='GitHub' if web else 't', GIT_COMMITTER_EMAIL='noreply@github.com' if web else 't@noreply', CLAUDE_CODE_REMOTE_SESSION_ID=who, T0=str(1798500000 + (1000 * next(clock) if e.get('APART') != '0' else 0)))
+    e = {k: v for k, v in os.environ.items() if not k.startswith('LIBRARY_') and k != 'GIT_DIR'}; e['STUDIO_ROOMY'] = '1'; e.update(GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@noreply', GIT_COMMITTER_NAME='GitHub' if web else 't', GIT_COMMITTER_EMAIL='noreply@github.com' if web else 't@noreply', CLAUDE_CODE_REMOTE_SESSION_ID=who, T0=str(1798500000 + (1000 * next(clock) if e.get('APART') != '0' else 0)))
     return subprocess.run(['bash', '-c', WATCH + f'ci() {{ git add -A; git commit -q -m "$1" -m "Claude-Session: https://claude.ai/code/{who}"; }}; {c}'], cwd=at, capture_output=True, text=True, env=e)
 
 

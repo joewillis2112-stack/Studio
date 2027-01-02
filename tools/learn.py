@@ -7,6 +7,7 @@
       --asks "how somebody would put it, who doesn't know"   --when "only if ..."   --uses film.sky,film.window (tools it leans on: when they change, it is questioned)
       --replaces | --narrows | --beside | --disputes NAME     needed when something close is already there
       --proof "shape BEFORE -> AFTER" ...    what a machine can check. Without one a lesson doesn't get in: `node studio.mjs gate help` has the kinds. --catches "film /re/ without /re/" is the shape of the mistake
+      --unproven "what would show it wrong"       the other way in, for what no machine can check yet: no numbers, and everybody is told. A proof, a test or the user seeing it work ends that; agreeing doesn't
   learn piece NAME about="..." files=... cost=... speed=... weak="what you expect them to find" taught="what making it taught, first hand"      before you show it; add lines later the same way
   learn wrong NAME --because "..."        a lesson that led you astray, or a source that is wrong and you are sure of it
   learn still NAME --because "..."        a tool it leans on has changed; you tried, and it still holds (the gate tries it too)
@@ -88,7 +89,7 @@ def make(what, a):
             if len(q) != 1: sys.exit(f'{u}: ' + ('no such tool' if not q else 'which one? ' + ', '.join(q)))
             U.append(q[0] + ('@' + C[q[0]]['print'] if C[q[0]]['print'] else ''))
         to = L.place(f'{L.LESSONS}/{name}.md') or sys.exit(f'{name}: {L.WHICH}. Put it in front: SHELF/{name}')
-        return to, [('claim', claim), ('when', o('when')), *[('known', k + (f' by {by}' if k.startswith('noticed') and ' by ' not in k else '')) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *[('catches', x) for x in opt.get('catches', [])], *[('proof', x) for x in opt.get('proof', [])], *rel.items(), ('since', f'{day()} {by}')], text
+        return to, [('claim', claim), ('when', o('when')), *[('known', k + (f' by {by}' if k.startswith('noticed') and ' by ' not in k else '')) for k in opt['known']], ('uses', ', '.join(U)), ('asks', o('asks')), *[('catches', x) for x in opt.get('catches', [])], *[('proof', x) for x in opt.get('proof', [])], ('unproven', o('unproven')), *rel.items(), ('since', f'{day()} {by}')], text
     if what == 'piece': kv = [(p.partition('=')[0], p.partition('=')[2]) for p in pos[1:]]; return L.place(f'{L.PIECES}/{name}.md', dict(kv).get('files', '')) or next((n.get('for') for n in L.notes('proposals') if n.id == name and n.get('for').startswith(L.PIECES)), '') or sys.exit(f'{name}: {L.WHICH}. Its files=... tell, or put it in front: SHELF/{name}'), [('made', f'{day()} {by}'), *kv], text
     sys.exit(__doc__)
 

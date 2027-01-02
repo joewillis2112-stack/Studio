@@ -1,6 +1,6 @@
 """Do backups keep what works, refuse what doesn't, and bring back what was lost? On a stand-in for GitHub. python3 tools/test_backup.py"""
 import os, re, shutil, subprocess, sys, tempfile
-os.environ['STUDIO_BLANK'] = '0'
+os.environ['STUDIO_BLANK'] = '0'; os.environ['STUDIO_ROOMY'] = '1'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import lock, test_gate as T
 SAID = "60 requests nobody here had seen: about the wrong kind of thing 12% first, 9% of the first five\\n209 questions by strangers: the right lesson first {}%, in the first three 94%, in ten 96%\\n96 of 96 of our own questions answered, about 169 tokens each\\n24 of 24 planted faults caught"

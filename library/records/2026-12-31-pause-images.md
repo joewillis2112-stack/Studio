@@ -16,3 +16,5 @@ Image work rests from here, on the user's word: they are happy with it, and it w
 - Nobody knows whether the library makes pictures better (`know bench-three`).
 
 **What comes next, when it does.** One picture in full daylight outdoors, looked at and mended until it holds, because that is the largest thing the kit has never done. Then round five, blind: whatever sentence is drawn, ours among five real ones. Not another ten first drafts.
+
+**Added 2027-01-02.** That went too far: only the photographs rest. Movement, films, games and trailers are rendered as they need it.

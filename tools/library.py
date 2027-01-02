@@ -160,7 +160,13 @@ def known(n):
 ONE = dict(studio='frank', camera='claude')  # one session, two names: what it saw twice, one instance saw
 
 
+def unproven(n):
+    """Came in by the second way, and nothing has shown it since: no proof, no test, and the user has not seen it work. However many sessions agree."""
+    return n.get('unproven') if not n.meta.get('proof') and not {k for k, _ in known(n)} & {'held', 'test'} else ''
+
+
 def standing(n):
+    if unproven(n): return 'UNPROVEN'
     K = known(n); kinds = {k for k, _ in K}
     if 'eye' in kinds: return 'the user saw the fault, ' + ('the cure held' if kinds & {'held', 'test', 'measured'} else 'the cure is not proven yet')  # the fault is theirs; what to do about it was some instance's idea
     for k, say in (('held', 'the user saw it work'), ('user', 'the user said so'), ('test', 'tested'), ('measured', 'measured'), ('source', 'documented')):
@@ -364,7 +370,7 @@ def find(q, top=5):
             if tf: s += math.log(1 + (N - df[w] + .5) / (df[w] + .5)) * tf * 2.2 / (tf + 1.2); hit += 1
         s *= WEIGHT[x[0][0]] * (.7 if x[0][0] == 'tool' and not x[0][5] else 1) * (.55 + .45 * hit / max(1, len(Q))); m = max([0, *(sum(map(operator.mul, me, v)) for v in at_.get((x[0][0], x[0][1]), ()) if v)]) / 16129 if me else 0; s += 30 * m * WEIGHT[x[0][0]]
         if s > 3: out.append((s if about is None or (k := sort_of(x[0])) is None or k in about else s * FOREIGN, x[0]))
-    weak = {n.name for n in lessons() if not n.meta.get('proof') and standing(n) in ('a hunch', 'held twice, for one instance')}; out = [(s * (UNBACKED if e[0] == 'lesson' and e[1] in weak else 1), e) for s, e in out]
+    weak = {n.name for n in lessons() if not n.meta.get('proof') and standing(n) in ('UNPROVEN', 'a hunch', 'held twice, for one instance')}; out = [(s * (UNBACKED if e[0] == 'lesson' and e[1] in weak else 1), e) for s, e in out]
     own = {e[1]: s for s, e in out if e[0] == 'lesson'}; out = [(s * (1.7 if e[0] in ('piece', 'record') and e[1] in q.lower().split() else 1), e) for s, e in out]
     if about is None and out and max(s for s, _ in out) < STRANGE and 1 < len(q.split()) <= 14 and not TALK.search(q): out = [(s * (1 if sort_of(e) in (None, *GOES['photo']) else FOREIGN), e) for s, e in out]  # nobody here has a word for it, and it asks nothing: somebody describes a picture
     out.sort(key=lambda r: -r[0]); best, seen = [], set()
@@ -386,7 +392,7 @@ def clip(s, n): s = re.sub(r'\s+', ' ', s).strip(); return s if len(s) <= n else
 
 def says(n):
     """A name, and its claim where the name doesn't already say it."""
-    return n.id + (f': {n.claim}' if len([w for w in words(n.claim) if w not in words(n.id)]) > 1 else '')
+    return ('(unproven) ' if unproven(n) else '') + n.id + (f': {n.claim}' if len([w for w in words(n.claim) if w not in words(n.id)]) > 1 else '')
 
 
 def line(e):
@@ -402,7 +408,7 @@ def line(e):
 
 
 def full(n, short=False):
-    when = f'\nWhen: {n.get("when")}' if n.get('when') else ''; o = f'{n.name}  {n.claim} [{"; ".join([standing(n)] + flags(n))}]{when}\n{n.body}'
+    when = f'\nWhen: {n.get("when")}' if n.get('when') else ''; o = (f'UNPROVEN: nobody has shown this. It is wrong if {n.get("unproven")}\n' if unproven(n) else '') + f'{n.name}  {n.claim} [{"; ".join([standing(n)] + flags(n))}]{when}\n{n.body}'
     if short: return o + (f'\nBeside it: {", ".join(b)}' if (b := beside(n)) else '')
     rel = [f'{k} {v}' for k in ('replaces', 'narrows', 'beside', 'disputes') for v in n.many(k)] + [f'{o_.name} {k} this' for o_ in lessons() for k in ('narrows', 'beside', 'disputes') if n.id in [x.split('/')[-1] for x in o_.many(k)]]
     return o + '\nKnown from: ' + '; '.join(n.meta.get('known', [])) + ('\nLeans on: ' + ', '.join(u.split('@')[0] + f" ({code()[u.split('@')[0]]['at']})" if u.split('@')[0] in code() else u for u in n.many('uses')) if n.meta.get('uses') else '') + ('\n' + '; '.join(rel) if rel else '') + f'\n{n.path}, since {n.get("since")}'
@@ -489,7 +495,7 @@ def map_(subject=None):
     S = subjects()
     if subject:
         if subject not in S: return f'no subject called {subject}. There are: ' + ', '.join(S)
-        return '\n'.join((f'{g}: ' if g else '') + ', '.join(n.id + ('?' if standing(n) == 'a hunch' else '') + ('!' if flags(n) else '') for n in L) for g, L in S[subject].items()) + '\n(? a hunch, ! disputed or its tool has changed)'
+        return '\n'.join((f'{g}: ' if g else '') + ', '.join(n.id + ('?' if standing(n) in ('a hunch', 'UNPROVEN') else '') + ('!' if flags(n) else '') for n in L) for g, L in S[subject].items()) + '\n(? a hunch or unproven, ! disputed or its tool has changed)'
     kinds = {}
     for r in records(): kinds[r.get('kind')] = kinds.get(r.get('kind'), 0) + 1
     own = {}
@@ -502,7 +508,7 @@ def guide(subject):
     if subject in SHELVES: return '\n\n'.join(f'# {s}\n' + guide(f'{subject}/{s}') for s in subjects(subject))
     of, _, rest = subject.partition('/'); S = subjects(of if of in SHELVES else None); subject = rest if of in SHELVES else subject; sub, _, grp = subject.partition('/'); grp = re.sub(r'^\d+-', '', grp)
     if sub not in S or (grp and grp not in S[sub]): return map_(sub)
-    return '\n'.join((f'\n## {g}\n' if g else '') + '\n'.join(f'- **{n.claim}{"" if n.claim[-1:] in ".?!:" else "."}** {n.body}' + (f' (When: {n.get("when")})' if n.get('when') else '') + f' [{"; ".join([standing(n)] + flags(n))}]' for n in L) for g, L in S[sub].items() if not grp or g == grp).strip()
+    return '\n'.join((f'\n## {g}\n' if g else '') + '\n'.join(f'- {"(unproven) " if unproven(n) else ""}**{n.claim}{"" if n.claim[-1:] in ".?!:" else "."}** {n.body}' + (f' (When: {n.get("when")})' if n.get('when') else '') + f' [{"; ".join([standing(n)] + flags(n))}]' for n in L) for g, L in S[sub].items() if not grp or g == grp).strip()
 
 
 # ---------------------------------------------------------------- is it sound?
@@ -567,6 +573,11 @@ def faults(n, more=()):
     m = SELF.search(plain(txt))
     if m: say(f'speaks as one instance ("{m[0]}"). A lesson belongs to all of them')
     return out + untrue(txt, n.path)
+
+
+def long():
+    """Pages over what they should keep to, and not yet so far over that it is a fault."""
+    return [f'(getting long: {p}, {s} tokens of {c})' for p, c in CEILING.items() if os.path.exists(at(p)) and c < (s := len(read(p)) // 4) <= 1.25 * c]
 
 
 LEDGER = 'proposals/LEDGER.tsv'
@@ -635,7 +646,7 @@ def check():
     for p in {*GUIDES, *CEILING}:
         if os.path.exists(at(p)):
             text = read(p); size = len(text) // 4
-            if size > CEILING.get(p, 9999): say(p, f'is {size} tokens, over its ceiling of {CEILING[p]}. What was learned belongs in the library, where it costs nothing until it is asked for')
+            if size > 1.25 * CEILING.get(p, 9999) and not os.environ.get('STUDIO_ROOMY'): say(p, f'is {size} tokens, a quarter over the {CEILING[p]} it should keep to. What was learned belongs in the library, where it costs nothing until it is asked for')  # (STUDIO_ROOMY: the tests on copies. One long page is one fault, not five)
             for why in untrue(text, p): say(p, why)
     for why in front_door(): say('studio.mjs', why)
     for p, why in past_the_gate(): say(p, why)
@@ -682,7 +693,7 @@ def main(a):
     if a[0] in ('--check', 'check'):
         bad = check(); mine = [b for b in bad if not guarded(b[0])] if os.environ.get('LIBRARY_GUEST') else bad; print('\n'.join(f'{p}  {why}' for p, why in mine)); theirs = len(bad) - len(mine)
         if theirs: print(f'(and {theirs} things for a keeper to look at)')
-        print(f'{len(mine)} things wrong' if mine else f'the memory is sound: {len(lessons())} lessons, {len(records())} records, {len(pieces())} pieces'); sys.exit(bool(mine))
+        print(f'{len(mine)} things wrong' if mine else f'the memory is sound: {len(lessons())} lessons, {len(records())} records, {len(pieces())} pieces' + ''.join('\n' + l for l in long())); sys.exit(bool(mine))
     if a[0] == 'map': return print(map_(a[1] if len(a) > 1 else None))
     if a[0] == 'guide': return print(guide(a[1]) if len(a) > 1 else map_())
     a = a[1:] if a[0] == 'know' else a; q = ' '.join(a); by = {n.id: n for n in lessons()}

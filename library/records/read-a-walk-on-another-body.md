@@ -16,3 +16,5 @@ From the old engine's side branch, December 2026, where KayKit's free clips (CC0
 - **Look from the side.** From behind, a cape hid that walk and run were the same.
 
 **A mesh without bones** (one made from a picture): find its front by trying the 24 ways to lay it against the drawing. Hands come welded to thighs: cut the faces that join an arm to a leg and close the holes, or a walk stretches skin between them. Below the hips a point belongs to whichever limb is nearer along the surface, not through the air.
+
+**Added 2027-01-02. A drawing becomes a small blocky figure, without any generator:** find the parts from the outline, take the colours at 8 to 32 squares across the head, stamp the eyes in so that they survive, and fill the back in from the edges. That half worked; the real figure after it was never made.

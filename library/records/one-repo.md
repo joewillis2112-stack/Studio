@@ -16,3 +16,5 @@ Said on 2027-01-01. Two repos would only have cost more: a session reads the not
 **Left:** the engine modelled on Roblox with its tests, pictures and sheets; the four mashups, for they carry other people's pictures and sound, and this repo is public (they can still be played from the user's own pages); tools for taking programs apart; copies of public skill packs; generators of pictures and shapes, ruled out since. Of Bellwether there was only the first version.
 
 **Added 2027-01-01, later that day.** The user kept the old repo after all, empty: "Im just gonna leave gamemosh. Just no longer push to it and after all needed information is withdrawn wipe it clean." It was wiped the same day by one ordinary commit, so its history still holds everything, up to ebc2131: the mashups and the Quake port too.
+
+**Added 2027-01-02.** The last sheets, about the big engine, were read for what a game here can use: read-controller-prompt-and-distance-numbers. From now on only game dev and design come over (rules-stay).

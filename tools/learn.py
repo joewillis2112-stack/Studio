@@ -8,7 +8,7 @@
       --replaces | --narrows | --beside | --disputes NAME     needed when something close is already there
       --proof "shape BEFORE -> AFTER" ...    what a machine can check. Without one a lesson doesn't get in: `node studio.mjs gate help` has the kinds. --catches "film /re/ without /re/" is the shape of the mistake
   learn piece NAME about="..." files=... cost=... speed=... weak="what you expect them to find" taught="what making it taught, first hand"      before you show it; add lines later the same way
-  learn wrong NAME --because "..."        a lesson that led you astray
+  learn wrong NAME --because "..."        a lesson that led you astray, or a source that is wrong and you are sure of it
   learn still NAME --because "..."        a tool it leans on has changed; you tried, and it still holds (the gate tries it too)
 Say who you are once: --by NAME, a short one for yourself.
 
@@ -22,8 +22,9 @@ KEEPER = """The keeper's desk (library/KEEPERS.md says who).
   keeper refuse FILE --because "..."                            out, for a reason a machine can't see
   keeper undo COMMIT | keep COMMIT --because "..."              a change that came in without permission
   keeper lesson|verdict|record|piece ...                        like learn, and through the gate at once
-  keeper withdraw NAME --because "..." | confirm NAME           a lesson or a record comes out. Wrong: don't hesitate. It only seems old or useless: think twice, it may be for somebody else. Or its tool changed and it still holds
+  keeper withdraw NAME --because "..." | confirm NAME           a lesson or a record comes out (library/HANDOFF.md, "Something looks wrong"); or its tool changed and it still holds
                   --asked "what it answered"                    for another session's own account (kind session or verdict): ask that one first. No answer: it stays
+  keeper false NAME --because "what is false in it, and why it stays"          for a record: whoever opens it is told first
   keeper backup | backups | restore WHICH library|workflow --because "..."     versions that passed everything (tools/backup.py)
   keeper cue NAME "words people use"                            so that it lights up for them"""
 import datetime, os, re, subprocess, sys
@@ -99,8 +100,8 @@ def propose(what, a):
     opt, pos = options(a); by = who(opt); asked = private('studio-asked'); extra = [('unanswered', '; '.join(dict.fromkeys(open(asked).read().split('\n')[:-1])))] if os.path.exists(asked) else []
     link = [('session', 'session_' + next(iter(lock.me())))] if lock.me() else []
     if what in ('wrong', 'still'):
-        n = next((x for x in L.lessons() if pos and L.last(pos[0]) == x.id), None) or sys.exit('No lesson of that name'); why = opt.get('because', [''])[0] or sys.exit('Say why: --because')
-        path, head, text = f'{day()}-{what}-{n.id}.md', [('for', ('withdraw ' if what == 'wrong' else 'confirm ') + n.name), ('by', by), ('date', now()), *[('proof', x) for x in opt.get('proof', [])]], why
+        n = next((x for x in [*L.lessons(), *(L.records() if what == 'wrong' else [])] if pos and L.last(pos[0]) == x.id), None) or sys.exit('Nothing of that name'); why = opt.get('because', [''])[0] or sys.exit('Say why: --because')
+        path, head, text = f'{day()}-{what}-{n.id}.md', [('for', ('withdraw ' if what == 'wrong' else 'confirm ') + (n.id if n.path.startswith(L.RECORDS) else n.name)), ('by', by), ('date', now()), *[('proof', x) for x in opt.get('proof', [])]], why
     else:
         to, head, text = make(what, a); path = os.path.basename(to); head = [('for', to), *([] if any(k == 'by' for k, _ in head) else [('by', by)]), *head]
     path = f'proposals/{by}/{path}'; mine = os.path.exists(at(path)); bad = []
@@ -232,6 +233,9 @@ def keeper(a):
     by = who(opt); x = pos[0] if pos else sys.exit(KEEPER)
     if what == 'cue': n = next((n for n in L.lessons() if x in (n.id, n.name)), None) or sys.exit('No such lesson'); s = read(n.path); new = pos[1]; open(at(n.path), 'w', encoding='utf-8').write(re.sub(r'(?m)^asks: (.*)$', lambda m: f'asks: {m[1]}, {new}', s, count=1) if re.search(r'(?m)^asks: ', s) else s.replace('\nsince: ', f'\nasks: {new}\nsince: ', 1)); L._memo.clear(); print('lights up for it now' if n.name in [e[1] for _, e in L.find(new)] else f'still does not come up for "{new}"')
     elif what == 'withdraw' and (r := next((r for r in L.records() if r.id == L.last(x)), None)): remove(r, why or sys.exit('Say why: --because'), opt.get('asked', [''])[0].strip(), by)
+    elif what == 'false':
+        n = next((r for r in L.records() if r.id == L.last(x)), None) or sys.exit(f'No record called {x}'); why or sys.exit('Say what is false in it, and why it stays: --because'); p = n.path
+        s = read(p).rstrip('\n'); open(at(p), 'w', encoding='utf-8').write(f'{s}\n\n{L.FALSE} ({day()}, {by}): {why}\n'); L._memo.clear(); n.meta['for'], n.meta['by'] = [f'false {n.id}'], [by]; gate.log(n, 'in', why, ''); print(f'{p}: said first from now on')
     elif what in ('confirm', 'withdraw'):
         n = next((n for n in L.lessons() if L.last(x) == n.id), None) or sys.exit(f'Nothing called {x}'); n.meta['for'], n.meta['by'] = [f'{what} {n.name}'], [by]
         if what == 'confirm':

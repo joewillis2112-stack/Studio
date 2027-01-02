@@ -106,7 +106,11 @@ def out(at):
     if 'it was reworded' not in studio(at, 'check'): bad.append('another session\'s own account was reworded and nobody noticed')
     put(at, f'library/records/{theirs}.md', s); o = go(theirs, '--because', 'nobody knows what it is for', '--asked', 'yes, it was only for that day')
     if os.path.exists(path(theirs)) or 'only for that day' not in open(at + '/proposals/LEDGER.tsv').read(): bad.append('it could not come out once its session had said yes: ' + o[-300:])
-    put(at, f'library/records/{info[1]}.md', open(path(info[1])).read()[:-20] + 'put right.\n'); os.remove(path(info[2])); c = studio(at, 'check')
+    told = [n for n in free if os.path.exists(path(n)) and kind(path(n)) in ('session', 'verdict')][0]; was = open(path(told)).read(); o = studio(at, 'keeper', 'false', told, '--by', 'frank', '--because', 'the second number is made up, to show what a made up one looks like'); k = sh(at, 'python3', 'tools/library.py', 'know', told); c = studio(at, 'check')
+    if not open(path(told)).read().startswith(was.rstrip('\n')) or 'HOLDS SOMETHING FALSE, ON PURPOSE' not in '\n'.join(k.split('\n')[:3]) or f'{told}.md  ' in c: bad.append('what is false on purpose is not said first, or the account was touched: ' + (o + k[:300] + c)[-500:])
+    studio(at, 'learn', 'wrong', info[1], '--because', 'its year is wrong', '--by', 'visitor', who=GUEST); o = studio(at, 'gate', who=GUEST)
+    if 'the keeper and the user together' not in o or not os.path.exists(path(info[1])): bad.append('a guest could not point out that a source is wrong: ' + o[-300:])
+    shutil.rmtree(at + '/proposals/visitor', ignore_errors=True); put(at, f'library/records/{info[1]}.md', open(path(info[1])).read()[:-20] + 'put right.\n'); os.remove(path(info[2])); c = studio(at, 'check')
     if f'{info[1]}.md  ' in c: bad.append('a fact could not be put right: ' + c[-300:])
     if f'{info[2]}.md  was taken out' not in c: bad.append('a record went without a word and nobody noticed: ' + c[-300:])
     return bad

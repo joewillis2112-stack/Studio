@@ -230,6 +230,7 @@ def decide(n, book):
         if ok and book: 
             with contextlib.redirect_stdout(quiet): learn.confirm(o.name, n.get('by'))
         return ok, why
+    if to.startswith('withdraw ') and any(r.id == to[9:] for r in L.records()): raise Later('pointed out. A record is looked at by the keeper and the user together: keeper withdraw, or keeper false if it is there on purpose; then keeper refuse for this note')
     if to.startswith('withdraw '):
         if not n.meta.get('proof'): return False, 'say what a machine can see of it being wrong (--proof), or bring the user\'s words as a verdict and ask the bookkeeper'
         ok, why = prove(n)

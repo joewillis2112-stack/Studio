@@ -35,7 +35,7 @@ node studio.mjs                  everything else
 - **The request decides how a piece looks,** not the last piece and not your taste.
 - **This repo is public.** Nothing personal about the user goes in it or to any outside service: no name, email, age, health, nothing of their life. Never ask for a password or token.
 - **Push finished work straight to `main`,** with what it taught. No pull requests, watching or check-ins unless asked. Others work here too: fetch and merge first, never force, never undo their work.
-- **One repo, this one** (`know one-repo`). The old one, `gamemosh`, is the user's to delete: push nothing there.
+- **One repo, this one** (`know one-repo`). The old one, `gamemosh`, is empty: push nothing there.
 - **Chat is short and plain;** notes go in files. They work by talking, not by reading code. Lead with the result. No padding, no legal caveats.
 - **Agents only when the user asks for them.**
 - **Nothing looks like Roblox,** its fonts included.

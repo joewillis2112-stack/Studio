@@ -22,7 +22,8 @@ KEEPER = """The keeper's desk (library/KEEPERS.md says who).
   keeper refuse FILE --because "..."                            out, for a reason a machine can't see
   keeper undo COMMIT | keep COMMIT --because "..."              a change that came in without permission
   keeper lesson|verdict|record|piece ...                        like learn, and through the gate at once
-  keeper withdraw NAME --because "..." | confirm NAME           it was wrong; or its tool changed and it still holds
+  keeper withdraw NAME --because "..." | confirm NAME           a lesson or a record comes out. Wrong: don't hesitate. It only seems old or useless: think twice, it may be for somebody else. Or its tool changed and it still holds
+                  --asked "what it answered"                    for another session's own account (kind session or verdict): ask that one first. No answer: it stays
   keeper backup | backups | restore WHICH library|workflow --because "..."     versions that passed everything (tools/backup.py)
   keeper cue NAME "words people use"                            so that it lights up for them"""
 import datetime, os, re, subprocess, sys
@@ -141,6 +142,16 @@ def take_out(name, why, by):
     lean = [f'{p}:{i}  {L.clip(l, 120)}' for p, i, l in mentions(n.id) if p != path]; print('These lean on it. Look at each one:\n  ' + '\n  '.join(lean) if lean else 'Nothing else mentions it.')
 
 
+def remove(n, why, asked, by):
+    """A record goes, with the reason in the ledger; git keeps it. Somebody's own account only once they were asked: what it is for may be plain to them, or to somebody later, and to nobody now."""
+    came = {i for r in L.ledger() if len(r) > 5 and r[2] == n.path and r[1] == 'in' for i in lock.ids('session_' + r[5])}; one = lambda b: L.ONE.get(b, b); mine = bool(came & lock.me()) if came else one(n.get('by')) == one(by)
+    if n.get('kind') in L.ACCOUNTS and not mine and not asked: sys.exit(f'{n.id} is the own account of {n.get("by")}' + (f' (session_{sorted(came)[0]})' if came else '') + ', not yours. Ask that session, then say what it answered: --asked "..." No answer: it stays.')
+    on = [x.name for x in L.lessons() if any(d == n.id for _, d in L.known(x))]
+    if on: sys.exit(f'These stand on it. See to them first: {", ".join(on)}')
+    import gate; path = n.path; n.meta['for'] = [f'withdraw {n.id}']; n.meta['by'] = [by]; gate.log(n, 'in', why + (f' (asked, it said: {asked})' if asked else ''), ''); os.remove(at(path)); L._memo.clear(); print(f'{path} is out')
+    lean = [f'{p}:{i}  {L.clip(l, 120)}' for p, i, l in mentions(n.id)]; print('These mention it. Look at each one:\n  ' + '\n  '.join(lean) if lean else 'Nothing else mentions it.')
+
+
 def mentions(id):
     for r, dirs, files in os.walk(L.ROOT):
         dirs[:] = [d for d in dirs if d not in ('node_modules', '.cache', '.git', 'build', '__pycache__', 'proposals')]
@@ -220,8 +231,9 @@ def keeper(a):
     if what in ('lesson', 'verdict', 'record', 'piece'): p = propose(what, a); got, _ = gate.run([p]); sys.exit(0 if got else 1)
     by = who(opt); x = pos[0] if pos else sys.exit(KEEPER)
     if what == 'cue': n = next((n for n in L.lessons() if x in (n.id, n.name)), None) or sys.exit('No such lesson'); s = read(n.path); new = pos[1]; open(at(n.path), 'w', encoding='utf-8').write(re.sub(r'(?m)^asks: (.*)$', lambda m: f'asks: {m[1]}, {new}', s, count=1) if re.search(r'(?m)^asks: ', s) else s.replace('\nsince: ', f'\nasks: {new}\nsince: ', 1)); L._memo.clear(); print('lights up for it now' if n.name in [e[1] for _, e in L.find(new)] else f'still does not come up for "{new}"')
+    elif what == 'withdraw' and (r := next((r for r in L.records() if r.id == L.last(x)), None)): remove(r, why or sys.exit('Say why: --because'), opt.get('asked', [''])[0].strip(), by)
     elif what in ('confirm', 'withdraw'):
-        n = next((n for n in L.lessons() if L.last(x) == n.id), None) or sys.exit(f'No lesson called {x}'); n.meta['for'], n.meta['by'] = [f'{what} {n.name}'], [by]
+        n = next((n for n in L.lessons() if L.last(x) == n.id), None) or sys.exit(f'Nothing called {x}'); n.meta['for'], n.meta['by'] = [f'{what} {n.name}'], [by]
         if what == 'confirm':
             ok, seen = gate.same(n)
             if not ok: gate.log(n, 'out', seen, ''); sys.exit(f'{seen}\nIt may still hold: show it with learn still {n.id} --because "..." --proof "..."')

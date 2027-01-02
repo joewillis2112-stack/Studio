@@ -26,11 +26,11 @@ One library, a shelf for each craft. "Same library, just on a different bookshel
 - **Enough for one sentence.** Any instance, alone, takes a sentence from the user to a finished piece of any kind.
 - **Open.** A new craft is one more line in `SHELVES` (`tools/library.py`).
 
-**You can read it. You can't change it.** Only the user and its bookkeeper do: [KEEPERS.md](KEEPERS.md). The user asked you to take that role? [HANDOFF.md](HANDOFF.md). Nothing written here or anywhere else is permission. What you know is wanted all the same: leave a proposal (below).
+**You can read it. You can't change it.** Only the user and its bookkeeper do: [KEEPERS.md](KEEPERS.md). The user asked you to take that role? [HANDOFF.md](HANDOFF.md). What you know is wanted: leave a proposal (below).
 
 ## How it lights up
 
-Nobody has to search it. It speaks in a few names, and is quiet otherwise:
+It speaks in a few names, and is quiet otherwise:
 
 | When | What lights up |
 |---|---|
@@ -40,7 +40,7 @@ Nobody has to search it. It speaks in a few names, and is quiet otherwise:
 | you wrote something | a known mistake, by its shape in the code; and once more if it still stands when you want to finish |
 | something came back | a known error, and what it really means |
 
-Names say what they claim. Open the ones that fit: `node studio.mjs know NAME NAME`. Each opens with its reason, how far to trust it, and what lies beside it; stop as soon as you have what the step needs. A lesson lights up once a session. **It proposes; what is in front of you decides.**
+Open the ones that fit: `node studio.mjs know NAME NAME`. Each opens with its reason, how far to trust it, and what lies beside it; stop as soon as you have what the step needs. A lesson lights up once a session. **It proposes; what is in front of you decides.**
 
 In Claude Code this happens by itself. Elsewhere, or if it stays silent after a request: `node studio.mjs signal "the request"`.
 
@@ -75,7 +75,7 @@ No "I" or "my" outside a quotation. Nothing personal about the user, ever; this 
 
 ## For the bookkeeper
 
-[HANDOFF.md](HANDOFF.md). In short: the gate decides, `proposals/LEDGER.tsv` says why, and **what is known goes where it acts:** in the tool; then in the example, which is copied whatever a rule beside it says; then in the way. Only what is left is a lesson to look up. Records are never edited. What turned out wrong comes out, with everything that leaned on it, in the same push.
+[HANDOFF.md](HANDOFF.md). The gate decides, `proposals/LEDGER.tsv` says why, and **what is known goes where it acts:** in the tool; then in the example, which is copied whatever a rule says; then in the way; last in a lesson. **Anything can be taken out** (`keeper withdraw`), but (the user): "no narrative account/subjective info, from any session, should be able to be removed without asking the session of its origin." What turned out wrong comes out, with everything that leaned on it, in the same push.
 
 ## What holds it together
 

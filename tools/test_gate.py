@@ -93,6 +93,25 @@ def renders(at):
     return bad
 
 
+def out(at):
+    """Anything comes out with a reason; another session's own account only once that session was asked."""
+    bad = []; kind = lambda f: re.search(r'(?m)^kind: (\w+)', open(f).read())[1]; by = lambda f: re.search(r'(?m)^by: (\S+)', open(f).read())[1]; R = sorted(os.listdir(at + '/library/records')); text = ''.join(open(os.path.join(d, f)).read() for d, _, F in os.walk(at + '/library/lessons') for f in F)
+    free = [f[:-3] for f in R if f[:-3] not in text]; path = lambda n: f'{at}/library/records/{n}.md'; info = [n for n in free if kind(path(n)) == 'reading'][:3]; theirs = [n for n in free if kind(path(n)) in ('session', 'verdict') and by(path(n)) == 'claude'][0]; go = lambda n, *a: studio(at, 'keeper', 'withdraw', n, '--by', 'frank', *a)
+    if 'Say why' not in go(info[0]) or not os.path.exists(path(info[0])): bad.append('a record came out without a reason')
+    o = go(info[0], '--because', 'no use to anybody'); c = studio(at, 'check')
+    if os.path.exists(path(info[0])) or f'{info[0]}.md  ' in c: bad.append('a record could not be taken out: ' + (o + c)[-300:])
+    o = go(theirs, '--because', 'nobody knows what it is for')
+    if 'not yours' not in o or not os.path.exists(path(theirs)): bad.append('another session\'s own account came out without asking it: ' + o[-300:])
+    s = open(path(theirs)).read(); put(at, f'library/records/{theirs}.md', s[:-20] + 'in other words.\n')
+    if 'it was reworded' not in studio(at, 'check'): bad.append('another session\'s own account was reworded and nobody noticed')
+    put(at, f'library/records/{theirs}.md', s); o = go(theirs, '--because', 'nobody knows what it is for', '--asked', 'yes, it was only for that day')
+    if os.path.exists(path(theirs)) or 'only for that day' not in open(at + '/proposals/LEDGER.tsv').read(): bad.append('it could not come out once its session had said yes: ' + o[-300:])
+    put(at, f'library/records/{info[1]}.md', open(path(info[1])).read()[:-20] + 'put right.\n'); os.remove(path(info[2])); c = studio(at, 'check')
+    if f'{info[1]}.md  ' in c: bad.append('a fact could not be put right: ' + c[-300:])
+    if f'{info[2]}.md  was taken out' not in c: bad.append('a record went without a word and nobody noticed: ' + c[-300:])
+    return bad
+
+
 def role(at):
     """On the user's word, alone in its commit; not without words, not with something slipped in, not by editing the table."""
     bad = []; me = lambda who: 'bookkeeper: ' in sh(at, 'python3', 'tools/spark.py', 'start', who=who); git = lambda *a: sh(at, 'git', *a); push = lambda who: sh(at, 'git', 'push', '-q', 'origin', 'HEAD:main', who=who)
@@ -135,6 +154,6 @@ def own(base, name):
 
 
 if __name__ == '__main__':
-    base = tempfile.mkdtemp(); stand(base); T = [t for t in (shapes, scripts, renders, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
+    base = tempfile.mkdtemp(); stand(base); T = [t for t in (shapes, scripts, renders, out, role) if len(sys.argv) < 2 or t.__name__ in sys.argv[1:]]
     with ThreadPoolExecutor(4) as ex: bad = [b for x in ex.map(lambda f: f(own(base, f.__name__)), T) for b in x]
     shutil.rmtree(base, ignore_errors=True); print('the gate holds, and the role changes hands only on the user\'s word' if not bad else 'WRONG:\n  ' + '\n  '.join(bad)); sys.exit(bool(bad))
